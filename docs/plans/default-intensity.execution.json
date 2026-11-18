@@ -66,7 +66,7 @@
       "updated_at": "2026-11-18T08:56:04+00:00"
     },
     "TASK-002": {
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [
         "TASK-001"
       ],
@@ -84,7 +84,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-18T08:48:58+00:00"
+      "updated_at": "2026-11-18T08:56:15+00:00"
     }
   },
   "retired_tasks": {},
@@ -232,6 +232,42 @@
       "fingerprint": "git:6dea8774e9ec5f630d8b581a9295ed84e71692c1aaf6627bd2dbe79d189c5b63",
       "task_definition": "21c873b355bf8295840ba7db9fc1194bd567f417861717cf41b89f7419b956e4",
       "check_policy": "35baea449190cbcc0e5b1fc8e5aa2493319766e8f642f5224c5fdba66fa188d5"
+    },
+    {
+      "id": 9,
+      "task": "TASK-002",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T08:57:09+00:00",
+      "finished_at": "2026-11-18T08:57:15+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "default-intensity.execution.logs/0009-TASK-002.log",
+      "fingerprint": "git:fd003c8ecf9834cbb7ffcc72129c47a97db94773a817a2a534cac92705478b06",
+      "task_definition": "561bb300f22af07ffdebce48984ab80a472f393190ce2f3f82c7f0c1099b2535",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    },
+    {
+      "id": 10,
+      "task": "TASK-002",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T08:57:15+00:00",
+      "finished_at": "2026-11-18T08:58:43+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "default-intensity.execution.logs/0010-TASK-002.log",
+      "fingerprint": "git:fd003c8ecf9834cbb7ffcc72129c47a97db94773a817a2a534cac92705478b06",
+      "task_definition": "561bb300f22af07ffdebce48984ab80a472f393190ce2f3f82c7f0c1099b2535",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
     }
   ]
 }
