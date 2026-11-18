@@ -52,6 +52,8 @@ export type EditorScreenProps = {
   /** 필터 미리보기. bootstrap이 Skia 구현을, 테스트가 가짜를 넣는다 */
   Preview: ComponentType<PreviewProps>;
   onOpenSettings: () => void;
+  /** 테마 화면 열기(themes: 어느 화면에서든). 돌아오면 사진·설정은 그대로 */
+  onOpenThemes?: () => void;
 };
 
 const EFFECTS: { key: keyof Effects; label: string }[] = [
@@ -88,7 +90,7 @@ type Action = 'save' | 'share';
 type Busy = Action | 'pick' | 'capture';
 
 /** 편집 화면(F-1~F-4) */
-export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange, exporter, clock, reporter, Preview, onOpenSettings }: EditorScreenProps) {
+export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange, exporter, clock, reporter, Preview, onOpenSettings, onOpenThemes }: EditorScreenProps) {
   const styles = useThemedStyles(makeStyles);
   const [photo, setPhoto] = useState<Photo>(initialPhoto);
   const [settings, setSettings] = useState<EditSettings>(DEFAULT_SETTINGS);
@@ -165,13 +167,16 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           <Button label="다른 사진" variant="ghost" onPress={() => repick('library')} loading={running === 'pick'} disabled={running !== null && running !== 'pick'} />
           <IconButton icon="camera" label="촬영" onPress={() => repick('camera')} disabled={running !== null} accessibilityHint="찍은 사진으로 바꿉니다" />
         </View>
-        <CompareButton
-          active={comparing}
-          onChange={(on) => {
-            setComparing(on);
-            if (on) setSplit(0.5);
-          }}
-        />
+        <View style={styles.sourceButtons}>
+          {onOpenThemes ? <IconButton icon="paintpalette" label="테마" onPress={onOpenThemes} accessibilityHint="앱 색 테마를 고릅니다" /> : null}
+          <CompareButton
+            active={comparing}
+            onChange={(on) => {
+              setComparing(on);
+              if (on) setSplit(0.5);
+            }}
+          />
+        </View>
       </View>
       <View style={styles.preview}>
         <Preview

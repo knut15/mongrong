@@ -599,3 +599,13 @@ describe('이펙트 기본 끔(effects-off)', () => {
     expect(screen.getByTestId('intensity-value').props.children).toBe('50');
   });
 });
+
+test('편집 화면에서도 테마 버튼으로 테마 화면을 연다(themes: 어디서든)', async () => {
+  const onOpenThemes = jest.fn();
+  const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
+  await render(
+    <EditorScreen photo={photo} pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'cancelled' })} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={FakePreview} onOpenSettings={jest.fn()} onOpenThemes={onOpenThemes} />,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: '테마' }));
+  expect(onOpenThemes).toHaveBeenCalledTimes(1);
+});

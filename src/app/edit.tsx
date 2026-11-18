@@ -1,10 +1,11 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, useRouter } from 'expo-router';
 
 import { container, photoSession } from '../bootstrap/container';
 import { FilmPreview, openAppSettings } from '../infrastructure';
 import { EditorScreen } from '../presentation';
 
 export default function Edit() {
+  const router = useRouter();
   const photo = photoSession.get();
   if (!photo) return <Redirect href="/" />;
   return (
@@ -22,6 +23,7 @@ export default function Edit() {
         reporter={container.reporter}
         Preview={FilmPreview}
         onOpenSettings={openAppSettings}
+        onOpenThemes={() => router.push('/theme')}
       />
     </>
   );
