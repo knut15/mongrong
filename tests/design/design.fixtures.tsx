@@ -157,6 +157,9 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         expect(s.getByRole('tab', { name: '필터' }).parent?.props.accessibilityRole).toBe('tabbar');
         expect(s.getByRole('tab', { name: '필터' })).toBeSelected();
         expect(s.getByRole('tab', { name: '편집' })).not.toBeSelected();
+        // 선택된 탭 칸은 강조색을 아주 옅게 깐다
+        expect(s.getByRole('tab', { name: '필터' })).toHaveStyle({ backgroundColor: color.selectedTint });
+        expect(s.getByRole('tab', { name: '편집' })).not.toHaveStyle({ backgroundColor: color.selectedTint });
         onChange.mockClear();
         await fireEvent.press(s.getByRole('tab', { name: '편집' }));
         expect(onChange).toHaveBeenCalledWith('edit');

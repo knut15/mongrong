@@ -16,6 +16,8 @@ export type Palette = {
   readonly accentFill: string;
   readonly onAccent: string;
   readonly danger: string;
+  /** 선택된 탭 칸 바탕: 강조색을 아주 옅게(8%) */
+  readonly selectedTint: string;
   /** 사진 위 글자 받침(원본 비교 라벨). 사진 위라 테마와 상관없이 어둡다 */
   readonly scrim: string;
   /** 사진 위 가는 구분선(원본 비교) */
@@ -33,6 +35,9 @@ export type Theme = {
   readonly palette: Palette;
 };
 
+/** 강조색을 아주 옅게 깐 바탕 */
+const soft = (hex: string) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, 0.08)`;
+
 const photoOverlay = { scrim: 'rgba(14, 13, 11, 0.72)', divider: 'rgba(243, 238, 230, 0.55)', transparent: 'transparent' } as const;
 
 /** 기본 테마: 지금까지의 앱 색(어두운 필름 카메라 바디, 날짜 각인의 주황). 고정 기본값 */
@@ -44,6 +49,7 @@ export const MONGRONG_PALETTE: Palette = {
   text: '#F3EEE6',
   textMuted: '#A79F92',
   accent: '#F08A24',
+  selectedTint: soft('#F08A24'),
   accentText: '#F08A24',
   accentFill: '#F08A24',
   onAccent: '#1A1206',
@@ -65,6 +71,7 @@ export const THEMES: readonly Theme[] = [
       text: '#0E1A2B',
       textMuted: '#586579',
       accent: '#2681F2',
+      selectedTint: soft('#2681F2'),
       accentText: '#1A6AD6',
       accentFill: '#1A73E8',
       onAccent: '#FFFFFF',
@@ -84,6 +91,7 @@ export const THEMES: readonly Theme[] = [
       text: '#F5F1EB',
       textMuted: '#A7B2C7',
       accent: '#FF7A66',
+      selectedTint: soft('#FF7A66'),
       accentText: '#FF7A66',
       accentFill: '#FF7A66',
       onAccent: '#2A0F0A',
@@ -103,6 +111,7 @@ export const THEMES: readonly Theme[] = [
       text: '#EEEAE4',
       textMuted: '#9D968E',
       accent: '#E5484D',
+      selectedTint: soft('#E5484D'),
       accentText: '#F06A6E',
       accentFill: '#C62F35',
       onAccent: '#FFFFFF',
@@ -122,6 +131,7 @@ export const THEMES: readonly Theme[] = [
       text: '#1D2A22',
       textMuted: '#5A6A5F',
       accent: '#3E8E68',
+      selectedTint: soft('#3E8E68'),
       accentText: '#2B7351',
       accentFill: '#2F7A57',
       onAccent: '#FFFFFF',
@@ -141,6 +151,7 @@ export const THEMES: readonly Theme[] = [
       text: '#F4F1E6',
       textMuted: '#A9A493',
       accent: '#F2C230',
+      selectedTint: soft('#F2C230'),
       accentText: '#F2C230',
       accentFill: '#F2C230',
       onAccent: '#1C1600',

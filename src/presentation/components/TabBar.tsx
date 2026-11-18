@@ -26,7 +26,7 @@ export function TabBar<K extends string>({ tabs, selected, onSelect }: TabBarPro
             accessibilityLabel={tab.label}
             accessibilityState={{ selected: on }}
             onPress={() => onSelect(tab.key)}
-            style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.tab, on && styles.tabOn, pressed && styles.pressed]}
           >
             <Text style={[styles.label, on ? styles.labelOn : styles.labelOff]}>{tab.label}</Text>
             <View style={[styles.underline, on ? styles.underlineOn : null]} />
@@ -41,6 +41,7 @@ const makeStyles = (color: Palette) =>
   StyleSheet.create({
   bar: { flexDirection: 'row', borderTopWidth: line.hairline, borderTopColor: color.border },
   tab: { flex: 1, minHeight: touch.min, alignItems: 'center', justifyContent: 'center', paddingTop: space.sm, gap: space.xs },
+  tabOn: { backgroundColor: color.selectedTint },
   pressed: { opacity: 0.7 },
   label: { fontSize: font.size.body },
   labelOn: { color: color.text, fontWeight: font.weight.bold },
