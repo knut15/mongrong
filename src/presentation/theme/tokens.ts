@@ -24,7 +24,7 @@ export const radius = { sm: 6, md: 12, lg: 20, pill: 999 } as const;
 export const font = {
   size: { caption: 12, body: 15, label: 16, title: 22, display: 34 },
   weight: { regular: '400', medium: '600', bold: '700' },
-  lineHeight: { body: 21, title: 28, display: 40 },
+  lineHeight: { caption: 16, body: 21, title: 28, display: 40 },
   letterSpacing: { display: 6, label: 0.5 },
 } as const;
 

@@ -2,7 +2,7 @@
   "version": 3,
   "prd": {
     "path": "../prd/recipes-per-film.md",
-    "sha256": "228768ed30513115fc9944f8b111f9526e25fb6a659cd5e564e1d6df0a7fd4bd",
+    "sha256": "177c14901f3c3556473d28d3f922f202572aaae6cf7ad1549263df65d876ad83",
     "id_prefixes": [
       "REQ",
       "AC"
@@ -84,7 +84,7 @@
         "TASK-001"
       ],
       "completion_criteria": [
-        "레시피 줄이 고른 필름의 3개와 '<필름> 레시피' 제목을 보여 준다",
+        "레시피 줄이 고른 필름의 3개를 제목 줄 없이 보여 준다",
         "레시피를 눌러도 필름이 그대로이고 [편집]에 레시피 값이 들어간다"
       ],
       "verification": [

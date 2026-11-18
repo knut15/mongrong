@@ -2,7 +2,7 @@ import { fireEvent } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
-import { color, line } from '../../src/presentation/theme/tokens';
+import { color, font, line } from '../../src/presentation/theme/tokens';
 import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, Toggle, ToolButton } from '../../src/presentation/components';
 
 // design.config.cjs의 케이스·상태별 렌더와 실제 동작 확인(design-states.test.tsx가 실행한다).
@@ -103,6 +103,10 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         const c = s.getByRole('button', { name: '노을 편지 레시피' });
         expect(c).toBeSelected();
         expect(c.props.accessibilityHint).toBe('주황빛 노을을 선명하게');
+        // 이름은 한 줄, 줄 높이 고정: 필름 칩과 레시피 칩 높이가 같다
+        const name = s.getByText('노을 편지');
+        expect(name.props.numberOfLines).toBe(1);
+        expect(name).toHaveStyle({ lineHeight: font.lineHeight.caption });
       },
     },
     selected: {

@@ -27,7 +27,9 @@ export function PresetChip({ name, selected, onPress, preview, kind = '필름', 
       style={({ pressed }) => [styles.base, pressed && styles.pressed]}
     >
       <View style={[styles.thumb, selected ? styles.thumbSelected : styles.thumbIdle]}>{preview}</View>
-      <Text style={[styles.name, selected ? styles.nameSelected : styles.nameIdle]}>{name}</Text>
+      <Text numberOfLines={1} style={[styles.name, selected ? styles.nameSelected : styles.nameIdle]}>
+        {name}
+      </Text>
     </Pressable>
   );
 }
@@ -40,7 +42,8 @@ const styles = StyleSheet.create({
   thumb: { width: THUMB, height: THUMB, borderRadius: radius.md, overflow: 'hidden', backgroundColor: color.surfaceRaised },
   thumbSelected: { borderWidth: line.focus, borderColor: color.accent },
   thumbIdle: { borderWidth: line.hairline, borderColor: color.border },
-  name: { fontSize: font.size.caption },
+  // 줄 높이를 고정해 이름 글자에 따라 칩 높이가 달라지지 않게 한다([필름]·[레시피] 전환 시 흔들림 방지)
+  name: { fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
   nameSelected: { color: color.accent, fontWeight: font.weight.bold },
   nameIdle: { color: color.textMuted, fontWeight: font.weight.regular },
 });

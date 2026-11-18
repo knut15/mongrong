@@ -2,7 +2,7 @@
   "version": 1,
   "plan": {
     "manifest": "recipes-per-film.tasks.json",
-    "sha256": "631e7517f6e5dde259865757910ef9b14f1752dae6aa277ede6286298773796b"
+    "sha256": "c9c8db70b4583765bf4a91244606d24c826601fda8ea11f3164cfd7a1f11ac4d"
   },
   "workspace": {
     "root": "../..",
@@ -44,14 +44,14 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-18T09:33:37+00:00"
+      "updated_at": "2026-11-18T09:39:23+00:00"
     },
     "TASK-002": {
       "status": "verified",
       "depends_on": [
         "TASK-001"
       ],
-      "definition": "362e7242bada77cb7f33d80f0ee4160b4c1cecfa045c7cfdc8d14ac5eeb26d82",
+      "definition": "1a788f46f953ae925fb3a4ff1be5567a78aa585c73ebd609aaecf3e306b5d50e",
       "checks": [
         {
           "label": "unit-ui",
@@ -77,7 +77,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-18T09:33:37+00:00"
+      "updated_at": "2026-11-18T09:39:34+00:00"
     },
     "TASK-003": {
       "status": "verified",
@@ -98,7 +98,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-18T09:33:38+00:00"
+      "updated_at": "2026-11-18T09:41:13+00:00"
     }
   },
   "retired_tasks": {},
@@ -1209,6 +1209,204 @@
       "log": "camera-capture.execution.logs/0106-TASK-003.log",
       "reused_from": "camera-capture.execution.json#106",
       "fingerprint": "git:fd003c8ecf9834cbb7ffcc72129c47a97db94773a817a2a534cac92705478b06",
+      "task_definition": "cf497a83fa855f13ba6c2a56ff01d54fc73410396f3277b367c3588de437df97",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    },
+    {
+      "id": 62,
+      "task": "TASK-001",
+      "label": "unit-domain",
+      "command": "pnpm exec jest --ci tests/domain",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:37:53+00:00",
+      "finished_at": "2026-11-18T09:37:54+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0062-TASK-001.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
+      "task_definition": "759914007eb9c6e8e6eb798520faaaa7c03b16451e4ca6a3dc5ab58db1a2ce9f",
+      "check_policy": "18ea5ed93e285e82cd51d53c498751d9b51544ee752ce9cbe76e849058b5c173"
+    },
+    {
+      "id": 63,
+      "task": "TASK-001",
+      "label": "unit-shader",
+      "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:37:54+00:00",
+      "finished_at": "2026-11-18T09:39:20+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0063-TASK-001.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
+      "task_definition": "759914007eb9c6e8e6eb798520faaaa7c03b16451e4ca6a3dc5ab58db1a2ce9f",
+      "check_policy": "18ea5ed93e285e82cd51d53c498751d9b51544ee752ce9cbe76e849058b5c173"
+    },
+    {
+      "id": 64,
+      "task": "TASK-001",
+      "label": "types-core",
+      "command": "pnpm typecheck:core",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:39:20+00:00",
+      "finished_at": "2026-11-18T09:39:21+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0064-TASK-001.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
+      "task_definition": "759914007eb9c6e8e6eb798520faaaa7c03b16451e4ca6a3dc5ab58db1a2ce9f",
+      "check_policy": "18ea5ed93e285e82cd51d53c498751d9b51544ee752ce9cbe76e849058b5c173"
+    },
+    {
+      "id": 65,
+      "task": "TASK-001",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:39:22+00:00",
+      "finished_at": "2026-11-18T09:39:23+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0065-TASK-001.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
+      "task_definition": "759914007eb9c6e8e6eb798520faaaa7c03b16451e4ca6a3dc5ab58db1a2ce9f",
+      "check_policy": "18ea5ed93e285e82cd51d53c498751d9b51544ee752ce9cbe76e849058b5c173"
+    },
+    {
+      "id": 66,
+      "task": "TASK-002",
+      "label": "unit-ui",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:39:23+00:00",
+      "finished_at": "2026-11-18T09:39:25+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0066-TASK-002.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
+      "task_definition": "1a788f46f953ae925fb3a4ff1be5567a78aa585c73ebd609aaecf3e306b5d50e",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 67,
+      "task": "TASK-002",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:39:25+00:00",
+      "finished_at": "2026-11-18T09:39:27+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0067-TASK-002.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
+      "task_definition": "1a788f46f953ae925fb3a4ff1be5567a78aa585c73ebd609aaecf3e306b5d50e",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 68,
+      "task": "TASK-002",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:39:27+00:00",
+      "finished_at": "2026-11-18T09:39:30+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0068-TASK-002.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
+      "task_definition": "1a788f46f953ae925fb3a4ff1be5567a78aa585c73ebd609aaecf3e306b5d50e",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 69,
+      "task": "TASK-002",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:39:30+00:00",
+      "finished_at": "2026-11-18T09:39:32+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0069-TASK-002.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
+      "task_definition": "1a788f46f953ae925fb3a4ff1be5567a78aa585c73ebd609aaecf3e306b5d50e",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 70,
+      "task": "TASK-002",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:39:32+00:00",
+      "finished_at": "2026-11-18T09:39:33+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0070-TASK-002.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
+      "task_definition": "1a788f46f953ae925fb3a4ff1be5567a78aa585c73ebd609aaecf3e306b5d50e",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 71,
+      "task": "TASK-003",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:39:34+00:00",
+      "finished_at": "2026-11-18T09:39:39+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0071-TASK-003.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
+      "task_definition": "cf497a83fa855f13ba6c2a56ff01d54fc73410396f3277b367c3588de437df97",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    },
+    {
+      "id": 72,
+      "task": "TASK-003",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T09:39:39+00:00",
+      "finished_at": "2026-11-18T09:41:13+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0072-TASK-003.log",
+      "fingerprint": "git:9dc45a3f9ebface2041eef478bf5276e2d7df4ad35f79d8e5c9f74f2c2c84731",
       "task_definition": "cf497a83fa855f13ba6c2a56ff01d54fc73410396f3277b367c3588de437df97",
       "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
     }

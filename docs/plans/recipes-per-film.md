@@ -5,7 +5,7 @@
 ## 기술 방향
 
 - 도메인 `src/domain/recipe.ts`: 레시피 48개, `recipesFor(presetId)`. `applyRecipe`는 지금처럼 레시피의 필름을 쓰는데, 화면이 고른 필름의 레시피만 보여 주므로 필름이 바뀌지 않는다.
-- 화면 `EditorScreen`: 레시피 줄을 `recipesFor(settings.presetId)`로 바꾸고 줄 위에 "<필름 이름> 레시피" 글자를 둔다(토큰 사용).
+- 화면 `EditorScreen`: 레시피 줄을 `recipesFor(settings.presetId)`로 바꾼다. 제목 줄은 두지 않는다(사용자 요청, 전환 시 높이 차이).
 
 ## 태스크
 

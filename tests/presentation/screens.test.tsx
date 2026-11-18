@@ -494,13 +494,14 @@ describe('찍고 바로 편집(camera-capture)', () => {
 });
 
 describe('레시피(recipes, recipes-per-film)', () => {
-  test('[필터] 탭은 처음에 필름 줄, [레시피]로 바꾸면 고른 필름(몽롱)의 레시피 3개와 제목(recipes AC-004, recipes-per-film AC-003)', async () => {
+  test('[필터] 탭은 처음에 필름 줄, [레시피]로 바꾸면 고른 필름(몽롱)의 레시피 3개, 제목 줄 없음(recipes AC-004, recipes-per-film AC-003)', async () => {
     await editor();
     expect(screen.getByRole('tab', { name: '필름' })).toBeSelected();
     expect(screen.getByRole('button', { name: '몽롱 필름' })).toBeOnTheScreen();
     expect(screen.queryAllByRole('button', { name: /레시피$/ })).toHaveLength(0);
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
-    expect(screen.getByRole('header', { name: '몽롱 레시피' })).toBeOnTheScreen();
+    // 필름 이름 제목 줄은 없다(전환할 때 높이가 달라져 흔들렸음)
+    expect(screen.queryByRole('header')).toBeNull();
     expect(screen.getAllByRole('button', { name: /레시피$/ }).map((b) => b.props.accessibilityLabel)).toEqual(['몽롱한 오후 레시피', '꿈결 레시피', '몽롱한 밤 레시피']);
     expect(screen.queryByRole('button', { name: '몽롱 필름' })).toBeNull();
   });
@@ -509,7 +510,6 @@ describe('레시피(recipes, recipes-per-film)', () => {
     await editor();
     await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
-    expect(screen.getByRole('header', { name: '흑백 레시피' })).toBeOnTheScreen();
     expect(screen.getAllByRole('button', { name: /레시피$/ }).map((b) => b.props.accessibilityLabel)).toEqual(['조용한 흑백 레시피', '선명한 흑백 레시피', '바랜 흑백 레시피']);
   });
 
