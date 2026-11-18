@@ -2,8 +2,14 @@ import { FileThemeStore } from '../../src/infrastructure/device/theme-store';
 
 // expo-file-system의 File을 메모리 파일로 바꾼다
 const mockFiles = new Map<string, string>();
+let mockDocumentReads = 0;
 jest.mock('expo-file-system', () => ({
-  Paths: { document: 'file:///documents' },
+  Paths: {
+    get document() {
+      mockDocumentReads += 1;
+      return 'file:///documents';
+    },
+  },
   File: class {
     uri: string;
     constructor(dir: string, name: string) {
@@ -37,4 +43,10 @@ test('모양이 다른 내용은 null, 깨진 JSON은 예외(유스케이스가 
   expect(await new FileThemeStore().load()).toBeNull();
   mockFiles.set('file:///documents/theme.json', '{oops');
   await expect(new FileThemeStore().load()).rejects.toThrow();
+});
+
+test('만들 때는 문서 폴더를 건드리지 않는다(Release 빌드의 경로 정보 생성이 Node·웹에서 앱 코드를 불러온다)', () => {
+  mockDocumentReads = 0;
+  new FileThemeStore();
+  expect(mockDocumentReads).toBe(0);
 });
