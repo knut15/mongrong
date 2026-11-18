@@ -1,0 +1,46 @@
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { color, font, line, radius, space, touch } from '../theme/tokens';
+
+export type PresetChipProps = {
+  name: string;
+  selected: boolean;
+  onPress: () => void;
+  /** 작은 미리보기(없으면 빈 칸) */
+  preview?: ReactNode;
+  /** 무엇의 칩인지: 필름 프리셋(기본) 또는 레시피(recipes REQ-002). 스크린리더 이름 뒤에 붙는다 */
+  kind?: '필름' | '레시피';
+  /** 스크린리더 힌트(레시피 설명) */
+  hint?: string;
+};
+
+/** 필름 프리셋 하나(REQ-002). 선택 상태를 selected로 알린다 */
+export function PresetChip({ name, selected, onPress, preview, kind = '필름', hint }: PresetChipProps) {
+  return (
+    <Pressable
+      role="button"
+      accessibilityLabel={`${name} ${kind}`}
+      accessibilityHint={hint}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => [styles.base, pressed && styles.pressed]}
+    >
+      <View style={[styles.thumb, selected ? styles.thumbSelected : styles.thumbIdle]}>{preview}</View>
+      <Text style={[styles.name, selected ? styles.nameSelected : styles.nameIdle]}>{name}</Text>
+    </Pressable>
+  );
+}
+
+const THUMB = touch.min + space.xl;
+
+const styles = StyleSheet.create({
+  base: { alignItems: 'center', gap: space.xs, minWidth: touch.min, paddingVertical: space.xs },
+  pressed: { opacity: 0.8 },
+  thumb: { width: THUMB, height: THUMB, borderRadius: radius.md, overflow: 'hidden', backgroundColor: color.surfaceRaised },
+  thumbSelected: { borderWidth: line.focus, borderColor: color.accent },
+  thumbIdle: { borderWidth: line.hairline, borderColor: color.border },
+  name: { fontSize: font.size.caption },
+  nameSelected: { color: color.accent, fontWeight: font.weight.bold },
+  nameIdle: { color: color.textMuted, fontWeight: font.weight.regular },
+});

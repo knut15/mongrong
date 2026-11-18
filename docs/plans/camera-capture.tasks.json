@@ -1,0 +1,174 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/camera-capture.md",
+    "sha256": "10afc48c6481d3721adfb6404eab4f3237ab8649002076cda72ea5659988f54b",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-006",
+        "AC-007",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-004",
+        "AC-005",
+        "AC-008",
+        "AC-009"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "촬영 포트·유스케이스·카메라 어댑터",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-004",
+        "AC-005",
+        "AC-007",
+        "AC-008"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "capturePhoto가 찍음·취소·거부·없음·실패를 구분하고 실패만 capture-photo로 보고한다",
+        "어댑터가 기기가 아니면 unavailable, 권한 거부면 denied, 찍으면 EXIF 날짜를 담은 사진을 돌려준다",
+        "expo config에 카메라 권한 문구가 있다"
+      ],
+      "verification": [
+        "jest tests/application, tests/infrastructure/photo-picker.test.ts 실패 0",
+        "expo config 출력에 NSCameraUsageDescription 문구 확인, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-app",
+          "command": "pnpm exec jest --ci tests/application",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-picker",
+          "command": "pnpm exec jest --ci tests/infrastructure/photo-picker.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "camera-config",
+          "command": "pnpm exec expo config --type introspect --json | node -e \"let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const c=JSON.parse(s);const v=c.ios&&c.ios.infoPlist&&c.ios.infoPlist.NSCameraUsageDescription;if(!v){console.error('NSCameraUsageDescription missing');process.exit(1)}console.log('camera permission: '+v)})\"",
+          "require_output": "camera permission: .+",
+          "timeout": 300
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "첫 화면 촬영 버튼과 편집 화면 촬영 아이콘",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-006"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "첫 화면 [촬영]이 찍은 사진으로 편집 화면을 연다",
+        "편집 화면 촬영 아이콘이 설정을 유지한 채 사진을 바꾼다",
+        "취소·권한 거부·카메라 없음 안내가 각각 맞게 보인다"
+      ],
+      "verification": [
+        "jest tests/presentation 실패 0",
+        "design-cases, lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "개발 빌드 재생성과 시뮬레이터 확인",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-009"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "카메라 권한 문구가 들어간 개발 빌드가 시뮬레이터에 설치된다",
+        "시뮬레이터에서 촬영을 누르면 카메라 없음 안내가 보이고 앱이 꺼지지 않음을 캡처로 확인한다",
+        "실제 iPhone 촬영은 확인 여부를 그대로 기록한다"
+      ],
+      "verification": [
+        "expo run:ios 재빌드 후 idb 조작과 simctl 캡처 docs/verify/90-*.png 확인",
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

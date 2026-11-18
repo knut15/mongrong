@@ -1,0 +1,59 @@
+import type { CalendarDate, EditSettings, Size } from '../domain';
+
+// 유스케이스가 소유한 포트. 구현은 infrastructure에 있고 bootstrap이 주입한다.
+
+/** 앱 안에서 쓰는 사진. uri는 기기 안 파일 주소이며 에러 보고에 넣지 않는다 */
+export type Photo = {
+  readonly id: string;
+  readonly uri: string;
+  readonly size: Size;
+  /** EXIF DateTimeOriginal 원문. 없으면 null */
+  readonly exifDate: string | null;
+};
+
+/** unavailable: 카메라가 없는 기기(시뮬레이터 등). 사용자 잘못도 앱 오류도 아니라 보고하지 않는다 */
+export type PickResult = { kind: 'picked'; photo: Photo } | { kind: 'cancelled' } | { kind: 'denied' } | { kind: 'unavailable' };
+
+export interface PhotoPicker {
+  /** 권한 거부·취소는 결과로, 그 밖의 실패는 예외로 알린다 */
+  pick(): Promise<PickResult>;
+  /** 카메라로 찍는다(camera-capture). 결과 규칙은 pick과 같고, 카메라가 없으면 unavailable */
+  capture(): Promise<PickResult>;
+}
+
+export type RenderRequest = {
+  readonly photo: Photo;
+  readonly settings: EditSettings;
+  readonly size: Size;
+  /** 날짜 각인 문자열. 각인을 끄면 null */
+  readonly stamp: string | null;
+  readonly grainSeed: number;
+};
+
+export interface PhotoRenderer {
+  /** 결과 JPEG를 앱 캐시에 쓰고 그 주소를 돌려준다 */
+  render(request: RenderRequest): Promise<{ uri: string }>;
+}
+
+export interface PhotoLibrary {
+  save(fileUri: string): Promise<'saved' | 'denied'>;
+}
+
+export interface Sharer {
+  share(fileUri: string): Promise<'shared' | 'cancelled'>;
+}
+
+export type ErrorLevel = 'warning' | 'error' | 'fatal';
+export type ErrorContext = {
+  /** 기능 이름. 예: pick-photo, save-photo */
+  readonly feature: string;
+  readonly level?: ErrorLevel;
+};
+
+export interface ErrorReporter {
+  report(error: unknown, context: ErrorContext): void;
+}
+
+export interface Clock {
+  today(): CalendarDate;
+}

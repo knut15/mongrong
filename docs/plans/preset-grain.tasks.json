@@ -1,0 +1,159 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/preset-grain.md",
+    "sha256": "ad6c205556c93dc802202bae88df97610638890f5cc3a8538fb31a8a80b5c98c",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-006",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-004",
+        "AC-005",
+        "AC-007"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "필터별 그레인 값과 셰이더 연결",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-005",
+        "AC-006"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "16개 필터가 세 묶음의 그레인 세기·입자 크기를 가진다",
+        "CanvasKit에서 흑백 > 몽롱 > 아침 순으로 그레인 차이가 크고 큰 입자는 이웃 픽셀이 더 자주 같다",
+        "강도는 그레인을 바꾸지 않고 그레인 효과를 끄면 세기 0이다"
+      ],
+      "verification": [
+        "jest tests/domain, tests/infrastructure/film-shader.test.ts 실패 0",
+        "typecheck:core, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-domain",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-shader",
+          "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types-core",
+          "command": "pnpm typecheck:core"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "편집 탭에 그레인 도구 추가",
+      "requirements": [
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-004"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "[편집]에 그레인 도구가 있고 고른 필터 값이 보인다",
+        "조절하면 조정됨 점, 되돌리기로 필터 값"
+      ],
+      "verification": [
+        "jest tests/presentation 실패 0",
+        "design-cases, lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "시뮬레이터에서 필터별 그레인 확인",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-007"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "흑백과 아침의 확대 캡처에서 입자 차이를 직접 확인하고 기록한다",
+        "전체 검사와 전체 테스트가 최종 코드에서 통과한다"
+      ],
+      "verification": [
+        "simctl 캡처 docs/verify/80-*.png 확인",
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

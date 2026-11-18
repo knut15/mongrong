@@ -1,0 +1,171 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/compare-gauge.md",
+    "sha256": "1a8ae4c1fda15357db43e52fa636ae2bc20b9026adb0943891f8686b33cbe0a5",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005",
+        "AC-010"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-006",
+        "AC-007",
+        "AC-008",
+        "AC-009",
+        "AC-010"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "눈금 게이지로 강도·편집 값 조절",
+      "requirements": [
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-006",
+        "AC-007",
+        "AC-008",
+        "AC-009"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "스크롤 위치와 값이 서로 바뀌고 범위를 벗어나지 않는다",
+        "값이 밖에서 바뀌면 눈금자가 그 위치로 옮겨 간다",
+        "adjustable 역할과 increment·decrement가 1씩 바꾼다"
+      ],
+      "verification": [
+        "jest tests/presentation/gauge.test.tsx 실패 0",
+        "design-cases, lint, typecheck 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-gauge",
+          "command": "pnpm exec jest --ci tests/presentation/gauge.test.tsx",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "좌우 분할 원본 비교",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "[원본 비교]가 분할 보기를 켜고 끈다",
+        "구분선 끌기·범위·접근성 동작이 테스트로 확인된다",
+        "CanvasKit에서 분할 왼쪽은 원본, 오른쪽은 필터 픽셀이다",
+        "저장 요청에는 분할이 없다"
+      ],
+      "verification": [
+        "jest tests/presentation, tests/infrastructure/film-shader.test.ts 실패 0",
+        "design-cases, lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-shader",
+          "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "시뮬레이터에서 분할 비교와 눈금 게이지 확인",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-010"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "분할선 두 위치와 게이지 조절 캡처를 직접 열어 확인하고 기록한다",
+        "전체 검사와 전체 테스트가 최종 코드에서 통과한다"
+      ],
+      "verification": [
+        "idb 끌기와 simctl 캡처 docs/verify/50-*.png 확인",
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

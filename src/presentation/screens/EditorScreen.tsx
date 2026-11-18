@@ -1,0 +1,315 @@
+import type { SFSymbol } from 'expo-symbols';
+import { useCallback, useMemo, useRef, useState, type ComponentType } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import type { Clock, ErrorReporter, ExportOutcome, Photo, PhotoExporter, PickOutcome } from '../../application';
+import {
+  ADJUSTMENT_RANGES,
+  DEFAULT_ADJUSTMENTS,
+  DEFAULT_SETTINGS,
+  deltaFor,
+  toolValues,
+  FILM_PRESETS,
+  RECIPES,
+  applyRecipe,
+  matchesRecipe,
+  findPreset,
+  formatDateStamp,
+  stampDate,
+  type AdjustmentKey,
+  type EditSettings,
+  type Effects,
+} from '../../domain';
+import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, Toggle, ToolButton } from '../components';
+import { color, space } from '../theme/tokens';
+import { problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
+
+export type PreviewProps = {
+  photo: Photo;
+  settings: EditSettings;
+  stamp: string | null;
+  accessibilityLabel?: string;
+  fit?: 'contain' | 'cover';
+  /** 좌우 원본 비교 위치(0..1). 없으면 비교하지 않는다 */
+  split?: number | null;
+  onError?: (error: unknown) => void;
+};
+
+export type EditorScreenProps = {
+  /** 처음 보여 줄 사진. [다른 사진]으로 화면 안에서 바뀐다 */
+  photo: Photo;
+  /** 사진 고르기. 첫 화면으로 돌아가지 않고 이 화면에서 연다(editor-repick REQ-001) */
+  pick: () => Promise<PickOutcome>;
+  /** 카메라로 찍어 이 화면에서 사진 바꾸기(camera-capture) */
+  capture: () => Promise<PickOutcome>;
+  onPhotoChange?: (photo: Photo) => void;
+  exporter: PhotoExporter;
+  clock: Clock;
+  reporter: ErrorReporter;
+  /** 필터 미리보기. bootstrap이 Skia 구현을, 테스트가 가짜를 넣는다 */
+  Preview: ComponentType<PreviewProps>;
+  onOpenSettings: () => void;
+};
+
+const EFFECTS: { key: keyof Effects; label: string }[] = [
+  { key: 'grain', label: '그레인' },
+  { key: 'lightLeak', label: '빛샘' },
+  { key: 'dateStamp', label: '날짜' },
+];
+
+type Tab = 'filter' | 'effect' | 'edit';
+/** [필터] 탭 안에서 필터 줄과 레시피 줄 바꾸기(recipes REQ-002) */
+type FilterView = 'presets' | 'recipes';
+const FILTER_VIEWS: { key: FilterView; label: string }[] = [
+  { key: 'presets', label: '필름' },
+  { key: 'recipes', label: '레시피' },
+];
+const TABS = [
+  { key: 'filter', label: '필터' },
+  { key: 'effect', label: '이펙트' },
+  { key: 'edit', label: '편집' },
+] as const;
+
+/** 편집 도구(editor-tabs REQ-002). 아이콘은 SF Symbol */
+const TOOLS: { key: AdjustmentKey; label: string; icon: SFSymbol }[] = [
+  { key: 'brightness', label: '밝기', icon: 'sun.max' },
+  { key: 'contrast', label: '대비', icon: 'circle.lefthalf.filled' },
+  { key: 'saturation', label: '채도', icon: 'drop' },
+  { key: 'warmth', label: '색온도', icon: 'thermometer.medium' },
+  { key: 'fade', label: '바랜', icon: 'cloud.fog' },
+  { key: 'vignette', label: '비네팅', icon: 'camera.aperture' },
+  { key: 'grain', label: '그레인', icon: 'aqi.medium' },
+];
+
+type Action = 'save' | 'share';
+type Busy = Action | 'pick' | 'capture';
+
+/** 편집 화면(F-1~F-4) */
+export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange, exporter, clock, reporter, Preview, onOpenSettings }: EditorScreenProps) {
+  const [photo, setPhoto] = useState<Photo>(initialPhoto);
+  const [settings, setSettings] = useState<EditSettings>(DEFAULT_SETTINGS);
+  const [running, setRunning] = useState<Busy | null>(null);
+  const [pickProblem, setPickProblem] = useState<SourceProblem>(null);
+  const [result, setResult] = useState<{ action: Action; outcome: ExportOutcome } | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const [tab, setTab] = useState<Tab>('filter');
+  const [filterView, setFilterView] = useState<FilterView>('presets');
+  const [tool, setTool] = useState<AdjustmentKey>('brightness');
+  // 좌우 원본 비교(compare-gauge REQ-001). 미리보기에만 분할 위치를 넘기고 설정·저장은 그대로다
+  const [comparing, setComparing] = useState(false);
+  const [split, setSplit] = useState(0.5);
+  // 미리보기 7개(큰 미리보기와 썸네일)가 같은 실패를 알려도 한 번만 보고한다(REQ-009, 리뷰 R-2)
+  const reported = useRef(false);
+  const onPreviewError = useCallback(
+    (error: unknown) => {
+      if (!reported.current) {
+        reported.current = true;
+        reporter.report(error, { feature: 'preview' });
+      }
+      setPreviewFailed(true);
+    },
+    [reporter],
+  );
+
+  const dateText = useMemo(() => formatDateStamp(stampDate(photo.exifDate, clock.today())), [photo.exifDate, clock]);
+  const stamp = settings.effects.dateStamp ? dateText : null;
+  const update = (patch: Partial<EditSettings>) => {
+    setResult(null);
+    setPickProblem(null);
+    setSettings((s) => ({ ...s, ...patch }));
+  };
+
+  const run = async (action: Action) => {
+    if (running) return;
+    setRunning(action);
+    setResult(null);
+    setPickProblem(null);
+    const outcome = await (action === 'save' ? exporter.save(photo, settings) : exporter.share(photo, settings));
+    setRunning(null);
+    setResult({ action, outcome });
+  };
+
+  // 고른 사진으로 이 화면에서 바꾼다. 설정은 그대로 두고, 이전 사진의 안내는 지운다
+  const repick = async (source: PhotoSource = 'library') => {
+    if (running) return;
+    setRunning(source === 'camera' ? 'capture' : 'pick');
+    setPickProblem(null);
+    const outcome = await (source === 'camera' ? capture() : pick());
+    setRunning(null);
+    if (outcome.kind === 'picked') {
+      setPhoto(outcome.photo);
+      setResult(null);
+      setPreviewFailed(false);
+      reported.current = false;
+      onPhotoChange?.(outcome.photo);
+    } else {
+      setPickProblem(problemOf(outcome, source));
+    }
+  };
+
+  const preset = findPreset(settings.presetId);
+  // [편집]은 고른 필터의 값(강도 반영)을 보여 주고, 저장하는 것은 거기서 직접 바꾼 양이다(preset-edit-values)
+  const shownTools = toolValues(preset.params, settings.intensity, settings.adjust);
+  const setDelta = (key: AdjustmentKey, delta: number) => update({ adjust: { ...settings.adjust, [key]: delta } });
+  const range = ADJUSTMENT_RANGES[tool];
+  const toolLabel = TOOLS.find((t) => t.key === tool)!.label;
+
+  return (
+    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+      <View style={styles.topBar}>
+        <View style={styles.sourceButtons}>
+          <Button label="다른 사진" variant="ghost" onPress={() => repick('library')} loading={running === 'pick'} disabled={running !== null && running !== 'pick'} />
+          <IconButton icon="camera" label="촬영" onPress={() => repick('camera')} disabled={running !== null} accessibilityHint="찍은 사진으로 바꿉니다" />
+        </View>
+        <CompareButton
+          active={comparing}
+          onChange={(on) => {
+            setComparing(on);
+            if (on) setSplit(0.5);
+          }}
+        />
+      </View>
+      <View style={styles.preview}>
+        <Preview
+          photo={photo}
+          settings={settings}
+          stamp={stamp}
+          split={comparing ? split : null}
+          accessibilityLabel={comparing ? `왼쪽 원본, 오른쪽 ${preset.name} 필름 비교` : `${preset.name} 필름을 입힌 사진 미리보기`}
+          onError={onPreviewError}
+        />
+        {comparing ? <CompareSlider value={split} onChange={setSplit} photoAspect={photo.size.width / photo.size.height} /> : null}
+      </View>
+      <View style={styles.notices}>
+        {previewFailed ? (
+          <Notice tone="error" message="사진을 표시하지 못했어요. 다른 사진을 골라 주세요." actionLabel="다른 사진 고르기" onAction={() => repick('library')} />
+        ) : null}
+        <SourceProblemNotice problem={pickProblem} onOpenSettings={onOpenSettings} onRetry={repick} />
+        <ResultNotice result={result} onOpenSettings={onOpenSettings} onRetry={(a) => run(a)} />
+      </View>
+
+      {tab === 'filter' ? (
+        <View>
+          <TabBar tabs={FILTER_VIEWS} selected={filterView} onSelect={setFilterView} />
+          {filterView === 'presets' ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.rowContent}>
+              {FILM_PRESETS.map((p) => (
+                <PresetChip
+                  key={p.id}
+                  name={p.name}
+                  selected={p.id === settings.presetId}
+                  onPress={() => update({ presetId: p.id, adjust: DEFAULT_ADJUSTMENTS })}
+                  preview={<Preview photo={photo} settings={{ ...settings, presetId: p.id, effects: { ...settings.effects, dateStamp: false } }} stamp={null} fit="cover" onError={onPreviewError} />}
+                />
+              ))}
+            </ScrollView>
+          ) : (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.rowContent}>
+              {RECIPES.map((r) => (
+                <PresetChip
+                  key={r.id}
+                  name={r.name}
+                  kind="레시피"
+                  hint={r.note}
+                  selected={matchesRecipe(settings, r)}
+                  onPress={() => update(applyRecipe(r))}
+                  preview={<Preview photo={photo} settings={applyRecipe(r)} stamp={null} fit="cover" onError={onPreviewError} />}
+                />
+              ))}
+            </ScrollView>
+          )}
+          <View style={styles.panel}>
+            <IntensitySlider value={settings.intensity} onChange={(intensity) => update({ intensity })} />
+          </View>
+        </View>
+      ) : null}
+
+      {tab === 'effect' ? (
+        <View style={[styles.panel, styles.toggles]}>
+          {EFFECTS.map((e) => (
+            <Toggle key={e.key} label={e.label} value={settings.effects[e.key]} onChange={(v) => update({ effects: { ...settings.effects, [e.key]: v } })} />
+          ))}
+        </View>
+      ) : null}
+
+      {tab === 'edit' ? (
+        <View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.rowContent}>
+            {TOOLS.map((t) => (
+              <ToolButton key={t.key} label={t.label} icon={t.icon} selected={t.key === tool} changed={settings.adjust[t.key] !== 0} onPress={() => setTool(t.key)} />
+            ))}
+          </ScrollView>
+          <View style={[styles.panel, styles.toolRow]}>
+            <View style={styles.toolSlider}>
+              <IntensitySlider label={toolLabel} accessibilityLabel={`${toolLabel} 값`} min={range.min} max={range.max} value={shownTools[tool]} onChange={(v) => setDelta(tool, deltaFor(preset.params, settings.intensity, tool, v))} />
+            </View>
+            <IconButton
+              icon="arrow.counterclockwise"
+              label="되돌리기"
+              onPress={() => setDelta(tool, 0)}
+              disabled={settings.adjust[tool] === 0}
+              accessibilityHint={`${toolLabel}을 ${preset.name} 필터 값으로 돌립니다`}
+            />
+          </View>
+        </View>
+      ) : null}
+
+      <TabBar tabs={TABS} selected={tab} onSelect={setTab} />
+      <View style={styles.actions}>
+        <View style={styles.action}>
+          <Button label="공유" variant="ghost" onPress={() => run('share')} loading={running === 'share'} disabled={running !== null && running !== 'share'} />
+        </View>
+        <View style={styles.action}>
+          <Button label="저장" onPress={() => run('save')} loading={running === 'save'} disabled={running !== null && running !== 'save'} />
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function ResultNotice({
+  result,
+  onOpenSettings,
+  onRetry,
+}: {
+  result: { action: Action; outcome: ExportOutcome } | null;
+  onOpenSettings: () => void;
+  onRetry: (action: Action) => void;
+}) {
+  if (!result) return null;
+  switch (result.outcome) {
+    case 'saved':
+      return <Notice tone="info" message="사진 보관함에 저장했어요." />;
+    case 'denied':
+      return <Notice tone="permission" message="저장하려면 사진 보관함에 사진 추가를 허용해 주세요." actionLabel="설정 열기" onAction={onOpenSettings} />;
+    case 'failed':
+      return (
+        <Notice
+          tone="error"
+          message={result.action === 'save' ? '저장하지 못했어요. 다시 시도해 주세요.' : '공유하지 못했어요. 다시 시도해 주세요.'}
+          actionLabel="다시 시도"
+          onAction={() => onRetry(result.action)}
+        />
+      );
+    default:
+      return null;
+  }
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: color.bg },
+  sourceButtons: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg, paddingBottom: space.sm },
+  preview: { flex: 1, marginHorizontal: space.lg },
+  notices: { paddingHorizontal: space.lg, gap: space.sm, paddingTop: space.sm },
+  // 가로 목록이 남는 세로 공간을 차지하지 않게 한다(리뷰 R-4)
+  row: { flexGrow: 0 },
+  rowContent: { gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
+  panel: { paddingHorizontal: space.lg, paddingBottom: space.sm },
+  toggles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingTop: space.md },
+  toolRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  toolSlider: { flex: 1 },
+  actions: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.sm },
+  action: { flex: 1 },
+});

@@ -1,0 +1,530 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { useEffect } from 'react';
+import { Text } from 'react-native';
+
+import { createPhotoExporter, type PickOutcome } from '../../src/application';
+import { FILM_PRESETS } from '../../src/domain';
+import { EditorScreen, HomeScreen, type PreviewProps } from '../../src/presentation';
+import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
+import { FakeLibrary, FakeRenderer, FakeReporter, FakeSharer, fixedClock, photo } from '../application/fakes';
+
+jest.mock('react-native-safe-area-context', () => {
+  const { View } = jest.requireActual('react-native');
+  return { SafeAreaView: View };
+});
+
+// 가짜 미리보기: 받은 설정을 글자로 보여 준다. 화면이 렌더러에 어떤 값을 넘기는지 확인하려는 것이다.
+function FakePreview({ photo: shown, settings, stamp, fit, accessibilityLabel }: PreviewProps) {
+  if (fit === 'cover') return null;
+  return (
+    <Text testID="preview" accessibilityHint={accessibilityLabel}>
+      {`${shown.id === photo.id ? '' : `${shown.id}:`}${settings.presetId}|${settings.intensity}|${settings.effects.grain ? 'g' : '-'}${settings.effects.lightLeak ? 'l' : '-'}|${stamp ?? 'none'}`}
+    </Text>
+  );
+}
+
+describe('첫 화면(REQ-001)', () => {
+  async function home(outcome: PickOutcome, captureImpl: () => Promise<PickOutcome> = async () => ({ kind: 'cancelled' })) {
+    const onPicked = jest.fn();
+    const onOpenSettings = jest.fn();
+    await render(<HomeScreen pick={async () => outcome} capture={captureImpl} onPicked={onPicked} onOpenSettings={onOpenSettings} />);
+    return { onPicked, onOpenSettings };
+  }
+
+  test('사진을 고르면 그 사진으로 편집 화면에 넘긴다(AC-001)', async () => {
+    const { onPicked } = await home({ kind: 'picked', photo });
+    await fireEvent.press(screen.getByRole('button', { name: '사진 고르기' }));
+    expect(onPicked).toHaveBeenCalledWith(photo);
+  });
+
+  test('취소하면 첫 화면에 머물고 안내가 없다(AC-002)', async () => {
+    const { onPicked } = await home({ kind: 'cancelled' });
+    await fireEvent.press(screen.getByRole('button', { name: '사진 고르기' }));
+    expect(onPicked).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('button', { name: '사진 고르기' })).toBeEnabled();
+  });
+
+  test('권한이 거부되면 안내와 [설정 열기]가 보인다(AC-003)', async () => {
+    const { onOpenSettings } = await home({ kind: 'denied' });
+    await fireEvent.press(screen.getByRole('button', { name: '사진 고르기' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/허용해 주세요/);
+    await fireEvent.press(screen.getByRole('button', { name: '설정 열기' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
+  test('불러오기 실패는 다시 시도 안내를 보여 준다(F-4)', async () => {
+    await home({ kind: 'failed' });
+    await fireEvent.press(screen.getByRole('button', { name: '사진 고르기' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/불러오지 못했어요/);
+    expect(screen.getByRole('button', { name: '다시 시도' })).toBeTruthy();
+  });
+});
+
+async function editor(pick: () => Promise<PickOutcome> = async () => ({ kind: 'cancelled' })) {
+  const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
+  const exporter = createPhotoExporter(deps);
+  const onOpenSettings = jest.fn();
+  const onPhotoChange = jest.fn();
+  await render(
+    <EditorScreen photo={photo} capture={captureFn} pick={pick} onPhotoChange={onPhotoChange} exporter={exporter} clock={fixedClock} reporter={deps.reporter} Preview={FakePreview} onOpenSettings={onOpenSettings} />,
+  );
+  return { ...deps, onOpenSettings, onPhotoChange };
+}
+/** 눈금 게이지를 value 위치로 끈다(compare-gauge REQ-002) */
+/** 손가락으로 게이지를 끄는 것처럼: 끌기 시작 → 스크롤 → 손 뗌(gauge-jitter) */
+const gauge = async (label: string, value: number, min = 0) => {
+  const el = within(screen.getByLabelText(label)).getByTestId('gauge-scroll');
+  const e = { nativeEvent: { contentOffset: { x: (value - min) * GAUGE_UNIT, y: 0 } } };
+  await fireEvent(el, 'scrollBeginDrag', e);
+  await fireEvent.scroll(el, e);
+  await fireEvent(el, 'scrollEndDrag', e);
+};
+/** 기본 촬영: 취소 */
+const captureFn = async (): Promise<PickOutcome> => ({ kind: 'cancelled' });
+const preview = () => screen.getByTestId('preview').props.children as string;
+
+describe('편집 화면', () => {
+  test('프리셋 16개가 보이고 첫 번째가 선택되어 있다(AC-004, more-presets AC-001)', async () => {
+    await editor();
+    const chips = FILM_PRESETS.map((p) => screen.getByRole('button', { name: `${p.name} 필름` }));
+    expect(chips).toHaveLength(16);
+    expect(chips[0]).toBeSelected();
+    for (const c of chips.slice(1)) expect(c).not.toBeSelected();
+    expect(preview()).toBe("mongrong|100|g-|none");
+  });
+
+  test('다른 프리셋을 누르면 선택이 옮겨 가고 미리보기 값이 바뀐다(AC-005)', async () => {
+    await editor();
+    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    expect(screen.getByRole('button', { name: '흑백 필름' })).toBeSelected();
+    expect(screen.getByRole('button', { name: '몽롱 필름' })).not.toBeSelected();
+    expect(preview()).toMatch(/^mono\|/);
+  });
+
+  test('강도 50은 프리셋을 바꿔도 유지된다(AC-007)', async () => {
+    await editor();
+    await gauge('강도', 50);
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('50');
+    await fireEvent.press(screen.getByRole('button', { name: '여름 필름' }));
+    expect(preview()).toBe('summer|50|g-|none');
+  });
+
+  test('효과 토글이 checked로 보이고 미리보기에 반영된다(AC-008, REQ-006)', async () => {
+    await editor();
+    await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
+    const grain = screen.getByRole('switch', { name: '그레인' });
+    const leak = screen.getByRole('switch', { name: '빛샘' });
+    expect(grain).toBeChecked();
+    expect(leak).not.toBeChecked();
+    await fireEvent.press(grain);
+    await fireEvent.press(leak);
+    await fireEvent.press(screen.getByRole('switch', { name: '날짜' }));
+    expect(screen.getByRole('switch', { name: '그레인' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: '빛샘' })).toBeChecked();
+    expect(preview()).toBe("mongrong|100|-l|'24 03 05");
+  });
+
+  test('저장하면 보관함에 한 번 저장되고 완료 안내가 보인다(AC-012)', async () => {
+    const s = await editor();
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(s.library.saved).toEqual(['file:///cache/out-1.jpg']);
+    expect(screen.getByRole('status')).toHaveTextContent(/저장했어요/);
+  });
+
+  test('저장 중에는 [저장]이 busy이고 다시 눌러도 한 번만 저장된다(AC-014)', async () => {
+    const s = await editor();
+    s.renderer.hold = true;
+    // 저장이 끝나지 않은 상태를 보려고 누르기의 완료를 기다리지 않는다
+    const first = fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: '저장' })).toBeBusy());
+    const second = fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    await act(async () => s.renderer.release?.());
+    await Promise.all([first, second]);
+    expect(screen.getByRole('status')).toHaveTextContent(/저장했어요/);
+    expect(s.renderer.requests).toHaveLength(1);
+    expect(s.library.saved).toHaveLength(1);
+  });
+
+  test('권한 거부와 실패는 다른 안내를 보여 준다(AC-015)', async () => {
+    const s = await editor();
+    s.library.answer = 'denied';
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/허용해 주세요/);
+    await fireEvent.press(screen.getByRole('button', { name: '설정 열기' }));
+    expect(s.onOpenSettings).toHaveBeenCalledTimes(1);
+    expect(s.reporter.reports).toHaveLength(0);
+
+    s.library.answer = 'saved';
+    s.renderer.fail = new Error('encode');
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/저장하지 못했어요/);
+    expect(s.reporter.reports.map((r) => r.context.feature)).toEqual(['save-photo']);
+    s.renderer.fail = null;
+    await fireEvent.press(screen.getByRole('button', { name: '다시 시도' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/저장했어요/);
+  });
+
+  test('공유는 결과 파일로 공유 포트를 부른다(AC-016)', async () => {
+    const s = await editor();
+    await fireEvent.press(screen.getByRole('button', { name: '공유' }));
+    expect(s.sharer.shared).toEqual(['file:///cache/out-1.jpg']);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  test('공유 중에는 [저장]을 누를 수 없다', async () => {
+    const s = await editor();
+    s.renderer.hold = true;
+    const share = fireEvent.press(screen.getByRole('button', { name: '공유' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: '저장' })).toBeDisabled());
+    await act(async () => s.renderer.release?.());
+    await share;
+    expect(s.sharer.shared).toHaveLength(1);
+  });
+});
+
+describe('미리보기 실패(REQ-009, 리뷰 R-2)', () => {
+  // 사진을 읽지 못한 미리보기 7개가 모두 실패를 알린다
+  function BrokenPreview({ onError }: PreviewProps) {
+    useEffect(() => onError?.(new Error('image decode failed')), [onError]);
+    return null;
+  }
+
+  test('안내를 보여 주고 preview로 한 번만 보고한다', async () => {
+    const reporter = new FakeReporter();
+    const pick = jest.fn(async (): Promise<PickOutcome> => ({ kind: 'cancelled' }));
+    const exporter = createPhotoExporter({ renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter, clock: fixedClock });
+    await render(<EditorScreen photo={photo} capture={captureFn} pick={pick} exporter={exporter} clock={fixedClock} reporter={reporter} Preview={BrokenPreview} onOpenSettings={jest.fn()} />);
+    expect(screen.getByRole('alert')).toHaveTextContent(/표시하지 못했어요/);
+    expect(reporter.reports.map((r) => r.context.feature)).toEqual(['preview']);
+    await fireEvent.press(screen.getByRole('button', { name: '다른 사진 고르기' }));
+    expect(pick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('편집 화면에서 다른 사진 고르기(editor-repick)', () => {
+  const other = { id: 'asset-2', uri: 'file:///picked/b.jpg', size: { width: 800, height: 600 }, exifDate: '2021:07:09 08:00:00' };
+
+  test('고른 사진으로 같은 화면에서 바뀌고 설정은 그대로다(AC-001)', async () => {
+    const s = await editor(async () => ({ kind: 'picked', photo: other }));
+    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await gauge('강도', 40);
+    await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
+    expect(preview()).toBe('asset-2:mono|40|g-|none');
+    expect(screen.getByRole('button', { name: '흑백 필름' })).toBeSelected();
+    expect(s.onPhotoChange).toHaveBeenCalledWith(other);
+  });
+
+  test('취소하면 사진과 설정이 그대로이고 안내가 없다(AC-002)', async () => {
+    const s = await editor(async () => ({ kind: 'cancelled' }));
+    await fireEvent.press(screen.getByRole('button', { name: '오후 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
+    expect(preview()).toBe('afternoon|100|g-|none');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(s.onPhotoChange).not.toHaveBeenCalled();
+  });
+
+  test('권한 거부는 권한 안내, 실패는 다시 시도 안내(AC-003)', async () => {
+    const outcomes: PickOutcome[] = [{ kind: 'denied' }, { kind: 'failed' }, { kind: 'picked', photo: other }];
+    const s = await editor(async () => outcomes.shift()!);
+    await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/허용해 주세요/);
+    await fireEvent.press(screen.getByRole('button', { name: '설정 열기' }));
+    expect(s.onOpenSettings).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/불러오지 못했어요/);
+    await fireEvent.press(screen.getByRole('button', { name: '다시 시도' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(preview()).toMatch(/^asset-2:/);
+  });
+
+  test('고르는 중에는 저장·공유를 못 누르고, 저장 중에는 다른 사진을 못 누른다(AC-004)', async () => {
+    let finish!: (o: PickOutcome) => void;
+    const s = await editor(() => new Promise<PickOutcome>((r) => (finish = r)));
+    const picking = fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: '다른 사진' })).toBeBusy());
+    expect(screen.getByRole('button', { name: '저장' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '공유' })).toBeDisabled();
+    await act(async () => finish({ kind: 'cancelled' }));
+    await picking;
+
+    s.renderer.hold = true;
+    const saving = fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: '다른 사진' })).toBeDisabled());
+    await act(async () => s.renderer.release?.());
+    await saving;
+  });
+
+  test('새 사진은 자기 촬영일로 각인되고 이전 저장 안내는 사라진다(AC-005)', async () => {
+    await editor(async () => ({ kind: 'picked', photo: other }));
+    await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
+    await fireEvent.press(screen.getByRole('switch', { name: '날짜' }));
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/저장했어요/);
+    await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
+    expect(preview()).toBe("asset-2:mongrong|100|g-|'21 07 09");
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+});
+
+describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
+  const adjustOf = () => (screen.getByTestId('preview').props.children as string);
+  const lastSettings: { current: import('../../src/domain').EditSettings | null } = { current: null };
+  const lastSplit: { current: number | null | undefined } = { current: undefined };
+  function SpyPreview(props: PreviewProps) {
+    if (props.fit !== 'cover') {
+      lastSettings.current = props.settings;
+      lastSplit.current = props.split ?? null;
+    }
+    return FakePreview(props);
+  }
+  async function open() {
+    const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
+    await render(<EditorScreen photo={photo} capture={captureFn} pick={async () => ({ kind: 'cancelled' })} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={SpyPreview} onOpenSettings={jest.fn()} />);
+    return deps;
+  }
+
+  test('처음에는 [필터] 탭: 프리셋과 강도만 보인다(AC-001)', async () => {
+    await open();
+    // [필터] 탭 안에는 [필름 | 레시피] 전환이 함께 있다(recipes AC-004)
+    expect(screen.getAllByRole('tab').map((t) => t.props.accessibilityLabel)).toEqual(['필름', '레시피', '필터', '이펙트', '편집']);
+    expect(screen.getByRole('tab', { name: '필터' })).toBeSelected();
+    expect(screen.getByRole('button', { name: '몽롱 필름' })).toBeTruthy();
+    expect(screen.getByLabelText('강도')).toBeTruthy();
+    expect(screen.queryByRole('switch', { name: '그레인' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '밝기' })).toBeNull();
+  });
+
+  test('탭을 바꿔도 프리셋·강도·효과가 남는다(AC-002)', async () => {
+    await open();
+    await fireEvent.press(screen.getByRole('button', { name: '겨울 필름' }));
+    await gauge('강도', 60);
+    await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
+    expect(screen.queryByRole('button', { name: '겨울 필름' })).toBeNull();
+    await fireEvent.press(screen.getByRole('switch', { name: '빛샘' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '필터' }));
+    expect(screen.getByRole('button', { name: '겨울 필름' })).toBeSelected();
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('60');
+    expect(adjustOf()).toBe('winter|60|gl|none');
+  });
+
+  test('[편집] 값을 바꾸면 미리보기와 저장 요청에 들어가고 [되돌리기]는 그 도구만 필터 값으로(editor-tabs AC-004·005, preset-edit-values로 갱신)', async () => {
+    const deps = await open();
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    expect(screen.getByRole('button', { name: '밝기' })).toBeSelected();
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('+17'); // 몽롱 노출 0.1 = 밝기 +17
+    await gauge('밝기 값', 50, -100);
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('+50');
+    expect(screen.getByRole('button', { name: '밝기, 조정됨' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '대비' }));
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('-30');
+    await gauge('대비 값', -20, -100);
+    expect(lastSettings.current?.adjust).toMatchObject({ brightness: 33, contrast: 10 });
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(deps.renderer.requests[0].settings.adjust).toMatchObject({ brightness: 33, contrast: 10 });
+    await fireEvent.press(screen.getByRole('button', { name: '되돌리기' }));
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('-30');
+    expect(lastSettings.current?.adjust).toMatchObject({ brightness: 33, contrast: 0 });
+    expect(screen.getByRole('button', { name: '되돌리기' })).toBeDisabled();
+  });
+
+  test('봄을 고르고 [편집]에 가면 봄의 값이 보이고 표시점은 없다(preset-edit-values AC-001)', async () => {
+    await open();
+    await fireEvent.press(screen.getByRole('button', { name: '봄 필름' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    const expected: [string, string][] = [['밝기', '+20'], ['대비', '-24'], ['채도', '+5'], ['색온도', '+4'], ['바랜', '33'], ['비네팅', '17'], ['그레인', '30']];
+    for (const [name, value] of expected) {
+      await fireEvent.press(screen.getByRole('button', { name }));
+      expect({ name, value: screen.getByTestId('intensity-value').props.children }).toEqual({ name, value });
+    }
+    expect(screen.queryByRole('button', { name: /조정됨/ })).toBeNull();
+  });
+
+  test('밝기 +35에서 [되돌리기]는 봄 값 +20으로 돌아간다(preset-edit-values AC-005, AC-007)', async () => {
+    await open();
+    // icon-reset AC-001: 되돌리기는 글자 없는 아이콘 버튼이다
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    expect(screen.getByRole('button', { name: '되돌리기' })).toBeTruthy();
+    expect(screen.queryByText('되돌리기')).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: '필터' }));
+    await fireEvent.press(screen.getByRole('button', { name: '봄 필름' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    await gauge('밝기 값', 35, -100);
+    expect(screen.getByRole('button', { name: '밝기, 조정됨' })).toBeTruthy();
+    expect(lastSettings.current?.adjust.brightness).toBe(15);
+    await fireEvent.press(screen.getByRole('button', { name: '되돌리기' }));
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('+20');
+    expect(screen.getByRole('button', { name: '밝기' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '되돌리기' })).toBeDisabled();
+  });
+
+  test('밝기를 바꾼 뒤 겨울을 고르면 겨울 값이 보이고 표시점이 없다(preset-edit-values AC-008)', async () => {
+    await open();
+    await fireEvent.press(screen.getByRole('button', { name: '봄 필름' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    await gauge('밝기 값', 60, -100);
+    await fireEvent.press(screen.getByRole('tab', { name: '필터' }));
+    await fireEvent.press(screen.getByRole('button', { name: '겨울 필름' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('+13'); // 겨울 노출 0.08
+    expect(screen.queryByRole('button', { name: /조정됨/ })).toBeNull();
+    expect(lastSettings.current?.adjust.brightness).toBe(0);
+  });
+
+  test('[원본 비교]를 누르면 좌우 비교가 켜지고 다시 누르면 꺼진다. 설정은 그대로다(compare-gauge AC-001)', async () => {
+    await open();
+    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    expect(lastSplit.current).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: '원본 비교' }));
+    expect(screen.getByRole('button', { name: '원본 비교' })).toBeSelected();
+    expect(lastSplit.current).toBe(0.5);
+    expect(lastSettings.current).toMatchObject({ presetId: 'mono', intensity: 100 });
+    expect(screen.getByLabelText('원본 비교 구분선')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '원본 비교' }));
+    expect(lastSplit.current).toBeNull();
+    expect(screen.queryByLabelText('원본 비교 구분선')).toBeNull();
+  });
+
+  test('비교 중에 저장해도 저장 요청은 지금 설정 그대로다(compare-gauge AC-005)', async () => {
+    const deps = await open();
+    await fireEvent.press(screen.getByRole('button', { name: '여름 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: '원본 비교' }));
+    await fireEvent(screen.getByLabelText('원본 비교 구분선'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+    expect(lastSplit.current).toBeCloseTo(0.4);
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(deps.renderer.requests[0].settings).toMatchObject({ presetId: 'summer', intensity: 100 });
+    expect(Object.keys(deps.renderer.requests[0])).not.toContain('split');
+  });
+});
+
+describe('[편집] 그레인 도구(preset-grain AC-004)', () => {
+  test('봄 그레인 30이 보이고, 55로 바꾸면 조정됨, 되돌리기로 30', async () => {
+    const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
+    await render(<EditorScreen photo={photo} capture={captureFn} pick={async () => ({ kind: 'cancelled' })} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={FakePreview} onOpenSettings={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', { name: '봄 필름' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    await fireEvent.press(screen.getByRole('button', { name: '그레인' }));
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('30');
+    await gauge('그레인 값', 55, 0);
+    expect(screen.getByRole('button', { name: '그레인, 조정됨' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(deps.renderer.requests[0].settings.adjust.grain).toBe(25);
+    await fireEvent.press(screen.getByRole('button', { name: '되돌리기' }));
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('30');
+  });
+});
+
+describe('찍고 바로 편집(camera-capture)', () => {
+  test('첫 화면 [촬영] → 찍은 사진으로 편집 화면(AC-001)', async () => {
+    const onPicked = jest.fn();
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'picked', photo })} onPicked={onPicked} onOpenSettings={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
+    expect(onPicked).toHaveBeenCalledWith(photo);
+  });
+
+  test('찍기를 취소하면 그대로이고 안내가 없다(AC-002)', async () => {
+    const onPicked = jest.fn();
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'cancelled' })} onPicked={onPicked} onOpenSettings={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
+    expect(onPicked).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  test('카메라 권한 거부는 카메라 안내와 [설정 열기](AC-003)', async () => {
+    const onOpenSettings = jest.fn();
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'denied' })} onPicked={jest.fn()} onOpenSettings={onOpenSettings} />);
+    await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/카메라 접근을 허용해 주세요/);
+    await fireEvent.press(screen.getByRole('button', { name: '설정 열기' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
+  test('카메라가 없는 기기는 안내만 보여 준다(AC-004)', async () => {
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'unavailable' })} onPicked={jest.fn()} onOpenSettings={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/카메라를 쓸 수 없어요/);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  test('찍기 실패는 다시 시도 안내이고 다시 시도는 카메라로(AC-005 화면)', async () => {
+    const capture = jest.fn().mockResolvedValueOnce({ kind: 'failed' }).mockResolvedValueOnce({ kind: 'cancelled' });
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={capture} onPicked={jest.fn()} onOpenSettings={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/사진을 찍지 못했어요/);
+    await fireEvent.press(screen.getByRole('button', { name: '다시 시도' }));
+    expect(capture).toHaveBeenCalledTimes(2);
+  });
+
+  test('편집 화면 촬영 아이콘 → 같은 화면에서 사진만 바뀌고 설정 유지(AC-006)', async () => {
+    const shot = { id: 'cam-1', uri: 'file:///cache/ImagePicker/x.jpg', size: { width: 4032, height: 3024 }, exifDate: null };
+    const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
+    const onPhotoChange = jest.fn();
+    await render(
+      <EditorScreen photo={photo} pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'picked', photo: shot })} onPhotoChange={onPhotoChange} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={FakePreview} onOpenSettings={jest.fn()} />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
+    expect(onPhotoChange).toHaveBeenCalledWith(shot);
+    expect(preview()).toMatch(/^cam-1:mono\|100\|/);
+  });
+
+  test('편집 화면에서 카메라가 없으면 안내(AC-004)', async () => {
+    const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
+    await render(
+      <EditorScreen photo={photo} pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'unavailable' })} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={FakePreview} onOpenSettings={jest.fn()} />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/카메라를 쓸 수 없어요/);
+    expect(deps.reporter.reports).toHaveLength(0);
+  });
+});
+
+describe('레시피(recipes)', () => {
+  test('[필터] 탭은 처음에 필름 줄, [레시피]로 바꾸면 레시피 20개(AC-004)', async () => {
+    await editor();
+    expect(screen.getByRole('tab', { name: '필름' })).toBeSelected();
+    expect(screen.getByRole('button', { name: '몽롱 필름' })).toBeOnTheScreen();
+    expect(screen.queryAllByRole('button', { name: /레시피$/ })).toHaveLength(0);
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    expect(screen.getAllByRole('button', { name: /레시피$/ })).toHaveLength(20);
+    expect(screen.queryByRole('button', { name: '몽롱 필름' })).toBeNull();
+  });
+
+  test('레시피를 누르면 설정이 바뀌고 선택 표시, [편집]에 레시피 값(AC-005)', async () => {
+    await editor();
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    const chip = screen.getByRole('button', { name: '노을 편지 레시피' });
+    expect(chip.props.accessibilityHint).toBe('주황빛 노을을 선명하게');
+    await fireEvent.press(chip);
+    expect(screen.getByRole('button', { name: '노을 편지 레시피' })).toBeSelected();
+    expect(preview()).toBe('sunset|100|g-|none');
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    const expected: [string, string][] = [['밝기', '+2'], ['대비', '+12'], ['채도', '+14'], ['색온도', '+40'], ['바랜', '10'], ['비네팅', '16'], ['그레인', '55']];
+    for (const [name, value] of expected) {
+      await fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${name}`) }));
+      expect({ name, value: screen.getByTestId('intensity-value').props.children }).toEqual({ name, value });
+    }
+  });
+
+  test('적용 후 다른 필름을 고르면 레시피 표시가 사라진다(AC-006)', async () => {
+    await editor();
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    await fireEvent.press(screen.getByRole('button', { name: '겨울 공기 레시피' }));
+    expect(screen.getByRole('button', { name: '겨울 공기 레시피' })).toBeSelected();
+    await fireEvent.press(screen.getByRole('tab', { name: '필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    expect(screen.getByRole('button', { name: '겨울 공기 레시피' })).not.toBeSelected();
+  });
+
+  test('적용 후 값을 바꾸면 레시피 표시는 사라지고 설정은 유지(AC-006)', async () => {
+    await editor();
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    await fireEvent.press(screen.getByRole('button', { name: '겨울 공기 레시피' }));
+    await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+    expect(preview()).toBe('winter|99|g-|none');
+    expect(screen.getByRole('button', { name: '겨울 공기 레시피' })).not.toBeSelected();
+  });
+});

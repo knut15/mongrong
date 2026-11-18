@@ -1,0 +1,84 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/compare-line.md",
+    "sha256": "b2607c8c97315f9053574b2e280f5675b0febfeb6fbcd46ea6696d94a1da6d02",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-002",
+        "AC-003"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "원본 비교 구분선을 가늘고 반투명하게",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "구분선 폭 1과 color.divider를 디자인 케이스가 검사한다",
+        "사진 밖으로 나간 선 길이가 위아래 빈 공간의 절반임을 디자인 케이스가 검사한다",
+        "시뮬레이터 캡처에서 가는 반투명 선과 그대로인 손잡이를 직접 확인한다"
+      ],
+      "verification": [
+        "design-cases, jest tests/presentation 통과",
+        "pnpm check, pnpm test:ci 통과, docs/verify/C0 캡처 확인"
+      ],
+      "checks": [
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

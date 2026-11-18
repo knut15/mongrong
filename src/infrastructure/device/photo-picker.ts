@@ -1,0 +1,60 @@
+import * as Device from 'expo-device';
+import * as ImagePicker from 'expo-image-picker';
+
+import type { Photo, PhotoPicker, PickResult } from '../../application';
+
+// 사진 보관함에서 한 장 고르기(REQ-001). iOS는 시스템 사진 선택기(PHPicker)를 써서 보관함 전체 권한을 묻지 않는다.
+// Compatible 모드로 받아 HEIC도 Skia가 읽을 수 있는 JPEG로 온다.
+
+const DENIED = /permission|denied|not authorized|unauthorized/i;
+
+function exifDate(exif: Record<string, unknown> | null | undefined): string | null {
+  if (!exif) return null;
+  const nested = exif['{Exif}'] as Record<string, unknown> | undefined;
+  const value = exif.DateTimeOriginal ?? nested?.DateTimeOriginal ?? null;
+  return typeof value === 'string' ? value : null;
+}
+
+export class ExpoPhotoPicker implements PhotoPicker {
+  async pick(): Promise<PickResult> {
+    let result: ImagePicker.ImagePickerResult;
+    try {
+      result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsMultipleSelection: false,
+        exif: true,
+        quality: 1,
+        preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+      });
+    } catch (error) {
+      if (error instanceof Error && DENIED.test(error.message)) return { kind: 'denied' };
+      throw error;
+    }
+    return toResult(result);
+  }
+
+  /**
+   * 시스템 카메라로 찍는다(camera-capture). 시뮬레이터처럼 카메라가 없는 기기에서 카메라를 열면 iOS가 예외를 던져
+   * 앱이 꺼질 수 있어서, 실제 기기가 아니면 열지 않고 unavailable을 돌려준다.
+   */
+  async capture(): Promise<PickResult> {
+    if (!Device.isDevice) return { kind: 'unavailable' };
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) return { kind: 'denied' };
+    const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], exif: true, quality: 1 });
+    return toResult(result);
+  }
+}
+
+function toResult(result: ImagePicker.ImagePickerResult): PickResult {
+  const asset = result.canceled ? undefined : result.assets[0];
+  if (!asset) return { kind: 'cancelled' };
+  const photo: Photo = {
+    // 찍은 사진은 보관함 ID가 없다. 그레인 무늬가 사진마다 고정되도록 파일 주소로 ID를 만든다(주소는 보고에 넣지 않는다)
+    id: asset.assetId ?? `local-${asset.uri.split('/').pop() ?? ''}-${asset.width}x${asset.height}`,
+    uri: asset.uri,
+    size: { width: asset.width, height: asset.height },
+    exifDate: exifDate(asset.exif),
+  };
+  return { kind: 'picked', photo };
+}

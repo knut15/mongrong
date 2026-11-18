@@ -1,0 +1,108 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/editor-repick.md",
+    "sha256": "a9298d887c43b7bf8be8da605237a9a7f0ebb094c6f446bddb64dca52a55e5fe",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "편집 화면에서 첫 화면을 거치지 않고 사진 바꾸기",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "[다른 사진]으로 고른 사진이 같은 편집 화면에 보이고 설정이 유지된다",
+        "취소·거부·실패가 각각 brief대로 동작하고 실패만 보고된다",
+        "고르는 중과 저장 중이 서로를 막는다"
+      ],
+      "verification": [
+        "pnpm exec jest --ci tests/presentation 에서 AC-001~005 테스트와 기존 화면 테스트가 실패 0으로 통과",
+        "design-cases, lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "시뮬레이터에서 다른 사진 고르기 확인",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "시뮬레이터 캡처에서 첫 화면 없이 사진이 바뀌고 프리셋이 유지된 것을 직접 확인해 기록한다",
+        "전체 검사와 전체 테스트가 최종 코드에서 통과한다"
+      ],
+      "verification": [
+        "idb로 [다른 사진] → 사진 선택, simctl 캡처를 docs/verify/20-*.png로 저장하고 직접 열어 확인",
+        "pnpm check, pnpm test:ci 실행"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

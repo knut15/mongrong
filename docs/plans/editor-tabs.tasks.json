@@ -1,0 +1,209 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/editor-tabs.md",
+    "sha256": "e3706b8b9602bdc8f6567d4435bb1f9869fc32937b0401ceff50a0fdaf1e44f3",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-010"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-004",
+        "AC-005",
+        "AC-006",
+        "AC-007",
+        "AC-010"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "acceptance_criteria": [
+        "AC-008",
+        "AC-009",
+        "AC-010"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "편집 값 도메인과 셰이더 연결",
+      "requirements": [
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-004",
+        "AC-006",
+        "AC-007"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "편집 값 0이면 기존 셰이더 값과 같다",
+        "범위 밖 편집 값은 잘린다",
+        "CanvasKit에서 밝기 +50이 더 밝고 강도 0에서도 대비 +40이 반영된다"
+      ],
+      "verification": [
+        "jest tests/domain, tests/infrastructure/film-shader.test.ts 실패 0",
+        "typecheck:core, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-domain",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-shader",
+          "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types-core",
+          "command": "pnpm typecheck:core"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "탭·편집 도구·원본 비교 공통 컴포넌트",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "acceptance_criteria": [],
+      "depends_on": [],
+      "completion_criteria": [
+        "TabBar, ToolButton, CompareButton이 디자인 계약과 토큰을 따른다",
+        "tab·tool·compare 상태 케이스가 첫 시도에 모두 통과한다"
+      ],
+      "verification": [
+        "design-cases 리포트 통과",
+        "lint, typecheck 통과"
+      ],
+      "checks": [
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "편집 화면을 아래 탭 구조로 재구성",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-004",
+        "AC-005",
+        "AC-008",
+        "AC-009"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "탭 3개와 탭별 내용, 편집 도구 슬라이더와 되돌리기, 원본 비교가 화면 테스트로 확인된다",
+        "기존 편집 화면 테스트가 모두 통과한다"
+      ],
+      "verification": [
+        "jest tests/presentation 실패 0",
+        "design-cases, lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-004",
+      "title": "시뮬레이터에서 탭·편집 도구·원본 비교 확인",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "acceptance_criteria": [
+        "AC-010"
+      ],
+      "depends_on": [
+        "TASK-003"
+      ],
+      "completion_criteria": [
+        "탭 3개, 밝기 조절, 원본 비교 캡처를 직접 열어 확인하고 기록한다",
+        "전체 검사와 전체 테스트가 최종 코드에서 통과한다"
+      ],
+      "verification": [
+        "idb 조작과 simctl 캡처 docs/verify/40-*.png 확인",
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

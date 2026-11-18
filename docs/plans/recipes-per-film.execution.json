@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "recipes-per-film.tasks.json",
+    "sha256": "631e7517f6e5dde259865757910ef9b14f1752dae6aa277ede6286298773796b"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/recipes-per-film.execution.json",
+      "docs/plans/recipes-per-film.execution.json.tmp",
+      "docs/plans/recipes-per-film.execution.logs",
+      "docs/plans/recipes-per-film.tasks.json",
+      "docs/plans/recipes-per-film.execution.md",
+      "docs/plans/recipes-per-film.review.md",
+      "docs/plans/recipes-per-film.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "759914007eb9c6e8e6eb798520faaaa7c03b16451e4ca6a3dc5ab58db1a2ce9f",
+      "checks": [
+        {
+          "label": "unit-domain",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-shader",
+          "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types-core",
+          "command": "pnpm typecheck:core"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-18T07:45:57+00:00"
+    },
+    "TASK-002": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "definition": "362e7242bada77cb7f33d80f0ee4160b4c1cecfa045c7cfdc8d14ac5eeb26d82",
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-18T07:42:01+00:00"
+    },
+    "TASK-003": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-002"
+      ],
+      "definition": "cf497a83fa855f13ba6c2a56ff01d54fc73410396f3277b367c3588de437df97",
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-18T07:42:01+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "unit-domain",
+      "command": "pnpm exec jest --ci tests/domain",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T07:44:23+00:00",
+      "finished_at": "2026-11-18T07:44:25+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:7990f7012bed1fe30fa1455c0cf5acc59412d7972f283ceb922a22b250a6dceb",
+      "task_definition": "759914007eb9c6e8e6eb798520faaaa7c03b16451e4ca6a3dc5ab58db1a2ce9f",
+      "check_policy": "18ea5ed93e285e82cd51d53c498751d9b51544ee752ce9cbe76e849058b5c173"
+    },
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "unit-shader",
+      "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T07:44:25+00:00",
+      "finished_at": "2026-11-18T07:45:54+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:7990f7012bed1fe30fa1455c0cf5acc59412d7972f283ceb922a22b250a6dceb",
+      "task_definition": "759914007eb9c6e8e6eb798520faaaa7c03b16451e4ca6a3dc5ab58db1a2ce9f",
+      "check_policy": "18ea5ed93e285e82cd51d53c498751d9b51544ee752ce9cbe76e849058b5c173"
+    },
+    {
+      "id": 3,
+      "task": "TASK-001",
+      "label": "types-core",
+      "command": "pnpm typecheck:core",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T07:45:54+00:00",
+      "finished_at": "2026-11-18T07:45:55+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0003-TASK-001.log",
+      "fingerprint": "git:7990f7012bed1fe30fa1455c0cf5acc59412d7972f283ceb922a22b250a6dceb",
+      "task_definition": "759914007eb9c6e8e6eb798520faaaa7c03b16451e4ca6a3dc5ab58db1a2ce9f",
+      "check_policy": "18ea5ed93e285e82cd51d53c498751d9b51544ee752ce9cbe76e849058b5c173"
+    },
+    {
+      "id": 4,
+      "task": "TASK-001",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T07:45:55+00:00",
+      "finished_at": "2026-11-18T07:45:56+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "recipes-per-film.execution.logs/0004-TASK-001.log",
+      "fingerprint": "git:7990f7012bed1fe30fa1455c0cf5acc59412d7972f283ceb922a22b250a6dceb",
+      "task_definition": "759914007eb9c6e8e6eb798520faaaa7c03b16451e4ca6a3dc5ab58db1a2ce9f",
+      "check_policy": "18ea5ed93e285e82cd51d53c498751d9b51544ee752ce9cbe76e849058b5c173"
+    }
+  ]
+}

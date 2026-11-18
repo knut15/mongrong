@@ -1,0 +1,47 @@
+# MONGRONG 디자인 계약
+
+## 플랫폼과 설정
+
+- 대상: React Native(Expo SDK 58), iOS 우선. Android는 v1에서 화면을 확인하지 않는다(PRD A-2).
+- 검사 설정: [design.config.cjs](../design.config.cjs). 이 문서와 설정이 다르면 설정을 이 문서에 맞춘다.
+
+## 목적과 원본
+
+- 핵심 작업은 사진 한 장에 필름 느낌을 입혀 저장하는 것이다(PRD F-1). 화면에서 가장 큰 자리는 사진 미리보기이고, 조작부(프리셋·강도·효과·저장)는 그 아래에 둔다.
+- 디자인 원본은 따로 없다. 방향(어두운 필름 카메라 바디 위에 사진, 강조색은 날짜 각인의 주황)은 2026-11-18 제안이며 사용자가 확정하지 않았다.
+
+## 토큰
+
+- 원본: [src/presentation/theme/tokens.ts](../src/presentation/theme/tokens.ts). 색(`color`), 간격(`space`), 반경(`radius`), 글자(`font`), 선 두께(`line`), 터치 크기(`touch`).
+- 토큰을 써야 하는 속성: 색·배경·테두리색·글자 크기·글꼴·굵기·줄 높이·자간·margin*·padding*·gap·반경·테두리 두께·그림자색·zIndex.
+- literal 허용: `0`, `'auto'`, `'transparent'`, `'100%'`, 그리고 토큰을 써서 계산한 값. `flex`, `opacity`, 레이아웃 정렬 값은 토큰 대상이 아니다.
+- 화면은 어두운 배경 하나로 고정한다(`app.json`의 `userInterfaceStyle: dark`). 라이트 테마는 없다.
+
+## 컴포넌트
+
+- 위치: `src/presentation/components` (`index.ts`로 공개). `Button`(primary·ghost·disabled·loading), `Toggle`(switch), `IntensitySlider`(0~100, 숫자 함께 표시), `PresetChip`(selected), `Notice`(info·error·permission). 편집 화면용(2026-11-18 추가): `TabBar`(탭 목록, 선택 상태), `ToolButton`(SF Symbol 아이콘·이름·조정됨 점, selected), `CompareButton`(누르는 동안 원본, 스크린리더는 활성화로 켜고 끄기). `IconButton`(아이콘 하나, 44pt 원형, 접근성 이름 필수, disabled) — 2026-11-18 추가. 아이콘은 `expo-symbols`의 SF Symbol만 쓴다(iOS).
+- 화면에서 `react-native`의 `Button`·`TouchableOpacity`·`TouchableHighlight`·`Pressable`·`Switch`, `@react-native-community/slider`를 직접 쓰지 않는다(ESLint가 막는다).
+- 필름 미리보기(Skia Canvas)는 화면 전용이라 공통 컴포넌트로 만들지 않는다.
+
+## 화면과 상태
+
+| 대상 | 핵심 작업 | 상태 | 확인 |
+| --- | --- | --- | --- |
+| 첫 화면 `src/app/index.tsx` | [사진 고르기] | 기본, 불러오는 중, 권한 거부(Notice permission + [설정 열기]), 실패(Notice error) | 화면 테스트, 시뮬레이터 캡처 |
+| 편집 화면 `src/app/edit.tsx` | 아래 탭 [필터·이펙트·편집]으로 프리셋·강도, 효과, 편집 도구 조절. 위 막대에서 다른 사진·원본 비교·공유·저장 | 사진 미리보기, 탭 3개, 프리셋 16개 중 선택, 강도 0·50·100, 효과 켬·끔, 편집 도구 선택·조정·되돌리기, 원본 비교 중, 저장 중(loading), 저장 완료(Notice info), 권한 거부, 실패 | 화면 테스트, 시뮬레이터 캡처 |
+
+- 기기: iPhone 18 Pro 시뮬레이터, 기본 글자와 가장 큰 글자(`content_size extra-extra-large`).
+- 긴 한글은 버튼·안내 문구에서 두 줄로 넘어가도 잘리지 않아야 한다.
+
+## 접근성
+
+- 목표 WCAG 2.2 AA. 터치 영역 최소 44pt(`touch.min`).
+- 모든 눌리는 요소에 역할과 이름이 있다. 프리셋은 `selected`, 효과는 `checked`, 강도는 `accessibilityValue`(min·max·now)로 상태를 알린다.
+- 오류·권한 안내는 `alert`(assertive), 저장 완료는 `status`(polite)로 읽힌다.
+- VoiceOver 읽기 순서는 자동 검사가 보장하지 않으므로 시뮬레이터에서 직접 확인할 항목으로 남긴다.
+
+## 명령과 완료 조건
+
+- 정적: `pnpm lint`(토큰·컴포넌트·아키텍처 규칙 포함), `pnpm typecheck`.
+- 상태 케이스: `pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json` — design.config.cjs의 25개 케이스가 모두 한 번씩 첫 시도에 통과해야 한다.
+- 화면: 캡처를 `docs/verify/`에 두고 직접 열어 확인한다. 기준 이미지 비교는 v1에서 하지 않는다.

@@ -1,0 +1,158 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/recipes.md",
+    "sha256": "a5342e3ffea1fff2e8318cf6d3baa2cdd6d133504bac0e3f159d66712feab781",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-004",
+        "AC-005",
+        "AC-006",
+        "AC-007"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "레시피 데이터와 적용 규칙",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "레시피 20개가 범위 안의 값과 그레인 20 이상을 가진다",
+        "적용하면 베이스 필터·강도 100·효과와 [편집] 값이 레시피와 같다",
+        "CanvasKit에서 20개 모든 쌍이 서로 다르다"
+      ],
+      "verification": [
+        "jest tests/domain, tests/infrastructure/film-shader.test.ts 실패 0",
+        "typecheck:core, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-domain",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-shader",
+          "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types-core",
+          "command": "pnpm typecheck:core"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "필터 탭의 레시피 줄",
+      "requirements": [
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-004",
+        "AC-005",
+        "AC-006"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "[필터 | 레시피] 전환과 레시피 20개 줄이 보인다",
+        "레시피를 누르면 적용되고 선택 표시, 값을 바꾸면 표시가 사라진다"
+      ],
+      "verification": [
+        "jest tests/presentation 실패 0",
+        "design-cases, lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "시뮬레이터에서 레시피 확인",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-007"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "레시피 줄과 적용 결과, [편집] 값 캡처를 직접 확인하고 기록한다",
+        "전체 검사와 전체 테스트가 최종 코드에서 통과한다"
+      ],
+      "verification": [
+        "idb 조작과 simctl 캡처 docs/verify/A0-*.png 확인",
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

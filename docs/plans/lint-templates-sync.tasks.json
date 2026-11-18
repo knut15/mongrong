@@ -1,0 +1,72 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/lint-templates-sync.md",
+    "sha256": "a86def02377c4ed0758e67c28d4b9582d834ada19ef95d36c95a71f0d0665664",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "ESLint 템플릿 사본 교체와 차단 테스트 보강",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "eslint.config.mjs가 두 템플릿을 손 합치기 없이 펼쳐 넣는다",
+        "차단 테스트가 domain new Date·Math.random, 색 literal, 디자인 파일 단독 lint를 확인하고 통과한다",
+        "pnpm check와 전체 테스트가 통과한다"
+      ],
+      "verification": [
+        "pnpm exec jest --ci tests/architecture 실패 0",
+        "design-cases 리포트 통과",
+        "pnpm check, pnpm test:ci 통과"
+      ],
+      "checks": [
+        {
+          "label": "arch-blocking",
+          "command": "pnpm exec jest --ci tests/architecture",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

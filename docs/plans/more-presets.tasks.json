@@ -1,0 +1,156 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/more-presets.md",
+    "sha256": "b5190ff4ff3a841e47e0f9333d672654b2b713e2e7b0bf947ed13f4c6dcb329c",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-006"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-005"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "16개 필름 프리셋과 픽셀 검증",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "16개가 정한 순서와 이름으로 정의되고 첫 번째가 기본이다",
+        "CanvasKit 렌더에서 모든 프리셋 쌍이 서로 다르고 강도 0은 원본과 같다",
+        "장면별 색 방향(따뜻함·차가움·무채색) 테스트가 통과한다"
+      ],
+      "verification": [
+        "jest tests/domain, tests/infrastructure/film-shader.test.ts, tests/presentation 실패 0",
+        "typecheck:core 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-domain",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-shader",
+          "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types-core",
+          "command": "pnpm typecheck:core"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "미리보기를 긴 변 1600px로 줄여 그리기",
+      "requirements": [
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-005"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "previewSize가 6000x4000을 1600x1067로, 1600 이하는 그대로 돌려준다",
+        "미리보기 캐시는 줄인 이미지를 쓰고 저장은 원본 디코드를 쓴다"
+      ],
+      "verification": [
+        "jest tests/domain 과 tests/infrastructure/skia-renderer.test.ts 실패 0",
+        "typecheck, arch, lint 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-domain",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-render",
+          "command": "pnpm exec jest --ci tests/infrastructure/skia-renderer.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "시뮬레이터에서 16개 썸네일과 장면별 색 확인",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-004",
+        "AC-006"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "16개 썸네일과 석양·겨울·흑백 미리보기 캡처를 직접 열어 확인하고 기록한다",
+        "전체 검사와 전체 테스트가 최종 코드에서 통과한다"
+      ],
+      "verification": [
+        "idb로 썸네일 줄을 넘기며 simctl 캡처를 docs/verify/30-*.png로 저장해 확인",
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}
