@@ -1,6 +1,6 @@
 import type { SFSymbol } from 'expo-symbols';
 import { useCallback, useMemo, useRef, useState, type ComponentType } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Clock, ErrorReporter, ExportOutcome, Photo, PhotoExporter, PickOutcome } from '../../application';
@@ -11,7 +11,7 @@ import {
   deltaFor,
   toolValues,
   FILM_PRESETS,
-  RECIPES,
+  recipesFor,
   applyRecipe,
   matchesRecipe,
   findPreset,
@@ -22,7 +22,7 @@ import {
   type Effects,
 } from '../../domain';
 import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, Toggle, ToolButton } from '../components';
-import { color, space } from '../theme/tokens';
+import { color, font, space } from '../theme/tokens';
 import { problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
 
 export type PreviewProps = {
@@ -205,8 +205,11 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
               ))}
             </ScrollView>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.rowContent}>
-              {RECIPES.map((r) => (
+            <View>
+              {/* 고른 필름의 레시피만 보여 준다. 레시피를 눌러도 필름은 그대로다(recipes-per-film REQ-002) */}
+              <Text style={styles.recipeTitle} accessibilityRole="header">{`${preset.name} 레시피`}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.rowContent}>
+              {recipesFor(settings.presetId).map((r) => (
                 <PresetChip
                   key={r.id}
                   name={r.name}
@@ -217,7 +220,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
                   preview={<Preview photo={photo} settings={applyRecipe(r)} stamp={null} fit="cover" onError={onPreviewError} />}
                 />
               ))}
-            </ScrollView>
+              </ScrollView>
+            </View>
           )}
           <View style={styles.panel}>
             <IntensitySlider value={settings.intensity} onChange={(intensity) => update({ intensity })} />
@@ -306,6 +310,7 @@ const styles = StyleSheet.create({
   // 가로 목록이 남는 세로 공간을 차지하지 않게 한다(리뷰 R-4)
   row: { flexGrow: 0 },
   rowContent: { gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
+  recipeTitle: { color: color.textMuted, fontSize: font.size.caption, paddingHorizontal: space.lg, paddingTop: space.sm },
   panel: { paddingHorizontal: space.lg, paddingBottom: space.sm },
   toggles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingTop: space.md },
   toolRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

@@ -481,19 +481,29 @@ describe('찍고 바로 편집(camera-capture)', () => {
   });
 });
 
-describe('레시피(recipes)', () => {
-  test('[필터] 탭은 처음에 필름 줄, [레시피]로 바꾸면 레시피 20개(AC-004)', async () => {
+describe('레시피(recipes, recipes-per-film)', () => {
+  test('[필터] 탭은 처음에 필름 줄, [레시피]로 바꾸면 고른 필름(몽롱)의 레시피 3개와 제목(recipes AC-004, recipes-per-film AC-003)', async () => {
     await editor();
     expect(screen.getByRole('tab', { name: '필름' })).toBeSelected();
     expect(screen.getByRole('button', { name: '몽롱 필름' })).toBeOnTheScreen();
     expect(screen.queryAllByRole('button', { name: /레시피$/ })).toHaveLength(0);
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
-    expect(screen.getAllByRole('button', { name: /레시피$/ })).toHaveLength(20);
+    expect(screen.getByRole('header', { name: '몽롱 레시피' })).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: /레시피$/ }).map((b) => b.props.accessibilityLabel)).toEqual(['몽롱한 오후 레시피', '꿈결 레시피', '몽롱한 밤 레시피']);
     expect(screen.queryByRole('button', { name: '몽롱 필름' })).toBeNull();
   });
 
-  test('레시피를 누르면 설정이 바뀌고 선택 표시, [편집]에 레시피 값(AC-005)', async () => {
+  test('필름을 흑백으로 바꾸면 레시피 줄도 흑백 레시피 3개(recipes-per-film AC-004)', async () => {
     await editor();
+    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    expect(screen.getByRole('header', { name: '흑백 레시피' })).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: /레시피$/ }).map((b) => b.props.accessibilityLabel)).toEqual(['조용한 흑백 레시피', '선명한 흑백 레시피', '바랜 흑백 레시피']);
+  });
+
+  test('레시피를 누르면 필름은 그대로, 선택 표시, [편집]에 레시피 값(recipes AC-005, recipes-per-film AC-005)', async () => {
+    await editor();
+    await fireEvent.press(screen.getByRole('button', { name: '석양 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     const chip = screen.getByRole('button', { name: '노을 편지 레시피' });
     expect(chip.props.accessibilityHint).toBe('주황빛 노을을 선명하게');
@@ -508,21 +518,12 @@ describe('레시피(recipes)', () => {
     }
   });
 
-  test('적용 후 다른 필름을 고르면 레시피 표시가 사라진다(AC-006)', async () => {
+  test('적용 후 값을 바꾸면 레시피 표시는 사라지고 설정은 유지(recipes AC-006)', async () => {
     await editor();
+    await fireEvent.press(screen.getByRole('button', { name: '겨울 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getByRole('button', { name: '겨울 공기 레시피' }));
     expect(screen.getByRole('button', { name: '겨울 공기 레시피' })).toBeSelected();
-    await fireEvent.press(screen.getByRole('tab', { name: '필름' }));
-    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
-    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
-    expect(screen.getByRole('button', { name: '겨울 공기 레시피' })).not.toBeSelected();
-  });
-
-  test('적용 후 값을 바꾸면 레시피 표시는 사라지고 설정은 유지(AC-006)', async () => {
-    await editor();
-    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
-    await fireEvent.press(screen.getByRole('button', { name: '겨울 공기 레시피' }));
     await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
     expect(preview()).toBe('winter|99|g-|none');
     expect(screen.getByRole('button', { name: '겨울 공기 레시피' })).not.toBeSelected();
