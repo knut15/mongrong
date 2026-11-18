@@ -57,3 +57,10 @@ export interface ErrorReporter {
 export interface Clock {
   today(): CalendarDate;
 }
+
+/** 고른 색 테마를 기기에 보관한다(themes REQ-003). 값의 뜻(어떤 테마인지)은 화면이 판단한다 */
+export interface ThemeStore {
+  /** 저장된 값. 없으면 null */
+  load(): Promise<string | null>;
+  save(themeId: string): Promise<void>;
+}

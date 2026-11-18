@@ -9,6 +9,7 @@ import type {
   PickResult,
   RenderRequest,
   Sharer,
+  ThemeStore,
 } from '../../src/application';
 
 export const photo: Photo = {
@@ -70,3 +71,20 @@ export class FakeSharer implements Sharer {
 }
 
 export const fixedClock: Clock = { today: () => ({ year: 2026, month: 11, day: 18 }) };
+
+export class FakeThemeStore implements ThemeStore {
+  saved: string[] = [];
+  constructor(
+    private value: string | null = null,
+    private readonly failure: { load?: Error; save?: Error } = {},
+  ) {}
+  async load() {
+    if (this.failure.load) throw this.failure.load;
+    return this.value;
+  }
+  async save(themeId: string) {
+    if (this.failure.save) throw this.failure.save;
+    this.saved.push(themeId);
+    this.value = themeId;
+  }
+}

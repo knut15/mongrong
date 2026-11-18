@@ -51,7 +51,7 @@
       "updated_at": "2026-11-18T10:20:52+00:00"
     },
     "TASK-002": {
-      "status": "pending",
+      "status": "verified",
       "depends_on": [],
       "definition": "f9500a66cb0d377f4c03e39e386d665ee6ce702887603ddd3f82b46ac383eaa9",
       "checks": [
@@ -75,7 +75,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-18T10:18:43+00:00"
+      "updated_at": "2026-11-18T10:22:03+00:00"
     },
     "TASK-003": {
       "status": "pending",
@@ -224,6 +224,78 @@
       "fingerprint": "git:e089318b2c3d0bdf28563d267852f543776756cbc59109aa809ce26703568577",
       "task_definition": "2581e0cd39884d121fff1a7e64f956852144656dcb38f6a0231625d12f6e1307",
       "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 6,
+      "task": "TASK-002",
+      "label": "unit-app",
+      "command": "pnpm exec jest --ci tests/application",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T10:21:57+00:00",
+      "finished_at": "2026-11-18T10:21:58+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "themes.execution.logs/0006-TASK-002.log",
+      "fingerprint": "git:15b874f92b89eee13bb17f2ea52434b2906d780f8931046bdcff1e1834302386",
+      "task_definition": "f9500a66cb0d377f4c03e39e386d665ee6ce702887603ddd3f82b46ac383eaa9",
+      "check_policy": "adbe90b06bc755781151314a2a2603749eaa0e7c5767322c7ee850c8e99b7022"
+    },
+    {
+      "id": 7,
+      "task": "TASK-002",
+      "label": "unit-store",
+      "command": "pnpm exec jest --ci tests/infrastructure/theme-store.test.ts",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T10:21:58+00:00",
+      "finished_at": "2026-11-18T10:21:59+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "themes.execution.logs/0007-TASK-002.log",
+      "fingerprint": "git:15b874f92b89eee13bb17f2ea52434b2906d780f8931046bdcff1e1834302386",
+      "task_definition": "f9500a66cb0d377f4c03e39e386d665ee6ce702887603ddd3f82b46ac383eaa9",
+      "check_policy": "adbe90b06bc755781151314a2a2603749eaa0e7c5767322c7ee850c8e99b7022"
+    },
+    {
+      "id": 8,
+      "task": "TASK-002",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T10:21:59+00:00",
+      "finished_at": "2026-11-18T10:22:01+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "themes.execution.logs/0008-TASK-002.log",
+      "fingerprint": "git:15b874f92b89eee13bb17f2ea52434b2906d780f8931046bdcff1e1834302386",
+      "task_definition": "f9500a66cb0d377f4c03e39e386d665ee6ce702887603ddd3f82b46ac383eaa9",
+      "check_policy": "adbe90b06bc755781151314a2a2603749eaa0e7c5767322c7ee850c8e99b7022"
+    },
+    {
+      "id": 9,
+      "task": "TASK-002",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T10:22:01+00:00",
+      "finished_at": "2026-11-18T10:22:02+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "themes.execution.logs/0009-TASK-002.log",
+      "fingerprint": "git:15b874f92b89eee13bb17f2ea52434b2906d780f8931046bdcff1e1834302386",
+      "task_definition": "f9500a66cb0d377f4c03e39e386d665ee6ce702887603ddd3f82b46ac383eaa9",
+      "check_policy": "adbe90b06bc755781151314a2a2603749eaa0e7c5767322c7ee850c8e99b7022"
     }
   ]
 }

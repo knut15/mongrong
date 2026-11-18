@@ -1,5 +1,5 @@
-import { capturePhoto, createPhotoExporter, pickPhoto, type Clock, type Photo } from '../application';
-import { ExpoPhotoLibrary, ExpoPhotoPicker, ExpoSharer, SkiaPhotoRenderer, initSentry } from '../infrastructure';
+import { capturePhoto, createPhotoExporter, loadThemeId, pickPhoto, saveThemeId, type Clock, type Photo } from '../application';
+import { ExpoPhotoLibrary, ExpoPhotoPicker, ExpoSharer, FileThemeStore, SkiaPhotoRenderer, initSentry } from '../infrastructure';
 
 // 구현 조립(composition root). 화면 경로 파일(src/app)만 이 파일을 쓴다.
 
@@ -12,12 +12,15 @@ const systemClock: Clock = {
 
 const reporter = initSentry({ dsn: process.env.EXPO_PUBLIC_SENTRY_DSN, isDev: __DEV__ });
 const picker = new ExpoPhotoPicker();
+const themeStore = new FileThemeStore();
 
 export const container = {
   clock: systemClock,
   reporter,
   pick: () => pickPhoto({ picker, reporter }),
   capture: () => capturePhoto({ picker, reporter }),
+  loadTheme: () => loadThemeId({ store: themeStore, reporter }),
+  saveTheme: (themeId: string) => saveThemeId({ store: themeStore, reporter }, themeId),
   exporter: createPhotoExporter({
     renderer: new SkiaPhotoRenderer(),
     library: new ExpoPhotoLibrary(),
