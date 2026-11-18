@@ -20,7 +20,7 @@
   },
   "tasks": {
     "TASK-001": {
-      "status": "in_progress",
+      "status": "verified",
       "depends_on": [],
       "definition": "4f62d6168f34ce0abfdd113358a5d5257ee806944da3f4e85565606259475693",
       "checks": [
@@ -49,10 +49,10 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-18T10:50:55+00:00"
+      "updated_at": "2026-11-18T11:00:04+00:00"
     },
     "TASK-002": {
-      "status": "pending",
+      "status": "verified",
       "depends_on": [
         "TASK-001"
       ],
@@ -70,9 +70,136 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-18T10:50:55+00:00"
+      "updated_at": "2026-11-18T11:01:37+00:00"
     }
   },
   "retired_tasks": {},
-  "evidence": []
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "unit-domain",
+      "command": "pnpm exec jest --ci tests/domain",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T10:58:32+00:00",
+      "finished_at": "2026-11-18T10:58:34+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "effects-off.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:68b5b8fde7ff537a01f5ec2de4825421c2bf235ba8c0eaff7873243c62bd2869",
+      "task_definition": "4f62d6168f34ce0abfdd113358a5d5257ee806944da3f4e85565606259475693",
+      "check_policy": "04f4eb3adcb48a82a83a10deb9f81a964ddb749c0ecd3d8dd0135a91f0c7f68c"
+    },
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "unit-shader",
+      "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T10:58:34+00:00",
+      "finished_at": "2026-11-18T10:59:58+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "effects-off.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:68b5b8fde7ff537a01f5ec2de4825421c2bf235ba8c0eaff7873243c62bd2869",
+      "task_definition": "4f62d6168f34ce0abfdd113358a5d5257ee806944da3f4e85565606259475693",
+      "check_policy": "04f4eb3adcb48a82a83a10deb9f81a964ddb749c0ecd3d8dd0135a91f0c7f68c"
+    },
+    {
+      "id": 3,
+      "task": "TASK-001",
+      "label": "unit-ui",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T10:59:59+00:00",
+      "finished_at": "2026-11-18T11:00:01+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "effects-off.execution.logs/0003-TASK-001.log",
+      "fingerprint": "git:68b5b8fde7ff537a01f5ec2de4825421c2bf235ba8c0eaff7873243c62bd2869",
+      "task_definition": "4f62d6168f34ce0abfdd113358a5d5257ee806944da3f4e85565606259475693",
+      "check_policy": "04f4eb3adcb48a82a83a10deb9f81a964ddb749c0ecd3d8dd0135a91f0c7f68c"
+    },
+    {
+      "id": 4,
+      "task": "TASK-001",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T11:00:01+00:00",
+      "finished_at": "2026-11-18T11:00:03+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "effects-off.execution.logs/0004-TASK-001.log",
+      "fingerprint": "git:68b5b8fde7ff537a01f5ec2de4825421c2bf235ba8c0eaff7873243c62bd2869",
+      "task_definition": "4f62d6168f34ce0abfdd113358a5d5257ee806944da3f4e85565606259475693",
+      "check_policy": "04f4eb3adcb48a82a83a10deb9f81a964ddb749c0ecd3d8dd0135a91f0c7f68c"
+    },
+    {
+      "id": 5,
+      "task": "TASK-001",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T11:00:03+00:00",
+      "finished_at": "2026-11-18T11:00:04+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "effects-off.execution.logs/0005-TASK-001.log",
+      "fingerprint": "git:68b5b8fde7ff537a01f5ec2de4825421c2bf235ba8c0eaff7873243c62bd2869",
+      "task_definition": "4f62d6168f34ce0abfdd113358a5d5257ee806944da3f4e85565606259475693",
+      "check_policy": "04f4eb3adcb48a82a83a10deb9f81a964ddb749c0ecd3d8dd0135a91f0c7f68c"
+    },
+    {
+      "id": 6,
+      "task": "TASK-002",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T11:00:04+00:00",
+      "finished_at": "2026-11-18T11:00:09+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "effects-off.execution.logs/0006-TASK-002.log",
+      "fingerprint": "git:68b5b8fde7ff537a01f5ec2de4825421c2bf235ba8c0eaff7873243c62bd2869",
+      "task_definition": "c0fe2a73507deca5046c55a0f0b8dd87c827898d9a63aecda23f2bd616727a40",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    },
+    {
+      "id": 7,
+      "task": "TASK-002",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-18T11:00:09+00:00",
+      "finished_at": "2026-11-18T11:01:37+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "effects-off.execution.logs/0007-TASK-002.log",
+      "fingerprint": "git:68b5b8fde7ff537a01f5ec2de4825421c2bf235ba8c0eaff7873243c62bd2869",
+      "task_definition": "c0fe2a73507deca5046c55a0f0b8dd87c827898d9a63aecda23f2bd616727a40",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    }
+  ]
 }
