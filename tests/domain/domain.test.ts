@@ -66,9 +66,9 @@ describe('강도(REQ-003, AC-007)', () => {
   });
 });
 
-describe('효과 기본값(REQ-004, REQ-005, REQ-006)', () => {
-  test('그레인 켬, 빛샘·날짜 끔, 강도 70(default-intensity AC-001)', () => {
-    expect(DEFAULT_EFFECTS).toEqual({ grain: true, lightLeak: false, dateStamp: false });
+describe('효과 기본값(effects-off: 처음의 그레인 기본 켬을 대체)', () => {
+  test('효과 3개 모두 끔, 강도 70(effects-off AC-001, default-intensity AC-001)', () => {
+    expect(DEFAULT_EFFECTS).toEqual({ grain: false, lightLeak: false, dateStamp: false });
     expect(DEFAULT_SETTINGS.intensity).toBe(70);
   });
 });

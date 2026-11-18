@@ -8,8 +8,8 @@ export type Effects = {
   readonly dateStamp: boolean;
 };
 
-/** REQ-004 그레인 기본 켬, REQ-005 빛샘·REQ-006 날짜 기본 끔 */
-export const DEFAULT_EFFECTS: Effects = { grain: true, lightLeak: false, dateStamp: false };
+/** 효과는 기본으로 모두 끔(effects-off, 처음의 "그레인 기본 켬"을 대체) */
+export const DEFAULT_EFFECTS: Effects = { grain: false, lightLeak: false, dateStamp: false };
 
 /** 편집 도구 값(editor-tabs REQ-002). 밝기·대비·채도·색온도는 −100..100, 바랜·비네팅은 0..100 */
 export type Adjustments = {

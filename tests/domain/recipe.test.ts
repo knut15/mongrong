@@ -18,10 +18,10 @@ describe('레시피 데이터', () => {
     }
   });
 
-  test('적용하면 베이스 필터·강도 100·그레인 켬·빛샘·날짜 끔, [편집]에 레시피 값 그대로(AC-002)', () => {
+  test('적용하면 베이스 필터·강도 100·효과 3개 끔, [편집]에 레시피 값 그대로(AC-002, effects-off AC-002)', () => {
     for (const r of RECIPES) {
       const s = applyRecipe(r);
-      expect(s).toMatchObject({ presetId: r.presetId, intensity: 100, effects: { grain: true, lightLeak: false, dateStamp: false } });
+      expect(s).toMatchObject({ presetId: r.presetId, intensity: 100, effects: { grain: false, lightLeak: false, dateStamp: false } });
       expect({ id: r.id, shown: toolValues(findPreset(r.presetId).params, 100, s.adjust) }).toEqual({ id: r.id, shown: r.values });
     }
   });

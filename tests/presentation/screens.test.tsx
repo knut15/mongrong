@@ -91,7 +91,7 @@ describe('편집 화면', () => {
     expect(chips).toHaveLength(16);
     expect(chips[0]).toBeSelected();
     for (const c of chips.slice(1)) expect(c).not.toBeSelected();
-    expect(preview()).toBe("mongrong|70|g-|none"); // default-intensity AC-001
+    expect(preview()).toBe("mongrong|70|--|none"); // default-intensity AC-001
   });
 
   test('다른 프리셋을 누르면 선택이 옮겨 가고 미리보기 값이 바뀐다(AC-005)', async () => {
@@ -108,9 +108,9 @@ describe('편집 화면', () => {
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('70');
     await gauge('강도', 50);
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('50');
-    expect(preview()).toBe('mongrong|50|g-|none');
+    expect(preview()).toBe('mongrong|50|--|none');
     await fireEvent.press(screen.getByRole('button', { name: '여름 필름' }));
-    expect(preview()).toBe('summer|70|g-|none');
+    expect(preview()).toBe('summer|70|--|none');
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('70');
   });
 
@@ -118,22 +118,20 @@ describe('편집 화면', () => {
     await editor();
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getByRole('button', { name: '꿈결 레시피' }));
-    expect(preview()).toBe('mongrong|100|g-|none');
+    expect(preview()).toBe('mongrong|100|--|none');
   });
 
-  test('효과 토글이 checked로 보이고 미리보기에 반영된다(AC-008, REQ-006)', async () => {
+  test('효과는 처음에 모두 꺼져 있고, 켜면 checked로 보이고 미리보기에 반영된다(AC-008, effects-off AC-001)', async () => {
     await editor();
     await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
-    const grain = screen.getByRole('switch', { name: '그레인' });
-    const leak = screen.getByRole('switch', { name: '빛샘' });
-    expect(grain).toBeChecked();
-    expect(leak).not.toBeChecked();
-    await fireEvent.press(grain);
-    await fireEvent.press(leak);
+    for (const name of ['그레인', '빛샘', '날짜']) expect(screen.getByRole('switch', { name })).not.toBeChecked();
+    expect(preview()).toBe('mongrong|70|--|none');
+    await fireEvent.press(screen.getByRole('switch', { name: '그레인' }));
+    await fireEvent.press(screen.getByRole('switch', { name: '빛샘' }));
     await fireEvent.press(screen.getByRole('switch', { name: '날짜' }));
-    expect(screen.getByRole('switch', { name: '그레인' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: '그레인' })).toBeChecked();
     expect(screen.getByRole('switch', { name: '빛샘' })).toBeChecked();
-    expect(preview()).toBe("mongrong|70|-l|'24 03 05");
+    expect(preview()).toBe("mongrong|70|gl|'24 03 05");
   });
 
   test('저장하면 보관함에 한 번 저장되고 완료 안내가 보인다(AC-012)', async () => {
@@ -221,7 +219,7 @@ describe('편집 화면에서 다른 사진 고르기(editor-repick)', () => {
     await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
     await gauge('강도', 40);
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
-    expect(preview()).toBe('asset-2:mono|40|g-|none');
+    expect(preview()).toBe('asset-2:mono|40|--|none');
     expect(screen.getByRole('button', { name: '흑백 필름' })).toBeSelected();
     expect(s.onPhotoChange).toHaveBeenCalledWith(other);
   });
@@ -230,7 +228,7 @@ describe('편집 화면에서 다른 사진 고르기(editor-repick)', () => {
     const s = await editor(async () => ({ kind: 'cancelled' }));
     await fireEvent.press(screen.getByRole('button', { name: '오후 필름' }));
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
-    expect(preview()).toBe('afternoon|70|g-|none');
+    expect(preview()).toBe('afternoon|70|--|none');
     expect(screen.queryByRole('alert')).toBeNull();
     expect(s.onPhotoChange).not.toHaveBeenCalled();
   });
@@ -273,7 +271,7 @@ describe('편집 화면에서 다른 사진 고르기(editor-repick)', () => {
     await fireEvent.press(screen.getByRole('button', { name: '저장' }));
     expect(screen.getByRole('status')).toHaveTextContent(/저장했어요/);
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
-    expect(preview()).toBe("asset-2:mongrong|70|g-|'21 07 09");
+    expect(preview()).toBe("asset-2:mongrong|70|--|'21 07 09");
     expect(screen.queryByRole('status')).toBeNull();
   });
 });
@@ -317,7 +315,7 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
     await fireEvent.press(screen.getByRole('tab', { name: '필터' }));
     expect(screen.getByRole('button', { name: '겨울 필름' })).toBeSelected();
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('60');
-    expect(adjustOf()).toBe('winter|60|gl|none');
+    expect(adjustOf()).toBe('winter|60|-l|none');
   });
 
   test('[편집] 값을 바꾸면 미리보기와 저장 요청에 들어가고 [되돌리기]는 그 도구만 필터 값으로(editor-tabs AC-004·005, preset-edit-values로 갱신)', async () => {
@@ -521,7 +519,7 @@ describe('레시피(recipes, recipes-per-film)', () => {
     expect(chip.props.accessibilityHint).toBe('주황빛 노을을 선명하게');
     await fireEvent.press(chip);
     expect(screen.getByRole('button', { name: '노을 편지 레시피' })).toBeSelected();
-    expect(preview()).toBe('sunset|100|g-|none');
+    expect(preview()).toBe('sunset|100|--|none');
     await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
     const expected: [string, string][] = [['밝기', '+2'], ['대비', '+12'], ['채도', '+14'], ['색온도', '+40'], ['바랜', '10'], ['비네팅', '16'], ['그레인', '55']];
     for (const [name, value] of expected) {
@@ -537,7 +535,7 @@ describe('레시피(recipes, recipes-per-film)', () => {
     await fireEvent.press(screen.getByRole('button', { name: '겨울 공기 레시피' }));
     expect(screen.getByRole('button', { name: '겨울 공기 레시피' })).toBeSelected();
     await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
-    expect(preview()).toBe('winter|99|g-|none');
+    expect(preview()).toBe('winter|99|--|none');
     expect(screen.getByRole('button', { name: '겨울 공기 레시피' })).not.toBeSelected();
   });
 });
@@ -577,5 +575,27 @@ describe('테마 고르기(themes)', () => {
     expect(screen.getByRole('button', { name: '네이비 코랄 테마' })).toBeSelected();
     expect(screen.getByRole('heading', { name: '테마' })).toHaveStyle({ color: '#F5F1EB' });
     expect(screen.getByText('네이비 코랄')).toHaveStyle({ color: '#FF7A66' });
+  });
+});
+
+describe('이펙트 기본 끔(effects-off)', () => {
+  test('레시피를 적용하면 효과 3개가 꺼지고, 그레인을 켜면 레시피의 그레인 값으로(AC-002, AC-003)', async () => {
+    await editor();
+    await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
+    await fireEvent.press(screen.getByRole('switch', { name: '빛샘' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '필터' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    await fireEvent.press(screen.getByRole('button', { name: '꿈결 레시피' }));
+    expect(preview()).toBe('mongrong|100|--|none');
+    await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
+    for (const name of ['그레인', '빛샘', '날짜']) expect(screen.getByRole('switch', { name })).not.toBeChecked();
+    await fireEvent.press(screen.getByRole('switch', { name: '그레인' }));
+    expect(preview()).toBe('mongrong|100|g-|none');
+    await fireEvent.press(screen.getByRole('tab', { name: '필터' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    expect(screen.getByRole('button', { name: '꿈결 레시피' })).not.toBeSelected();
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^그레인/ }));
+    expect(screen.getByTestId('intensity-value').props.children).toBe('50');
   });
 });

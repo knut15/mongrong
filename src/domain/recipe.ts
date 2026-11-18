@@ -5,6 +5,7 @@ import { findPreset, type PresetId } from './preset';
 // 출처: 사용자가 전달한 코덱스의 1차 레시피 20개(2026-11-18). 셰이더로 렌더해 본 뒤 Claude가 조정했다.
 //  - 그레인: 원래 5~20이라 입자가 거의 안 보여 앱의 필터 그레인 범위(고운 30·중간 57·굵은 83)에 맞춰 20~80으로 키웠다.
 //  - 거의 같아 보이던 조합(1~7번, 4·6번, 10·11번)은 값을 벌려 구별되게 했다.
+//  - 효과를 기본 끔으로 바꾼 뒤(effects-off) 그레인 없이 거의 같던 바다 유리·창가 자리 값을 다시 벌렸다.
 
 export type Recipe = {
   readonly id: string;
@@ -56,7 +57,7 @@ export const RECIPES: readonly Recipe[] = [
   r('faded-sea', '빛바랜 바다', '차갑게 바랜 여름 여행', 'faded', [14, -16, -22, -18, 45, 6, 65]),
   // 카페
   r('cafe-warmth', '카페의 온도', '커피, 나무 가구와 따뜻한 실내', 'cafe', [8, -6, -10, 24, 22, 14, 55]),
-  r('window-seat', '창가 자리', '밝은 창가와 부드러운 그림자', 'cafe', [18, -16, -2, 10, 30, 4, 40]),
+  r('window-seat', '창가 자리', '밝은 창가와 부드러운 그림자', 'cafe', [12, -8, 6, 20, 24, 10, 40]),
   r('late-cafe', '늦은 밤 카페', '조명 아래 어둡고 따뜻한 실내', 'cafe', [-14, 16, -18, 34, 10, 26, 70]),
   // 음식
   r('dessert-time', '디저트 타임', '빵과 디저트를 밝고 먹음직스럽게', 'food', [16, 6, 14, 12, 4, 4, 22]),
@@ -87,7 +88,7 @@ export const RECIPES: readonly Recipe[] = [
   r('neon-street', '네온 거리', '간판 불빛을 진하게', 'night', [-4, 28, 26, -22, 2, 18, 70]),
   r('street-lamp', '가로등 아래', '따뜻한 가로등과 흐린 밤', 'night', [-20, 8, -26, 26, 18, 30, 90]),
   // 바다
-  r('sea-glass', '바다 유리', '바닷물과 유리의 투명한 느낌', 'sea', [16, -8, 8, -16, 14, 4, 25]),
+  r('sea-glass', '바다 유리', '바닷물과 유리의 투명한 느낌', 'sea', [16, -12, 18, -14, 10, 2, 25]),
   r('wave-sound', '파도 소리', '선명한 파란 바다', 'sea', [6, 16, 24, -28, 2, 10, 30]),
   r('cloudy-sea', '흐린 바다', '회색빛 차분한 바다', 'sea', [-6, -14, -28, -20, 30, 12, 50]),
 ];
@@ -99,12 +100,13 @@ export function recipesFor(presetId: PresetId): readonly Recipe[] {
 
 const KEYS = Object.keys(DEFAULT_ADJUSTMENTS) as AdjustmentKey[];
 
-/** 레시피를 적용한 설정: 베이스 필터, 강도 100, 그레인 켬·빛샘·날짜 끔, [편집]에 레시피 값이 보이도록 델타 계산 */
+/** 레시피를 적용한 설정: 베이스 필터, 강도 100, 효과 3개 모두 끔(effects-off), [편집]에 레시피 값이 보이도록 델타 계산.
+ *  레시피의 그레인 값은 사용자가 [이펙트]에서 그레인을 켜면 보인다 */
 export function applyRecipe(recipe: Recipe): EditSettings {
   const params = findPreset(recipe.presetId).params;
   const adjust = { ...DEFAULT_ADJUSTMENTS };
   for (const key of KEYS) adjust[key] = deltaFor(params, 100, key, recipe.values[key]);
-  return { presetId: recipe.presetId, intensity: 100, effects: { grain: true, lightLeak: false, dateStamp: false }, adjust };
+  return { presetId: recipe.presetId, intensity: 100, effects: { grain: false, lightLeak: false, dateStamp: false }, adjust };
 }
 
 /** 지금 설정이 그 레시피를 적용한 그대로인지(선택 표시용) */
