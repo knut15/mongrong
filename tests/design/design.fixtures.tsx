@@ -3,7 +3,8 @@ import type { ReactElement } from 'react';
 
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
 import { color, font, line } from '../../src/presentation/theme/tokens';
-import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, Toggle, ToolButton } from '../../src/presentation/components';
+import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toggle, ToolButton } from '../../src/presentation/components';
+import { themeById } from '../../src/presentation/theme';
 
 // design.config.cjs의 케이스·상태별 렌더와 실제 동작 확인(design-states.test.tsx가 실행한다).
 type Fixture = { render: () => ReactElement; expect?: (screen: any) => void | Promise<void> };
@@ -228,6 +229,26 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
     edge: {
       render: () => <CompareSlider value={1} onChange={onChange} />,
       expect: (s) => expect(s.getByLabelText('원본 비교 구분선').props.accessibilityValue).toMatchObject({ now: 100 }),
+    },
+  },
+  'theme-option': {
+    selected: {
+      render: () => <ThemeOption theme={themeById('sage')} selected onPress={onPress} />,
+      expect: (s) => {
+        const option = s.getByRole('button', { name: '세이지 그린 테마' });
+        expect(option).toBeSelected();
+        expect(s.getByText('세이지 그린')).toHaveStyle({ color: color.accentText });
+      },
+    },
+    unselected: {
+      render: () => <ThemeOption theme={themeById('navyCoral')} selected={false} onPress={onPress} />,
+      expect: async (s) => {
+        const option = s.getByRole('button', { name: '네이비 코랄 테마' });
+        expect(option).not.toBeSelected();
+        onPress.mockClear();
+        await fireEvent.press(option);
+        expect(onPress).toHaveBeenCalledTimes(1);
+      },
     },
   },
   'icon-button': {

@@ -35,6 +35,7 @@ module.exports = {
       { id: 'compare-button', states: ['off', 'on'] },
       { id: 'compare-slider', states: ['center', 'edge'] },
       { id: 'icon-button', states: ['enabled', 'disabled'] },
+      { id: 'theme-option', states: ['selected', 'unselected'] },
     ],
   },
 };

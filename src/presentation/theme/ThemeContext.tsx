@@ -3,10 +3,22 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { THEMES, type Palette, type Theme } from './palettes';
 
 const ThemeContext = createContext<Theme>(THEMES[0]);
+const ChooseContext = createContext<(theme: Theme) => void>(() => {});
 
 /** 고른 테마를 앱 전체에 내려준다(themes REQ-002). Provider가 없으면 기본(몽롱) */
-export function ThemeProvider({ theme, children }: { theme: Theme; children: ReactNode }) {
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+export function ThemeProvider({ theme, onChoose, children }: { theme: Theme; onChoose?: (theme: Theme) => void; children: ReactNode }) {
+  return (
+    <ThemeContext.Provider value={theme}>
+      <ChooseContext.Provider value={onChoose ?? noop}>{children}</ChooseContext.Provider>
+    </ThemeContext.Provider>
+  );
+}
+
+const noop = () => {};
+
+/** 지금 테마와 테마 바꾸기(테마 화면 경로가 쓴다) */
+export function useThemeChoice(): { theme: Theme; choose: (theme: Theme) => void } {
+  return { theme: useContext(ThemeContext), choose: useContext(ChooseContext) };
 }
 
 export function useTheme(): Theme {

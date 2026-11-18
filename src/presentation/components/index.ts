@@ -8,3 +8,4 @@ export { TabBar, type TabBarProps, type TabItem } from './TabBar';
 export { ToolButton, type ToolButtonProps } from './ToolButton';
 export { CompareSlider, splitAt, type CompareSliderProps } from './CompareSlider';
 export { IconButton, type IconButtonProps } from './IconButton';
+export { ThemeOption, type ThemeOptionProps } from './ThemeOption';

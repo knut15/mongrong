@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
 import { createPhotoExporter, type PickOutcome } from '../../src/application';
 import { FILM_PRESETS } from '../../src/domain';
-import { EditorScreen, HomeScreen, type PreviewProps } from '../../src/presentation';
+import { EditorScreen, HomeScreen, ThemeProvider, ThemeScreen, themeById, useThemeChoice, type PreviewProps } from '../../src/presentation';
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
 import { FakeLibrary, FakeRenderer, FakeReporter, FakeSharer, fixedClock, photo } from '../application/fakes';
 
@@ -27,7 +27,7 @@ describe('첫 화면(REQ-001)', () => {
   async function home(outcome: PickOutcome, captureImpl: () => Promise<PickOutcome> = async () => ({ kind: 'cancelled' })) {
     const onPicked = jest.fn();
     const onOpenSettings = jest.fn();
-    await render(<HomeScreen pick={async () => outcome} capture={captureImpl} onPicked={onPicked} onOpenSettings={onOpenSettings} />);
+    await render(<HomeScreen pick={async () => outcome} capture={captureImpl} onPicked={onPicked} onOpenThemes={jest.fn()} onOpenSettings={onOpenSettings} />);
     return { onPicked, onOpenSettings };
   }
 
@@ -430,14 +430,14 @@ describe('[편집] 그레인 도구(preset-grain AC-004)', () => {
 describe('찍고 바로 편집(camera-capture)', () => {
   test('첫 화면 [촬영] → 찍은 사진으로 편집 화면(AC-001)', async () => {
     const onPicked = jest.fn();
-    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'picked', photo })} onPicked={onPicked} onOpenSettings={jest.fn()} />);
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'picked', photo })} onPicked={onPicked} onOpenThemes={jest.fn()} onOpenSettings={jest.fn()} />);
     await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
     expect(onPicked).toHaveBeenCalledWith(photo);
   });
 
   test('찍기를 취소하면 그대로이고 안내가 없다(AC-002)', async () => {
     const onPicked = jest.fn();
-    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'cancelled' })} onPicked={onPicked} onOpenSettings={jest.fn()} />);
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'cancelled' })} onPicked={onPicked} onOpenThemes={jest.fn()} onOpenSettings={jest.fn()} />);
     await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
     expect(onPicked).not.toHaveBeenCalled();
     expect(screen.queryByRole('alert')).toBeNull();
@@ -446,7 +446,7 @@ describe('찍고 바로 편집(camera-capture)', () => {
 
   test('카메라 권한 거부는 카메라 안내와 [설정 열기](AC-003)', async () => {
     const onOpenSettings = jest.fn();
-    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'denied' })} onPicked={jest.fn()} onOpenSettings={onOpenSettings} />);
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'denied' })} onPicked={jest.fn()} onOpenThemes={jest.fn()} onOpenSettings={onOpenSettings} />);
     await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/카메라 접근을 허용해 주세요/);
     await fireEvent.press(screen.getByRole('button', { name: '설정 열기' }));
@@ -454,7 +454,7 @@ describe('찍고 바로 편집(camera-capture)', () => {
   });
 
   test('카메라가 없는 기기는 안내만 보여 준다(AC-004)', async () => {
-    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'unavailable' })} onPicked={jest.fn()} onOpenSettings={jest.fn()} />);
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'unavailable' })} onPicked={jest.fn()} onOpenThemes={jest.fn()} onOpenSettings={jest.fn()} />);
     await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
     expect(screen.getByRole('status')).toHaveTextContent(/카메라를 쓸 수 없어요/);
     expect(screen.queryByRole('alert')).toBeNull();
@@ -462,7 +462,7 @@ describe('찍고 바로 편집(camera-capture)', () => {
 
   test('찍기 실패는 다시 시도 안내이고 다시 시도는 카메라로(AC-005 화면)', async () => {
     const capture = jest.fn().mockResolvedValueOnce({ kind: 'failed' }).mockResolvedValueOnce({ kind: 'cancelled' });
-    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={capture} onPicked={jest.fn()} onOpenSettings={jest.fn()} />);
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={capture} onPicked={jest.fn()} onOpenThemes={jest.fn()} onOpenSettings={jest.fn()} />);
     await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/사진을 찍지 못했어요/);
     await fireEvent.press(screen.getByRole('button', { name: '다시 시도' }));
@@ -539,5 +539,43 @@ describe('레시피(recipes, recipes-per-film)', () => {
     await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
     expect(preview()).toBe('winter|99|g-|none');
     expect(screen.getByRole('button', { name: '겨울 공기 레시피' })).not.toBeSelected();
+  });
+});
+
+describe('테마 고르기(themes)', () => {
+  test('첫 화면 테마 버튼은 테마 화면을 연다(AC-003)', async () => {
+    const onOpenThemes = jest.fn();
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'cancelled' })} onPicked={jest.fn()} onOpenSettings={jest.fn()} onOpenThemes={onOpenThemes} />);
+    await fireEvent.press(screen.getByRole('button', { name: '테마' }));
+    expect(onOpenThemes).toHaveBeenCalledTimes(1);
+  });
+
+  test('테마 화면은 6개를 보여 주고 지금 테마가 선택됨(AC-003)', async () => {
+    await render(<ThemeScreen themeId="mongrong" onSelect={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.getAllByRole('button', { name: / 테마$/ }).map((b) => b.props.accessibilityLabel)).toEqual(['몽롱 테마', '화이트 블루 테마', '네이비 코랄 테마', '암실 레드 테마', '세이지 그린 테마', '필름 옐로 테마']);
+    expect(screen.getByRole('button', { name: '몽롱 테마' })).toBeSelected();
+    expect(screen.getByRole('button', { name: '네이비 코랄 테마' })).not.toBeSelected();
+  });
+
+  test('네이비 코랄을 고르면 앱 색이 바뀌고 고른 값이 넘어간다(AC-004)', async () => {
+    function Harness({ onPick }: { onPick: (id: string) => void }) {
+      const [theme, setTheme] = useState(themeById('mongrong'));
+      return (
+        <ThemeProvider theme={theme} onChoose={(t) => { setTheme(t); onPick(t.id); }}>
+          <ThemeChoiceRoute />
+        </ThemeProvider>
+      );
+    }
+    function ThemeChoiceRoute() {
+      const { theme, choose } = useThemeChoice();
+      return <ThemeScreen themeId={theme.id} onSelect={choose} onClose={jest.fn()} />;
+    }
+    const picked: string[] = [];
+    await render(<Harness onPick={(id) => picked.push(id)} />);
+    await fireEvent.press(screen.getByRole('button', { name: '네이비 코랄 테마' }));
+    expect(picked).toEqual(['navyCoral']);
+    expect(screen.getByRole('button', { name: '네이비 코랄 테마' })).toBeSelected();
+    expect(screen.getByRole('heading', { name: '테마' })).toHaveStyle({ color: '#F5F1EB' });
+    expect(screen.getByText('네이비 코랄')).toHaveStyle({ color: '#FF7A66' });
   });
 });

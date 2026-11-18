@@ -15,6 +15,7 @@ export default function Index() {
         router.push('/edit');
       }}
       onOpenSettings={openAppSettings}
+      onOpenThemes={() => router.push('/theme')}
     />
   );
 }
