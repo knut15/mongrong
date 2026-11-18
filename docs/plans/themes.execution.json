@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "themes.tasks.json",
+    "sha256": "bbce5a0d9a4bfb58577df320a0513558026f0766d0f4cfad0e6039ff3ac79338"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/themes.execution.json",
+      "docs/plans/themes.execution.json.tmp",
+      "docs/plans/themes.execution.logs",
+      "docs/plans/themes.tasks.json",
+      "docs/plans/themes.execution.md",
+      "docs/plans/themes.review.md",
+      "docs/plans/themes.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "in_progress",
+      "depends_on": [],
+      "definition": "2581e0cd39884d121fff1a7e64f956852144656dcb38f6a0231625d12f6e1307",
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-18T10:18:43+00:00"
+    },
+    "TASK-002": {
+      "status": "pending",
+      "depends_on": [],
+      "definition": "f9500a66cb0d377f4c03e39e386d665ee6ce702887603ddd3f82b46ac383eaa9",
+      "checks": [
+        {
+          "label": "unit-app",
+          "command": "pnpm exec jest --ci tests/application",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-store",
+          "command": "pnpm exec jest --ci tests/infrastructure/theme-store.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-18T10:18:43+00:00"
+    },
+    "TASK-003": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "definition": "26d5aa628bc16104707b43f795a3f0b8065bdc657e088ac0f35d08acd0cd4903",
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-18T10:18:43+00:00"
+    },
+    "TASK-004": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-003"
+      ],
+      "definition": "62c96130871f895ca41fcacbad3cfc879bbb5ac9b4972362083d1efe1c7f1018",
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-18T10:18:43+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": []
+}
