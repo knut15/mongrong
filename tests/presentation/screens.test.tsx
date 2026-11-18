@@ -91,7 +91,7 @@ describe('편집 화면', () => {
     expect(chips).toHaveLength(16);
     expect(chips[0]).toBeSelected();
     for (const c of chips.slice(1)) expect(c).not.toBeSelected();
-    expect(preview()).toBe("mongrong|100|g-|none");
+    expect(preview()).toBe("mongrong|70|g-|none"); // default-intensity AC-001
   });
 
   test('다른 프리셋을 누르면 선택이 옮겨 가고 미리보기 값이 바뀐다(AC-005)', async () => {
@@ -102,12 +102,23 @@ describe('편집 화면', () => {
     expect(preview()).toMatch(/^mono\|/);
   });
 
-  test('강도 50은 프리셋을 바꿔도 유지된다(AC-007)', async () => {
+  // mongrong-v1 AC-007("강도는 프리셋을 바꿔도 유지")은 default-intensity REQ-001로 대체됐다
+  test('강도 50은 다른 필름을 고르기 전까지 유지되고, 필름을 고르면 70(default-intensity AC-002)', async () => {
     await editor();
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('70');
     await gauge('강도', 50);
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('50');
+    expect(preview()).toBe('mongrong|50|g-|none');
     await fireEvent.press(screen.getByRole('button', { name: '여름 필름' }));
-    expect(preview()).toBe('summer|50|g-|none');
+    expect(preview()).toBe('summer|70|g-|none');
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('70');
+  });
+
+  test('레시피를 적용하면 강도 100(default-intensity AC-003)', async () => {
+    await editor();
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    await fireEvent.press(screen.getByRole('button', { name: '꿈결 레시피' }));
+    expect(preview()).toBe('mongrong|100|g-|none');
   });
 
   test('효과 토글이 checked로 보이고 미리보기에 반영된다(AC-008, REQ-006)', async () => {
@@ -122,7 +133,7 @@ describe('편집 화면', () => {
     await fireEvent.press(screen.getByRole('switch', { name: '날짜' }));
     expect(screen.getByRole('switch', { name: '그레인' })).not.toBeChecked();
     expect(screen.getByRole('switch', { name: '빛샘' })).toBeChecked();
-    expect(preview()).toBe("mongrong|100|-l|'24 03 05");
+    expect(preview()).toBe("mongrong|70|-l|'24 03 05");
   });
 
   test('저장하면 보관함에 한 번 저장되고 완료 안내가 보인다(AC-012)', async () => {
@@ -219,7 +230,7 @@ describe('편집 화면에서 다른 사진 고르기(editor-repick)', () => {
     const s = await editor(async () => ({ kind: 'cancelled' }));
     await fireEvent.press(screen.getByRole('button', { name: '오후 필름' }));
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
-    expect(preview()).toBe('afternoon|100|g-|none');
+    expect(preview()).toBe('afternoon|70|g-|none');
     expect(screen.queryByRole('alert')).toBeNull();
     expect(s.onPhotoChange).not.toHaveBeenCalled();
   });
@@ -262,7 +273,7 @@ describe('편집 화면에서 다른 사진 고르기(editor-repick)', () => {
     await fireEvent.press(screen.getByRole('button', { name: '저장' }));
     expect(screen.getByRole('status')).toHaveTextContent(/저장했어요/);
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
-    expect(preview()).toBe("asset-2:mongrong|100|g-|'21 07 09");
+    expect(preview()).toBe("asset-2:mongrong|70|g-|'21 07 09");
     expect(screen.queryByRole('status')).toBeNull();
   });
 });
@@ -313,19 +324,19 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
     const deps = await open();
     await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
     expect(screen.getByRole('button', { name: '밝기' })).toBeSelected();
-    expect(screen.getByTestId('intensity-value')).toHaveTextContent('+17'); // 몽롱 노출 0.1 = 밝기 +17
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('+12'); // 몽롱 노출 0.1 = 밝기 +17, 강도 70이면 +12
     await gauge('밝기 값', 50, -100);
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('+50');
     expect(screen.getByRole('button', { name: '밝기, 조정됨' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: '대비' }));
-    expect(screen.getByTestId('intensity-value')).toHaveTextContent('-30');
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('-21');
     await gauge('대비 값', -20, -100);
-    expect(lastSettings.current?.adjust).toMatchObject({ brightness: 33, contrast: 10 });
+    expect(lastSettings.current?.adjust).toMatchObject({ brightness: 38, contrast: 1 });
     await fireEvent.press(screen.getByRole('button', { name: '저장' }));
-    expect(deps.renderer.requests[0].settings.adjust).toMatchObject({ brightness: 33, contrast: 10 });
+    expect(deps.renderer.requests[0].settings.adjust).toMatchObject({ brightness: 38, contrast: 1 });
     await fireEvent.press(screen.getByRole('button', { name: '되돌리기' }));
-    expect(screen.getByTestId('intensity-value')).toHaveTextContent('-30');
-    expect(lastSettings.current?.adjust).toMatchObject({ brightness: 33, contrast: 0 });
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('-21');
+    expect(lastSettings.current?.adjust).toMatchObject({ brightness: 38, contrast: 0 });
     expect(screen.getByRole('button', { name: '되돌리기' })).toBeDisabled();
   });
 
@@ -333,7 +344,8 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: '봄 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
-    const expected: [string, string][] = [['밝기', '+20'], ['대비', '-24'], ['채도', '+5'], ['색온도', '+4'], ['바랜', '33'], ['비네팅', '17'], ['그레인', '30']];
+    // 필름을 고르면 강도 70(default-intensity): 보이는 값 = 봄 값 × 0.7, 그레인은 강도와 무관
+    const expected: [string, string][] = [['밝기', '+14'], ['대비', '-17'], ['채도', '+4'], ['색온도', '+3'], ['바랜', '23'], ['비네팅', '12'], ['그레인', '30']];
     for (const [name, value] of expected) {
       await fireEvent.press(screen.getByRole('button', { name }));
       expect({ name, value: screen.getByTestId('intensity-value').props.children }).toEqual({ name, value });
@@ -352,9 +364,9 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
     await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
     await gauge('밝기 값', 35, -100);
     expect(screen.getByRole('button', { name: '밝기, 조정됨' })).toBeTruthy();
-    expect(lastSettings.current?.adjust.brightness).toBe(15);
+    expect(lastSettings.current?.adjust.brightness).toBe(21);
     await fireEvent.press(screen.getByRole('button', { name: '되돌리기' }));
-    expect(screen.getByTestId('intensity-value')).toHaveTextContent('+20');
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('+14'); // 봄 +20 × 강도 70
     expect(screen.getByRole('button', { name: '밝기' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '되돌리기' })).toBeDisabled();
   });
@@ -367,7 +379,7 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
     await fireEvent.press(screen.getByRole('tab', { name: '필터' }));
     await fireEvent.press(screen.getByRole('button', { name: '겨울 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
-    expect(screen.getByTestId('intensity-value')).toHaveTextContent('+13'); // 겨울 노출 0.08
+    expect(screen.getByTestId('intensity-value')).toHaveTextContent('+9'); // 겨울 노출 0.08 = +13, 강도 70이면 +9
     expect(screen.queryByRole('button', { name: /조정됨/ })).toBeNull();
     expect(lastSettings.current?.adjust.brightness).toBe(0);
   });
@@ -379,7 +391,7 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
     await fireEvent.press(screen.getByRole('button', { name: '원본 비교' }));
     expect(screen.getByRole('button', { name: '원본 비교' })).toBeSelected();
     expect(lastSplit.current).toBe(0.5);
-    expect(lastSettings.current).toMatchObject({ presetId: 'mono', intensity: 100 });
+    expect(lastSettings.current).toMatchObject({ presetId: 'mono', intensity: 70 });
     expect(screen.getByLabelText('원본 비교 구분선')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: '원본 비교' }));
     expect(lastSplit.current).toBeNull();
@@ -393,7 +405,7 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
     await fireEvent(screen.getByLabelText('원본 비교 구분선'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
     expect(lastSplit.current).toBeCloseTo(0.4);
     await fireEvent.press(screen.getByRole('button', { name: '저장' }));
-    expect(deps.renderer.requests[0].settings).toMatchObject({ presetId: 'summer', intensity: 100 });
+    expect(deps.renderer.requests[0].settings).toMatchObject({ presetId: 'summer', intensity: 70 });
     expect(Object.keys(deps.renderer.requests[0])).not.toContain('split');
   });
 });
@@ -467,7 +479,7 @@ describe('찍고 바로 편집(camera-capture)', () => {
     await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
     await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
     expect(onPhotoChange).toHaveBeenCalledWith(shot);
-    expect(preview()).toMatch(/^cam-1:mono\|100\|/);
+    expect(preview()).toMatch(/^cam-1:mono\|70\|/);
   });
 
   test('편집 화면에서 카메라가 없으면 안내(AC-004)', async () => {

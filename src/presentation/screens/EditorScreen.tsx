@@ -7,6 +7,7 @@ import type { Clock, ErrorReporter, ExportOutcome, Photo, PhotoExporter, PickOut
 import {
   ADJUSTMENT_RANGES,
   DEFAULT_ADJUSTMENTS,
+  DEFAULT_INTENSITY,
   DEFAULT_SETTINGS,
   deltaFor,
   toolValues,
@@ -199,7 +200,7 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
                   key={p.id}
                   name={p.name}
                   selected={p.id === settings.presetId}
-                  onPress={() => update({ presetId: p.id, adjust: DEFAULT_ADJUSTMENTS })}
+                  onPress={() => update({ presetId: p.id, intensity: DEFAULT_INTENSITY, adjust: DEFAULT_ADJUSTMENTS })}
                   preview={<Preview photo={photo} settings={{ ...settings, presetId: p.id, effects: { ...settings.effects, dateStamp: false } }} stamp={null} fit="cover" onError={onPreviewError} />}
                 />
               ))}
