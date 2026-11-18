@@ -1,7 +1,8 @@
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { color, font, line, radius, space, touch } from '../theme/tokens';
+import { font, line, radius, space, touch } from '../theme/tokens';
+import { useThemedStyles, usePalette, type Palette } from '../theme';
 
 export type ToolButtonProps = {
   label: string;
@@ -14,6 +15,8 @@ export type ToolButtonProps = {
 
 /** 편집 도구 하나(밝기·대비 등). 고른 도구는 selected, 바뀐 값은 점과 "조정됨"으로 알린다 */
 export function ToolButton({ label, icon, selected, changed, onPress }: ToolButtonProps) {
+  const styles = useThemedStyles(makeStyles);
+  const color = usePalette();
   return (
     <Pressable
       role="button"
@@ -31,14 +34,15 @@ export function ToolButton({ label, icon, selected, changed, onPress }: ToolButt
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   base: { alignItems: 'center', gap: space.xs, minWidth: touch.min + space.md, paddingVertical: space.xs },
   pressed: { opacity: 0.7 },
   icon: { width: touch.min, height: touch.min, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: line.hairline },
   iconOn: { borderColor: color.accent, backgroundColor: color.surfaceRaised },
   iconOff: { borderColor: color.border, backgroundColor: color.surface },
   label: { fontSize: font.size.caption },
-  labelOn: { color: color.accent, fontWeight: font.weight.bold },
+  labelOn: { color: color.accentText, fontWeight: font.weight.bold },
   labelOff: { color: color.textMuted, fontWeight: font.weight.regular },
   dot: { width: space.xs, height: space.xs, borderRadius: radius.pill, backgroundColor: color.transparent },
   dotOn: { backgroundColor: color.accent },

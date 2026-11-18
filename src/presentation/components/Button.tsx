@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { color, font, line, radius, space, touch } from '../theme/tokens';
+import { font, line, radius, space, touch } from '../theme/tokens';
+import { useThemedStyles, usePalette, type Palette } from '../theme';
 
 export type ButtonProps = {
   label: string;
@@ -13,6 +14,8 @@ export type ButtonProps = {
 };
 
 export function Button({ label, onPress, variant = 'primary', disabled = false, loading = false, accessibilityHint }: ButtonProps) {
+  const styles = useThemedStyles(makeStyles);
+  const color = usePalette();
   const inactive = disabled || loading;
   const primary = variant === 'primary';
   return (
@@ -36,7 +39,8 @@ export function Button({ label, onPress, variant = 'primary', disabled = false, 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   base: {
     minHeight: touch.min,
     paddingHorizontal: space.xl,
@@ -47,7 +51,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
   },
-  primary: { backgroundColor: color.accent },
+  primary: { backgroundColor: color.accentFill },
   ghost: { backgroundColor: color.surfaceRaised, borderWidth: line.hairline, borderColor: color.border },
   pressed: { opacity: 0.8 },
   inactive: { opacity: 0.45 },

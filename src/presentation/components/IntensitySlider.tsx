@@ -10,7 +10,8 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
-import { color, font, line, radius, space, touch } from '../theme/tokens';
+import { font, line, radius, space, touch } from '../theme/tokens';
+import { useThemedStyles, type Palette } from '../theme';
 
 export type IntensitySliderProps = {
   value: number;
@@ -34,6 +35,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
  * 스크롤 위치 x는 값 min + x / GAUGE_UNIT에 대응한다. 스크린리더에는 조절 가능한 요소로 1씩 바뀐다.
  */
 export function IntensitySlider({ value, onChange, label = '강도', accessibilityLabel, min = 0, max = 100 }: IntensitySliderProps) {
+  const styles = useThemedStyles(makeStyles);
   const [width, setWidth] = useState(0);
   const scroll = useRef<ScrollViewInstance>(null);
   // 사용자가 끌고 있거나 손을 뗀 뒤 관성으로 움직이는 중인지. 이때의 스크롤만 값으로 바꾼다.
@@ -102,7 +104,8 @@ export function IntensitySlider({ value, onChange, label = '강도', accessibili
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   wrap: { gap: space.xs },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   caption: { color: color.textMuted, fontSize: font.size.caption, minWidth: touch.min + space.lg },

@@ -1,21 +1,11 @@
 // 디자인 토큰 원본(docs/design-contract.md). 화면·컴포넌트는 literal 대신 이 값을 쓴다.
 // 방향: 어두운 필름 카메라 바디 위에 사진이 놓인 느낌. 강조색은 날짜 각인의 주황.
+// 색은 테마마다 다르다: palettes.ts
 
-export const color = {
-  bg: '#0E0D0B',
-  surface: '#1B1916',
-  surfaceRaised: '#26231F',
-  border: '#3A352E',
-  text: '#F3EEE6',
-  textMuted: '#A79F92',
-  accent: '#F08A24',
-  onAccent: '#1A1206',
-  danger: '#FF6B5E',
-  scrim: 'rgba(14, 13, 11, 0.72)',
-  /** 사진 위 가는 구분선(원본 비교). 사진이 비쳐 보이게 반투명한 text 색 */
-  divider: 'rgba(243, 238, 230, 0.55)',
-  transparent: 'transparent',
-} as const;
+import { MONGRONG_PALETTE } from './palettes';
+
+/** 기본 테마(몽롱)의 색. 화면·컴포넌트는 테마를 따르도록 useThemedStyles·usePalette를 쓴다(themes) */
+export const color = MONGRONG_PALETTE;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 

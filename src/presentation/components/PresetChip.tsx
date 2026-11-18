@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { color, font, line, radius, space, touch } from '../theme/tokens';
+import { font, line, radius, space, touch } from '../theme/tokens';
+import { useThemedStyles, type Palette } from '../theme';
 
 export type PresetChipProps = {
   name: string;
@@ -17,6 +18,7 @@ export type PresetChipProps = {
 
 /** 필름 프리셋 하나(REQ-002). 선택 상태를 selected로 알린다 */
 export function PresetChip({ name, selected, onPress, preview, kind = '필름', hint }: PresetChipProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       role="button"
@@ -36,7 +38,8 @@ export function PresetChip({ name, selected, onPress, preview, kind = '필름', 
 
 const THUMB = touch.min + space.xl;
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   base: { alignItems: 'center', gap: space.xs, minWidth: touch.min, paddingVertical: space.xs },
   pressed: { opacity: 0.8 },
   thumb: { width: THUMB, height: THUMB, borderRadius: radius.md, overflow: 'hidden', backgroundColor: color.surfaceRaised },
@@ -44,6 +47,6 @@ const styles = StyleSheet.create({
   thumbIdle: { borderWidth: line.hairline, borderColor: color.border },
   // 줄 높이를 고정해 이름 글자에 따라 칩 높이가 달라지지 않게 한다([필름]·[레시피] 전환 시 흔들림 방지)
   name: { fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
-  nameSelected: { color: color.accent, fontWeight: font.weight.bold },
+  nameSelected: { color: color.accentText, fontWeight: font.weight.bold },
   nameIdle: { color: color.textMuted, fontWeight: font.weight.regular },
 });

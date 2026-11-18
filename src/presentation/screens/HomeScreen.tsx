@@ -4,7 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Photo, PickOutcome } from '../../application';
 import { Button } from '../components';
-import { color, font, space } from '../theme/tokens';
+import { font, space } from '../theme/tokens';
+import { useThemedStyles, type Palette } from '../theme';
 import { problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
 
 export type HomeScreenProps = {
@@ -17,6 +18,7 @@ export type HomeScreenProps = {
 
 /** 첫 화면(F-1 시작, F-3 권한 거부, F-4 실패, camera-capture) */
 export function HomeScreen({ pick, capture, onPicked, onOpenSettings }: HomeScreenProps) {
+  const styles = useThemedStyles(makeStyles);
   const [busy, setBusy] = useState<PhotoSource | null>(null);
   const [problem, setProblem] = useState<SourceProblem>(null);
 
@@ -53,7 +55,8 @@ export function HomeScreen({ pick, capture, onPicked, onOpenSettings }: HomeScre
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg, paddingHorizontal: space.xl, paddingBottom: space.xl },
   hero: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: space.md },
   title: {

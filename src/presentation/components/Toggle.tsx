@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { color, font, line, radius, space, touch } from '../theme/tokens';
+import { font, line, radius, space, touch } from '../theme/tokens';
+import { useThemedStyles, type Palette } from '../theme';
 
 export type ToggleProps = {
   label: string;
@@ -10,6 +11,7 @@ export type ToggleProps = {
 
 /** 효과 켜기·끄기(그레인·빛샘·날짜). 스크린리더에는 switch와 checked 상태로 알린다 */
 export function Toggle({ label, value, onChange }: ToggleProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       role="switch"
@@ -24,7 +26,8 @@ export function Toggle({ label, value, onChange }: ToggleProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   base: {
     minHeight: touch.min,
     paddingHorizontal: space.lg,

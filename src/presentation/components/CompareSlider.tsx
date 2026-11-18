@@ -2,7 +2,8 @@ import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { StyleSheet, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 
-import { color, font, line, radius, space, touch } from '../theme/tokens';
+import { font, line, radius, space, touch } from '../theme/tokens';
+import { useThemedStyles, usePalette, type Palette } from '../theme';
 
 export type CompareSliderProps = {
   /** 구분선 위치(미리보기 폭 기준 0..1) */
@@ -34,6 +35,8 @@ const LABEL_ROOM = touch.min + space.lg;
  * 왼쪽은 원본, 오른쪽은 보정 결과다. 누르거나 끄는 곳으로 선이 따라오고, 스크린리더는 10%씩 옮긴다.
  */
 export function CompareSlider({ value, onChange, photoAspect }: CompareSliderProps) {
+  const styles = useThemedStyles(makeStyles);
+  const color = usePalette();
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const inset = dividerInset(width, height, photoAspect);
   // 손잡이·선·라벨은 pointerEvents none이라 터치 대상은 늘 이 겹침 View이고, locationX는 이 View 기준이다
@@ -78,7 +81,8 @@ export function CompareSlider({ value, onChange, photoAspect }: CompareSliderPro
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   line: { position: 'absolute', width: line.hairline, backgroundColor: color.divider },
   handle: {
     position: 'absolute',

@@ -12,10 +12,11 @@
 
 ## 토큰
 
-- 원본: [src/presentation/theme/tokens.ts](../src/presentation/theme/tokens.ts). 색(`color`), 간격(`space`), 반경(`radius`), 글자(`font`), 선 두께(`line`), 터치 크기(`touch`).
+- 원본: [src/presentation/theme/tokens.ts](../src/presentation/theme/tokens.ts). 간격(`space`), 반경(`radius`), 글자(`font`), 선 두께(`line`), 터치 크기(`touch`).
+- 색: [src/presentation/theme/palettes.ts](../src/presentation/theme/palettes.ts)의 테마 6개(기본 몽롱, 2026-11-18 themes). 모든 테마는 같은 키를 갖고, 컴포넌트·화면은 `useThemedStyles`·`usePalette`로 지금 테마의 색을 쓴다. 강조색은 쓰임새별 키를 쓴다: 선·테두리 `accent`(3:1), 글자 `accentText`(4.5:1), 채운 버튼 `accentFill` + 위 글자 `onAccent`(4.5:1). 대비는 `tests/presentation/themes.test.ts`가 테마마다 검사한다.
 - 토큰을 써야 하는 속성: 색·배경·테두리색·글자 크기·글꼴·굵기·줄 높이·자간·margin*·padding*·gap·반경·테두리 두께·그림자색·zIndex.
 - literal 허용: `0`, `'auto'`, `'transparent'`, `'100%'`, 그리고 토큰을 써서 계산한 값. `flex`, `opacity`, 레이아웃 정렬 값은 토큰 대상이 아니다.
-- 화면은 어두운 배경 하나로 고정한다(`app.json`의 `userInterfaceStyle: dark`). 라이트 테마는 없다.
+- 사용자가 테마를 고른다(밝은 테마 2개 포함). 시스템 다크 모드는 따르지 않는다. 상태 막대 글자색은 테마의 `dark`로 정한다.
 
 ## 컴포넌트
 

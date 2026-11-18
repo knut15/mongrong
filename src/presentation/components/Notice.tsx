@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { color, font, line, radius, space } from '../theme/tokens';
+import { font, line, radius, space } from '../theme/tokens';
+import { useThemedStyles, type Palette } from '../theme';
 import { Button } from './Button';
 
 export type NoticeProps = {
@@ -12,6 +13,7 @@ export type NoticeProps = {
 
 /** 저장 완료(info), 다시 시도(error), 권한 안내(permission) 알림. 오류·권한은 alert로 바로 읽힌다 */
 export function Notice({ tone, message, actionLabel, onAction }: NoticeProps) {
+  const styles = useThemedStyles(makeStyles);
   const urgent = tone !== 'info';
   return (
     <View style={[styles.box, tone === 'error' ? styles.error : tone === 'permission' ? styles.permission : styles.info]}>
@@ -24,7 +26,8 @@ export function Notice({ tone, message, actionLabel, onAction }: NoticeProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   box: { borderRadius: radius.md, borderWidth: line.hairline, padding: space.lg, gap: space.md, backgroundColor: color.surface },
   info: { borderColor: color.border },
   error: { borderColor: color.danger },

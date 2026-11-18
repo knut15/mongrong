@@ -1,7 +1,8 @@
 import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { color, font, line, radius, space, touch } from '../theme/tokens';
+import { font, line, radius, space, touch } from '../theme/tokens';
+import { useThemedStyles, usePalette, type Palette } from '../theme';
 
 export type CompareButtonProps = {
   /** 좌우 비교를 켰는지 */
@@ -11,6 +12,8 @@ export type CompareButtonProps = {
 
 /** 원본 비교 켜고 끄기(compare-gauge REQ-001). 켜면 미리보기가 좌우로 나뉘어 원본과 보정을 함께 보여 준다 */
 export function CompareButton({ active, onChange }: CompareButtonProps) {
+  const styles = useThemedStyles(makeStyles);
+  const color = usePalette();
   return (
     <Pressable
       role="button"
@@ -26,7 +29,8 @@ export function CompareButton({ active, onChange }: CompareButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   base: {
     minHeight: touch.min,
     paddingHorizontal: space.md,
@@ -36,7 +40,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.xs,
   },
-  on: { backgroundColor: color.accent, borderColor: color.accent },
+  on: { backgroundColor: color.accentFill, borderColor: color.accentFill },
   off: { backgroundColor: color.surfaceRaised, borderColor: color.border },
   pressed: { opacity: 0.8 },
   label: { fontSize: font.size.body, fontWeight: font.weight.medium },

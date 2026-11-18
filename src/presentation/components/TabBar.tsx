@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { color, font, line, space, touch } from '../theme/tokens';
+import { font, line, space, touch } from '../theme/tokens';
+import { useThemedStyles, type Palette } from '../theme';
 
 export type TabItem<K extends string> = { key: K; label: string };
 
@@ -12,6 +13,7 @@ export type TabBarProps<K extends string> = {
 
 /** 편집 화면 아래 탭(필터·이펙트·편집). 스크린리더에는 탭 막대와 선택 상태로 읽힌다 */
 export function TabBar<K extends string>({ tabs, selected, onSelect }: TabBarProps<K>) {
+  const styles = useThemedStyles(makeStyles);
   return (
     // iOS는 tabbar 역할만 탭 막대 특성(UIAccessibilityTraitTabBar)으로 연결한다. tablist·tab은 iOS에서 특성이 없다
     <View accessibilityRole="tabbar" style={styles.bar}>
@@ -35,7 +37,8 @@ export function TabBar<K extends string>({ tabs, selected, onSelect }: TabBarPro
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   bar: { flexDirection: 'row', borderTopWidth: line.hairline, borderTopColor: color.border },
   tab: { flex: 1, minHeight: touch.min, alignItems: 'center', justifyContent: 'center', paddingTop: space.sm, gap: space.xs },
   pressed: { opacity: 0.7 },

@@ -1,7 +1,8 @@
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Pressable, StyleSheet } from 'react-native';
 
-import { color, line, radius, touch } from '../theme/tokens';
+import { line, radius, touch } from '../theme/tokens';
+import { useThemedStyles, usePalette, type Palette } from '../theme';
 
 export type IconButtonProps = {
   icon: SFSymbol;
@@ -14,6 +15,8 @@ export type IconButtonProps = {
 
 /** 아이콘 하나짜리 버튼(icon-reset REQ-001). 44pt 원형, 비활성이면 흐리게 보이고 눌리지 않는다 */
 export function IconButton({ icon, label, onPress, disabled = false, accessibilityHint }: IconButtonProps) {
+  const styles = useThemedStyles(makeStyles);
+  const color = usePalette();
   return (
     <Pressable
       role="button"
@@ -29,7 +32,8 @@ export function IconButton({ icon, label, onPress, disabled = false, accessibili
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   base: {
     width: touch.min,
     height: touch.min,

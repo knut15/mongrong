@@ -23,7 +23,8 @@ import {
   type Effects,
 } from '../../domain';
 import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, Toggle, ToolButton } from '../components';
-import { color, space } from '../theme/tokens';
+import { space } from '../theme/tokens';
+import { useThemedStyles, type Palette } from '../theme';
 import { problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
 
 export type PreviewProps = {
@@ -88,6 +89,7 @@ type Busy = Action | 'pick' | 'capture';
 
 /** 편집 화면(F-1~F-4) */
 export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange, exporter, clock, reporter, Preview, onOpenSettings }: EditorScreenProps) {
+  const styles = useThemedStyles(makeStyles);
   const [photo, setPhoto] = useState<Photo>(initialPhoto);
   const [settings, setSettings] = useState<EditSettings>(DEFAULT_SETTINGS);
   const [running, setRunning] = useState<Busy | null>(null);
@@ -301,7 +303,8 @@ function ResultNotice({
   }
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
   sourceButtons: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.lg, paddingBottom: space.sm },
