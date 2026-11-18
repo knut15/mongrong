@@ -1,0 +1,105 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/effects-off.md",
+    "sha256": "f6b0599c0dc96664cb9d8e4579d24b396413067e9d46005b46afb2f3621b7088",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "기본 효과와 레시피 효과를 모두 끔",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "기본 효과 3개 끔",
+        "레시피 적용 시 효과 3개 끔, [편집] 값은 레시피 그대로"
+      ],
+      "verification": [
+        "jest 도메인·셰이더·화면 테스트 실패 0",
+        "typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-domain",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-shader",
+          "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "시뮬레이터에서 이펙트 기본 끔 확인",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-004"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "진입 시 이펙트 3개가 꺼진 캡처를 직접 확인한다",
+        "전체 검사와 전체 테스트가 최종 코드에서 통과한다"
+      ],
+      "verification": [
+        "idb 조작과 simctl 캡처 docs/verify/H0-*.png 확인",
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "effects-off.tasks.json",
+    "sha256": "da52d807bd81911eee3768b00f96eab8319c3e6853a014485878def1a4024354"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/effects-off.execution.json",
+      "docs/plans/effects-off.execution.json.tmp",
+      "docs/plans/effects-off.execution.logs",
+      "docs/plans/effects-off.tasks.json",
+      "docs/plans/effects-off.execution.md",
+      "docs/plans/effects-off.review.md",
+      "docs/plans/effects-off.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "in_progress",
+      "depends_on": [],
+      "definition": "4f62d6168f34ce0abfdd113358a5d5257ee806944da3f4e85565606259475693",
+      "checks": [
+        {
+          "label": "unit-domain",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-shader",
+          "command": "pnpm exec jest --ci tests/infrastructure/film-shader.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-18T10:50:55+00:00"
+    },
+    "TASK-002": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "definition": "c0fe2a73507deca5046c55a0f0b8dd87c827898d9a63aecda23f2bd616727a40",
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-18T10:50:55+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": []
+}
