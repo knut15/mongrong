@@ -647,6 +647,7 @@ describe('밀어서 점 지도(photo-map)', () => {
   const atlas = {
     isLand: (p: { longitude: number }) => p.longitude < 126.6,
     places: () => [{ name: '제주시', point: { latitude: 33.5, longitude: 126.53 } }],
+    regionAt: () => null,
   };
   async function open(start = jeju, pick: () => Promise<PickOutcome> = async () => ({ kind: 'cancelled' })) {
     const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };

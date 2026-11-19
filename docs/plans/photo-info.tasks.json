@@ -1,0 +1,214 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/photo-info.md",
+    "sha256": "746d0e15087be626ca5d2fd025c6c27e400f28332763c7b2501e2acdbca30a25",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-005",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-004",
+        "AC-005",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "acceptance_criteria": [
+        "AC-006",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "acceptance_criteria": [
+        "AC-005",
+        "AC-007"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "행정동 경계 데이터와 regionAt",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "남양주·분당·서울 좌표가 해당 행정동 이름",
+        "바다·해외는 null"
+      ],
+      "verification": [
+        "jest core 실패 0",
+        "lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-core",
+          "command": "pnpm exec jest --ci tests/domain tests/application tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "촬영 정보 읽기와 문구",
+      "requirements": [
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "iOS·Android EXIF에서 카메라·설정을 읽는다",
+        "셔터·조리개·시각 문구"
+      ],
+      "verification": [
+        "jest core 실패 0",
+        "lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-core",
+          "command": "pnpm exec jest --ci tests/domain tests/application tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "정보 페이지 화면, 페이지 점 간격, 출처",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "acceptance_criteria": [
+        "AC-005",
+        "AC-006"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "행정구역 이름 우선, 없으면 가까운 도시",
+        "촬영 정보 줄과 출처",
+        "좁아진 페이지 점"
+      ],
+      "verification": [
+        "jest presentation 실패 0",
+        "design-cases, lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-004",
+      "title": "시뮬레이터에서 정보 페이지 확인",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "acceptance_criteria": [
+        "AC-007"
+      ],
+      "depends_on": [
+        "TASK-003"
+      ],
+      "completion_criteria": [
+        "남양주 사진의 정보 페이지 캡처를 직접 확인한다",
+        "전체 검사와 전체 테스트가 최종 코드에서 통과한다"
+      ],
+      "verification": [
+        "simctl 캡처 docs/verify/P*-*.png 확인",
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

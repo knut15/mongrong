@@ -71,4 +71,6 @@ export interface ThemeStore {
 export interface Atlas {
   isLand(point: GeoPoint): boolean;
   places(): readonly Place[];
+  /** 위치가 든 한국 행정동 이름(photo-info REQ-001). 예: "경기 남양주시 와부읍". 경계 밖(해외·바다)이면 null */
+  regionAt(point: GeoPoint): string | null;
 }

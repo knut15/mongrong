@@ -44,3 +44,16 @@ test('같은 데이터를 다시 풀지 않는다', () => {
   const a = atlas.places();
   expect(atlas.places()).toBe(a);
 });
+
+describe('행정동 경계(photo-info AC-001·002)', () => {
+  test('경계 안이면 시도·시군구·읍면동', () => {
+    expect(atlas.regionAt({ latitude: 37.585, longitude: 127.215 })).toBe('경기 남양주시 와부읍');
+    expect(atlas.regionAt({ latitude: 37.3784, longitude: 127.1149 })).toMatch(/^경기 성남시 분당구 /);
+    expect(atlas.regionAt({ latitude: 37.5665, longitude: 126.978 })).toMatch(/^서울 중구 /);
+    expect(atlas.regionAt({ latitude: 33.4996, longitude: 126.5312 })).toMatch(/^제주 제주시 /);
+  });
+  test('바다·해외는 null', () => {
+    expect(atlas.regionAt({ latitude: 36.5, longitude: 125.0 })).toBeNull();
+    expect(atlas.regionAt({ latitude: 35.68, longitude: 139.76 })).toBeNull();
+  });
+});
