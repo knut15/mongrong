@@ -36,6 +36,7 @@ module.exports = {
       { id: 'compare-slider', states: ['center', 'edge'] },
       { id: 'icon-button', states: ['enabled', 'disabled'] },
       { id: 'theme-option', states: ['selected', 'unselected'] },
+      { id: 'toast', states: ['shown'] },
     ],
   },
 };

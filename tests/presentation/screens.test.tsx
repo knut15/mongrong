@@ -4,6 +4,7 @@ import { Text } from 'react-native';
 
 import { createPhotoExporter, type PickOutcome } from '../../src/application';
 import { FILM_PRESETS } from '../../src/domain';
+import { TOAST_DURATION } from '../../src/presentation/components';
 import { EditorScreen, HomeScreen, ThemeProvider, ThemeScreen, themeById, useThemeChoice, type PreviewProps } from '../../src/presentation';
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
 import { FakeLibrary, FakeRenderer, FakeReporter, FakeSharer, fixedClock, photo } from '../application/fakes';
@@ -608,4 +609,35 @@ test('편집 화면에서도 테마 버튼으로 테마 화면을 연다(themes:
   );
   await fireEvent.press(screen.getByRole('button', { name: '테마' }));
   expect(onOpenThemes).toHaveBeenCalledTimes(1);
+});
+
+describe('알림 토스트(toast)', () => {
+  afterEach(() => jest.useRealTimers());
+
+  test('저장 완료는 토스트로 떴다가 2.5초 뒤 사라지고, 화면 안 안내 상자는 없다(AC-001)', async () => {
+    jest.useFakeTimers();
+    await editor();
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(screen.getByRole('status')).toHaveTextContent('사진 보관함에 저장했어요.');
+    expect(screen.getAllByText(/저장했어요/)).toHaveLength(1);
+    await act(async () => jest.advanceTimersByTime(TOAST_DURATION + 50));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  test('첫 화면에서 카메라가 없으면 토스트로 알리고 사라진다(AC-002)', async () => {
+    jest.useFakeTimers();
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'unavailable' })} onPicked={jest.fn()} onOpenThemes={jest.fn()} onOpenSettings={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/카메라를 쓸 수 없어요/);
+    expect(screen.getAllByText(/카메라를 쓸 수 없어요/)).toHaveLength(1);
+    await act(async () => jest.advanceTimersByTime(TOAST_DURATION + 50));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  test('권한 거부는 지금처럼 화면 안 안내와 [설정 열기](AC-003)', async () => {
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'denied' })} onPicked={jest.fn()} onOpenThemes={jest.fn()} onOpenSettings={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/카메라 접근을 허용해 주세요/);
+    expect(screen.getByRole('button', { name: '설정 열기' })).toBeTruthy();
+  });
 });

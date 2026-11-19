@@ -20,7 +20,7 @@
 
 ## 컴포넌트
 
-- 위치: `src/presentation/components` (`index.ts`로 공개). `Button`(primary·ghost·disabled·loading), `Toggle`(switch), `IntensitySlider`(0~100, 숫자 함께 표시), `PresetChip`(selected), `Notice`(info·error·permission). 편집 화면용(2026-11-18 추가): `TabBar`(탭 목록, 선택 상태), `ToolButton`(SF Symbol 아이콘·이름·조정됨 점, selected), `CompareButton`(누르는 동안 원본, 스크린리더는 활성화로 켜고 끄기). `IconButton`(아이콘 하나, 44pt 원형, 접근성 이름 필수, disabled) — 2026-11-18 추가. 아이콘은 `expo-symbols`의 SF Symbol만 쓴다(iOS).
+- 위치: `src/presentation/components` (`index.ts`로 공개). `Button`(primary·ghost·disabled·loading), `Toggle`(switch), `IntensitySlider`(0~100, 숫자 함께 표시), `PresetChip`(selected), `Notice`(info·error·permission). 편집 화면용(2026-11-18 추가): `TabBar`(탭 목록, 선택 상태), `ToolButton`(SF Symbol 아이콘·이름·조정됨 점, selected), `CompareButton`(누르는 동안 원본, 스크린리더는 활성화로 켜고 끄기). `IconButton`(아이콘 하나, 44pt 원형, 접근성 이름 필수, disabled) — 2026-11-18 추가. `Toast`(잠깐 떴다 2.5초 뒤 사라짐, 터치를 막지 않음, 상태 메시지로 읽힘) — 2026-11-19 추가. 알리기만 하는 메시지(저장 완료, 카메라 없음)는 `Toast`, 버튼이 있는 안내(권한·실패)는 누를 시간을 보장하도록 `Notice`를 쓴다. 아이콘은 `expo-symbols`의 SF Symbol만 쓴다(iOS).
 - 화면에서 `react-native`의 `Button`·`TouchableOpacity`·`TouchableHighlight`·`Pressable`·`Switch`, `@react-native-community/slider`를 직접 쓰지 않는다(ESLint가 막는다).
 - 필름 미리보기(Skia Canvas)는 화면 전용이라 공통 컴포넌트로 만들지 않는다.
 

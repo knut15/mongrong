@@ -4,6 +4,9 @@ import { Notice } from '../components';
 /** 사진을 가져온 곳: 보관함에서 고르기 또는 카메라로 찍기(camera-capture) */
 export type PhotoSource = 'library' | 'camera';
 
+/** 카메라가 없는 기기(시뮬레이터 등) 알림. 화면 안 안내가 아니라 토스트로 띄운다(toast) */
+export const CAMERA_UNAVAILABLE_MESSAGE = '이 기기에서는 카메라를 쓸 수 없어요. 사진 보관함에서 골라 주세요.';
+
 export type SourceProblem = { kind: 'denied' | 'failed' | 'unavailable'; source: PhotoSource } | null;
 
 /** 고르기·찍기 결과 중 안내가 필요한 것만 남긴다(찍음·취소는 안내 없음) */
@@ -34,7 +37,8 @@ export function SourceProblemNotice({
         />
       );
     case 'unavailable':
-      return <Notice tone="info" message="이 기기에서는 카메라를 쓸 수 없어요. 사진 보관함에서 골라 주세요." />;
+      // 알리기만 하는 메시지라 화면이 토스트로 띄운다(CAMERA_UNAVAILABLE_MESSAGE)
+      return null;
     case 'failed':
       return (
         <Notice

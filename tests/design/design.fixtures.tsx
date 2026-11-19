@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
 import { color, font, line } from '../../src/presentation/theme/tokens';
-import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toggle, ToolButton } from '../../src/presentation/components';
+import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton } from '../../src/presentation/components';
 import { themeById } from '../../src/presentation/theme';
 
 // design.config.cjs의 케이스·상태별 렌더와 실제 동작 확인(design-states.test.tsx가 실행한다).
@@ -251,6 +251,18 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         onPress.mockClear();
         await fireEvent.press(option);
         expect(onPress).toHaveBeenCalledTimes(1);
+      },
+    },
+  },
+  toast: {
+    shown: {
+      render: () => <Toast message="사진 보관함에 저장했어요." bottom={100} onHide={onPress} />,
+      expect: (s) => {
+        // 상태 메시지로 읽히고, 터치를 막지 않으며, 테마 색을 쓴다
+        const text = s.getByRole('status');
+        expect(text).toHaveTextContent('사진 보관함에 저장했어요.');
+        expect(text).toHaveStyle({ color: color.text, backgroundColor: color.surfaceRaised });
+        expect(text.parent?.parent?.props.pointerEvents ?? text.parent?.props.pointerEvents).toBe('none');
       },
     },
   },

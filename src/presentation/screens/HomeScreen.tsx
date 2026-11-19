@@ -3,10 +3,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Photo, PickOutcome } from '../../application';
-import { Button, IconButton } from '../components';
-import { font, space } from '../theme/tokens';
+import { Button, IconButton, Toast } from '../components';
+import { font, space, touch } from '../theme/tokens';
 import { useThemedStyles, type Palette } from '../theme';
-import { problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
+import { CAMERA_UNAVAILABLE_MESSAGE, problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
 
 export type HomeScreenProps = {
   pick: () => Promise<PickOutcome>;
@@ -23,6 +23,8 @@ export function HomeScreen({ pick, capture, onPicked, onOpenSettings, onOpenThem
   const styles = useThemedStyles(makeStyles);
   const [busy, setBusy] = useState<PhotoSource | null>(null);
   const [problem, setProblem] = useState<SourceProblem>(null);
+  // 카메라 없음은 토스트로(toast REQ-001)
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
 
   const start = async (source: PhotoSource) => {
     if (busy) return;
@@ -31,6 +33,7 @@ export function HomeScreen({ pick, capture, onPicked, onOpenSettings, onOpenThem
     const outcome = await (source === 'camera' ? capture() : pick());
     setBusy(null);
     if (outcome.kind === 'picked') onPicked(outcome.photo);
+    else if (outcome.kind === 'unavailable') setToast((t) => ({ id: (t?.id ?? 0) + 1, message: CAMERA_UNAVAILABLE_MESSAGE }));
     else setProblem(problemOf(outcome, source));
   };
 
@@ -56,9 +59,13 @@ export function HomeScreen({ pick, capture, onPicked, onOpenSettings, onOpenThem
           </View>
         </View>
       </View>
+      {toast ? <Toast key={toast.id} message={toast.message} bottom={TOAST_BOTTOM} onHide={() => setToast(null)} /> : null}
     </SafeAreaView>
   );
 }
+
+/** [촬영]·[사진 고르기] 버튼 위 */
+const TOAST_BOTTOM = touch.min * 2 + space.xl * 2;
 
 const makeStyles = (color: Palette) =>
   StyleSheet.create({

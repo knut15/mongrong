@@ -9,3 +9,4 @@ export { ToolButton, type ToolButtonProps } from './ToolButton';
 export { CompareSlider, splitAt, type CompareSliderProps } from './CompareSlider';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { ThemeOption, type ThemeOptionProps } from './ThemeOption';
+export { Toast, TOAST_DURATION, type ToastProps } from './Toast';

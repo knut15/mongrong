@@ -22,10 +22,10 @@ import {
   type EditSettings,
   type Effects,
 } from '../../domain';
-import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, Toggle, ToolButton } from '../components';
-import { space } from '../theme/tokens';
+import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
+import { space, touch } from '../theme/tokens';
 import { useThemedStyles, type Palette } from '../theme';
-import { problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
+import { CAMERA_UNAVAILABLE_MESSAGE, problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
 
 export type PreviewProps = {
   photo: Photo;
@@ -97,6 +97,9 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   const [running, setRunning] = useState<Busy | null>(null);
   const [pickProblem, setPickProblem] = useState<SourceProblem>(null);
   const [result, setResult] = useState<{ action: Action; outcome: ExportOutcome } | null>(null);
+  // 알리기만 하는 메시지(저장 완료, 카메라 없음)는 토스트로(toast REQ-001)
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+  const showToast = (message: string) => setToast((t) => ({ id: (t?.id ?? 0) + 1, message }));
   const [previewFailed, setPreviewFailed] = useState(false);
   const [tab, setTab] = useState<Tab>('filter');
   const [filterView, setFilterView] = useState<FilterView>('presets');
@@ -132,7 +135,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
     setPickProblem(null);
     const outcome = await (action === 'save' ? exporter.save(photo, settings) : exporter.share(photo, settings));
     setRunning(null);
-    setResult({ action, outcome });
+    if (outcome === 'saved') showToast(SAVED_MESSAGE);
+    else setResult({ action, outcome });
   };
 
   // 고른 사진으로 이 화면에서 바꾼다. 설정은 그대로 두고, 이전 사진의 안내는 지운다
@@ -145,9 +149,12 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
     if (outcome.kind === 'picked') {
       setPhoto(outcome.photo);
       setResult(null);
+      setToast(null);
       setPreviewFailed(false);
       reported.current = false;
       onPhotoChange?.(outcome.photo);
+    } else if (outcome.kind === 'unavailable') {
+      showToast(CAMERA_UNAVAILABLE_MESSAGE);
     } else {
       setPickProblem(problemOf(outcome, source));
     }
@@ -275,9 +282,14 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           <Button label="저장" onPress={() => run('save')} loading={running === 'save'} disabled={running !== null && running !== 'save'} />
         </View>
       </View>
+      {toast ? <Toast key={toast.id} message={toast.message} bottom={TOAST_BOTTOM} onHide={() => setToast(null)} /> : null}
     </SafeAreaView>
   );
 }
+
+const SAVED_MESSAGE = '사진 보관함에 저장했어요.';
+/** 아래 탭과 공유·저장 버튼 위 */
+const TOAST_BOTTOM = touch.min * 3 + space.xl * 2;
 
 function ResultNotice({
   result,
@@ -290,8 +302,7 @@ function ResultNotice({
 }) {
   if (!result) return null;
   switch (result.outcome) {
-    case 'saved':
-      return <Notice tone="info" message="사진 보관함에 저장했어요." />;
+    // 저장 완료는 토스트로 알린다(toast)
     case 'denied':
       return <Notice tone="permission" message="저장하려면 사진 보관함에 사진 추가를 허용해 주세요." actionLabel="설정 열기" onAction={onOpenSettings} />;
     case 'failed':
