@@ -1,9 +1,10 @@
 import { fireEvent } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
+import { Text } from 'react-native';
 
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
-import { color, font, line } from '../../src/presentation/theme/tokens';
-import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton } from '../../src/presentation/components';
+import { color, font } from '../../src/presentation/theme/tokens';
+import { Button, HoldToCompare, IconButton, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton } from '../../src/presentation/components';
 import { themeById } from '../../src/presentation/theme';
 
 // design.config.cjs의 케이스·상태별 렌더와 실제 동작 확인(design-states.test.tsx가 실행한다).
@@ -190,48 +191,41 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
       expect: (s) => expect(s.getByRole('button', { name: '채도, 조정됨' })).toBeTruthy(),
     },
   },
-  'compare-button': {
-    off: {
-      render: () => <CompareButton active={false} onChange={onChange} />,
+  'hold-to-compare': {
+    filtered: {
+      render: () => (
+        <HoldToCompare showingOriginal={false} onChange={onChange} accessibilityLabel="몽롱 필름을 입힌 사진">
+          <Text>사진</Text>
+        </HoldToCompare>
+      ),
       expect: async (s) => {
-        const b = s.getByRole('button', { name: '원본 비교' });
-        expect(b).not.toBeSelected();
+        const area = s.getByRole('button', { name: '몽롱 필름을 입힌 사진' });
+        expect(area).not.toBeSelected();
+        expect(s.queryByText('원본')).toBeNull();
         onChange.mockClear();
-        await fireEvent.press(b);
-        expect(onChange).toHaveBeenCalledWith(true);
+        // 누르는 동안 원본, 떼면 보정(hold-original AC-001·002)
+        await fireEvent(area, 'pressIn');
+        expect(onChange).toHaveBeenLastCalledWith(true);
+        await fireEvent(area, 'pressOut');
+        expect(onChange).toHaveBeenLastCalledWith(false);
       },
     },
-    on: {
-      render: () => <CompareButton active onChange={onChange} />,
+    original: {
+      render: () => (
+        <HoldToCompare showingOriginal onChange={onChange} accessibilityLabel="몽롱 필름을 입힌 사진">
+          <Text>사진</Text>
+        </HoldToCompare>
+      ),
       expect: async (s) => {
-        const b = s.getByRole('button', { name: '원본 비교' });
-        expect(b).toBeSelected();
+        const area = s.getByRole('button', { name: '원본 사진' });
+        expect(area).toBeSelected();
+        // "원본" 표시는 사진 위 어두운 받침에 밝은 글자(밝은 테마에서도 읽힘)
+        expect(s.getByText('원본')).toHaveStyle({ color: color.onScrim, backgroundColor: color.scrim });
+        // 스크린리더 활성화는 원본↔보정 전환(hold-original AC-004)
         onChange.mockClear();
-        await fireEvent.press(b);
+        await fireEvent(area, 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
         expect(onChange).toHaveBeenCalledWith(false);
       },
-    },
-  },
-  'compare-slider': {
-    center: {
-      render: () => <CompareSlider value={0.5} onChange={onChange} photoAspect={4 / 3} />,
-      expect: async (s) => {
-        await fireEvent(s.getByTestId('compare-slider'), 'layout', { nativeEvent: { layout: { width: 300, height: 400 } } });
-        const sl = s.getByLabelText('원본 비교 구분선');
-        expect(sl.props.accessibilityRole).toBe('adjustable');
-        expect(sl.props.accessibilityValue).toMatchObject({ now: 50, text: '원본 50%' });
-        expect(s.getByText('원본')).toBeTruthy();
-        expect(s.getByText('보정')).toBeTruthy();
-        // 구분선은 1pt 반투명(compare-line AC-001)
-        const divider = s.getByTestId('compare-divider');
-        expect(divider).toHaveStyle({ width: line.hairline, backgroundColor: color.divider, left: 150 - line.hairline / 2 });
-        // 300×400 영역의 4:3 사진(높이 225): 위아래 빈 공간 87.5의 절반만 나간다(compare-line AC-003)
-        expect(divider).toHaveStyle({ top: 43.75, bottom: 43.75 });
-      },
-    },
-    edge: {
-      render: () => <CompareSlider value={1} onChange={onChange} />,
-      expect: (s) => expect(s.getByLabelText('원본 비교 구분선').props.accessibilityValue).toMatchObject({ now: 100 }),
     },
   },
   'theme-option': {

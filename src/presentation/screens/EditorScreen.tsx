@@ -17,12 +17,13 @@ import {
   matchesRecipe,
   findPreset,
   formatDateStamp,
+  ORIGINAL_SETTINGS,
   stampDate,
   type AdjustmentKey,
   type EditSettings,
   type Effects,
 } from '../../domain';
-import { Button, CompareButton, CompareSlider, IconButton, IntensitySlider, Notice, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
+import { Button, HoldToCompare, IconButton, IntensitySlider, Notice, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
 import { space, touch } from '../theme/tokens';
 import { useThemedStyles, type Palette } from '../theme';
 import { CAMERA_UNAVAILABLE_MESSAGE, problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
@@ -104,9 +105,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   const [tab, setTab] = useState<Tab>('filter');
   const [filterView, setFilterView] = useState<FilterView>('presets');
   const [tool, setTool] = useState<AdjustmentKey>('brightness');
-  // 좌우 원본 비교(compare-gauge REQ-001). 미리보기에만 분할 위치를 넘기고 설정·저장은 그대로다
-  const [comparing, setComparing] = useState(false);
-  const [split, setSplit] = useState(0.5);
+  // 사진을 누르고 있는 동안 원본(hold-original). 미리보기에만 원본 설정을 넘기고 설정·저장은 그대로다
+  const [showingOriginal, setShowingOriginal] = useState(false);
   // 미리보기 7개(큰 미리보기와 썸네일)가 같은 실패를 알려도 한 번만 보고한다(REQ-009, 리뷰 R-2)
   const reported = useRef(false);
   const onPreviewError = useCallback(
@@ -176,25 +176,18 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
         </View>
         <View style={styles.sourceButtons}>
           {onOpenThemes ? <IconButton icon="paintpalette" label="테마" onPress={onOpenThemes} accessibilityHint="앱 색 테마를 고릅니다" /> : null}
-          <CompareButton
-            active={comparing}
-            onChange={(on) => {
-              setComparing(on);
-              if (on) setSplit(0.5);
-            }}
-          />
         </View>
       </View>
       <View style={styles.preview}>
-        <Preview
-          photo={photo}
-          settings={settings}
-          stamp={stamp}
-          split={comparing ? split : null}
-          accessibilityLabel={comparing ? `왼쪽 원본, 오른쪽 ${preset.name} 필름 비교` : `${preset.name} 필름을 입힌 사진 미리보기`}
-          onError={onPreviewError}
-        />
-        {comparing ? <CompareSlider value={split} onChange={setSplit} photoAspect={photo.size.width / photo.size.height} /> : null}
+        <HoldToCompare showingOriginal={showingOriginal} onChange={setShowingOriginal} accessibilityLabel={`${preset.name} 필름을 입힌 사진`}>
+          <Preview
+            photo={photo}
+            settings={showingOriginal ? ORIGINAL_SETTINGS : settings}
+            stamp={showingOriginal ? null : stamp}
+            accessibilityLabel={showingOriginal ? '원본 사진' : `${preset.name} 필름을 입힌 사진 미리보기`}
+            onError={onPreviewError}
+          />
+        </HoldToCompare>
       </View>
       <View style={styles.notices}>
         {previewFailed ? (

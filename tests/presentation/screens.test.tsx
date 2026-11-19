@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
 import { createPhotoExporter, type PickOutcome } from '../../src/application';
-import { FILM_PRESETS } from '../../src/domain';
+import { FILM_PRESETS, ORIGINAL_SETTINGS } from '../../src/domain';
 import { TOAST_DURATION } from '../../src/presentation/components';
 import { EditorScreen, HomeScreen, ThemeProvider, ThemeScreen, themeById, useThemeChoice, type PreviewProps } from '../../src/presentation';
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
@@ -280,11 +280,9 @@ describe('편집 화면에서 다른 사진 고르기(editor-repick)', () => {
 describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
   const adjustOf = () => (screen.getByTestId('preview').props.children as string);
   const lastSettings: { current: import('../../src/domain').EditSettings | null } = { current: null };
-  const lastSplit: { current: number | null | undefined } = { current: undefined };
   function SpyPreview(props: PreviewProps) {
     if (props.fit !== 'cover') {
       lastSettings.current = props.settings;
-      lastSplit.current = props.split ?? null;
     }
     return FakePreview(props);
   }
@@ -383,29 +381,31 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
     expect(lastSettings.current?.adjust.brightness).toBe(0);
   });
 
-  test('[원본 비교]를 누르면 좌우 비교가 켜지고 다시 누르면 꺼진다. 설정은 그대로다(compare-gauge AC-001)', async () => {
+  // [원본] 버튼과 좌우 비교(compare-gauge·compare-line)는 hold-original로 대체됐다
+  test('사진을 누르고 있으면 원본, 떼면 보정. [원본] 버튼·비교선은 없다(hold-original AC-001~003)', async () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
-    expect(lastSplit.current).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: '원본 비교' }));
-    expect(screen.getByRole('button', { name: '원본 비교' })).toBeSelected();
-    expect(lastSplit.current).toBe(0.5);
-    expect(lastSettings.current).toMatchObject({ presetId: 'mono', intensity: 70 });
-    expect(screen.getByLabelText('원본 비교 구분선')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: '원본 비교' }));
-    expect(lastSplit.current).toBeNull();
+    expect(screen.queryByRole('button', { name: '원본 비교' })).toBeNull();
     expect(screen.queryByLabelText('원본 비교 구분선')).toBeNull();
+    const photoArea = screen.getByRole('button', { name: '흑백 필름을 입힌 사진' });
+    await fireEvent(photoArea, 'pressIn');
+    expect(lastSettings.current).toEqual(ORIGINAL_SETTINGS);
+    expect(screen.getByText('원본')).toBeTruthy();
+    await fireEvent(screen.getByRole('button', { name: '원본 사진' }), 'pressOut');
+    expect(lastSettings.current).toMatchObject({ presetId: 'mono', intensity: 70 });
+    expect(screen.queryByText('원본')).toBeNull();
   });
 
-  test('비교 중에 저장해도 저장 요청은 지금 설정 그대로다(compare-gauge AC-005)', async () => {
+  test('스크린리더 활성화로 원본을 켠 채 저장해도 저장 요청은 보정 설정(hold-original AC-004, AC-005)', async () => {
     const deps = await open();
     await fireEvent.press(screen.getByRole('button', { name: '여름 필름' }));
-    await fireEvent.press(screen.getByRole('button', { name: '원본 비교' }));
-    await fireEvent(screen.getByLabelText('원본 비교 구분선'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
-    expect(lastSplit.current).toBeCloseTo(0.4);
+    await fireEvent(screen.getByRole('button', { name: '여름 필름을 입힌 사진' }), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+    expect(screen.getByRole('button', { name: '원본 사진' })).toBeSelected();
+    expect(lastSettings.current).toEqual(ORIGINAL_SETTINGS);
     await fireEvent.press(screen.getByRole('button', { name: '저장' }));
     expect(deps.renderer.requests[0].settings).toMatchObject({ presetId: 'summer', intensity: 70 });
-    expect(Object.keys(deps.renderer.requests[0])).not.toContain('split');
+    await fireEvent(screen.getByRole('button', { name: '원본 사진' }), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+    expect(lastSettings.current).toMatchObject({ presetId: 'summer', intensity: 70 });
   });
 });
 

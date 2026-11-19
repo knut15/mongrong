@@ -18,9 +18,11 @@ export type Palette = {
   readonly danger: string;
   /** 선택된 탭 칸 바탕: 강조색을 아주 옅게(8%) */
   readonly selectedTint: string;
-  /** 사진 위 글자 받침(원본 비교 라벨). 사진 위라 테마와 상관없이 어둡다 */
+  /** 사진 위 글자 받침("원본" 표시). 사진 위라 테마와 상관없이 어둡다 */
   readonly scrim: string;
-  /** 사진 위 가는 구분선(원본 비교) */
+  /** scrim 위 글자. 밝은 테마에서도 밝다(text를 쓰면 밝은 테마에서 어두운 받침 위 어두운 글자가 된다) */
+  readonly onScrim: string;
+  /** 사진 위 가는 구분선 */
   readonly divider: string;
   readonly transparent: string;
 };
@@ -38,7 +40,7 @@ export type Theme = {
 /** 강조색을 아주 옅게 깐 바탕 */
 const soft = (hex: string) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, 0.08)`;
 
-const photoOverlay = { scrim: 'rgba(14, 13, 11, 0.72)', divider: 'rgba(243, 238, 230, 0.55)', transparent: 'transparent' } as const;
+const photoOverlay = { scrim: 'rgba(14, 13, 11, 0.72)', onScrim: '#F3EEE6', divider: 'rgba(243, 238, 230, 0.55)', transparent: 'transparent' } as const;
 
 /** 기본 테마: 지금까지의 앱 색(어두운 필름 카메라 바디, 날짜 각인의 주황). 고정 기본값 */
 export const MONGRONG_PALETTE: Palette = {
