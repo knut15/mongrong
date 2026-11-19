@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
-import { dotGrid, formatCoordinate, type GeoPoint } from '../../domain';
+import { dotGrid, type GeoPoint } from '../../domain';
 import { font, radius, space } from '../theme/tokens';
 import { useThemedStyles, type Palette } from '../theme';
 
@@ -11,9 +11,9 @@ export type DotMapProps = {
   isLand: (point: GeoPoint) => boolean;
   /** 찍은 곳 이름. 예: "경기 남양주시 와부읍", "도쿄에서 12km" */
   placeName: string | null;
-  /** 촬영 시각 문구. 예: "2026.10.03 15:20" */
-  takenAt?: string | null;
-  /** 촬영 정보 줄(카메라·렌즈·설정, photo-info REQ-002). 없으면 빈 배열 */
+  /** 촬영 시각·설정 한 줄. 예: "2026.10.03 15:20 · 24mm · f/1.8 · 1/120s · ISO 64" */
+  summary?: string | null;
+  /** 그 밖의 정보 줄(카메라와 다른 렌즈 등). 없으면 빈 배열 */
   details?: readonly string[];
 };
 
@@ -29,9 +29,9 @@ export const MAP_CREDIT = '지도 데이터: Natural Earth, 통계청 SGIS(admdo
 
 /**
  * 찍은 곳 주변을 점으로 그린 지도와 사진 정보(photo-map, photo-info). 육지에만 점을 찍고 찍은 위치는 강조색 큰 점.
- * 위치가 없어도 촬영 정보는 보인다.
+ * 지도는 카드 전체를 쓰고, 정보는 그 위 아래쪽에 반투명 레이어로 겹친다(info-overlay). 위치가 없어도 촬영 정보는 보인다.
  */
-export function DotMap({ location, isLand, placeName, takenAt = null, details = [] }: DotMapProps) {
+export function DotMap({ location, isLand, placeName, summary = null, details = [] }: DotMapProps) {
   const styles = useThemedStyles(makeStyles);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const onLayout = (e: LayoutChangeEvent) => {
@@ -39,45 +39,42 @@ export function DotMap({ location, isLand, placeName, takenAt = null, details = 
     setSize((s) => (s && s.width === width && s.height === height ? s : { width, height }));
   };
 
-  const info = (
-    <View style={styles.info}>
+  const overlay = (
+    <View testID="dot-map-info" style={styles.overlay}>
+      {location && placeName ? (
+        <Text style={styles.place} numberOfLines={1}>
+          {placeName}
+        </Text>
+      ) : null}
+      {summary ? (
+        <Text style={styles.line} numberOfLines={1}>
+          {summary}
+        </Text>
+      ) : null}
       {details.map((line) => (
-        <Text key={line} style={styles.detail} numberOfLines={1}>
+        <Text key={line} style={styles.line} numberOfLines={1}>
           {line}
         </Text>
       ))}
-      <Text style={styles.credit}>{MAP_CREDIT}</Text>
+      <Text style={styles.credit} numberOfLines={1}>
+        {MAP_CREDIT}
+      </Text>
     </View>
   );
 
-  if (!location) {
-    return (
-      <View style={styles.card}>
+  return (
+    <View style={styles.card}>
+      {location ? (
+        <View style={styles.map} onLayout={onLayout} accessible role="img" accessibilityLabel={`찍은 곳 지도${placeName ? `, ${placeName}` : ''}`}>
+          {size ? <Dots location={location} isLand={isLand} width={size.width} height={size.height} styles={styles} /> : null}
+        </View>
+      ) : (
         <View style={styles.empty}>
           <Text style={styles.title} lineBreakStrategyIOS="hangul-word">{NO_LOCATION_TITLE}</Text>
           <Text style={styles.body} lineBreakStrategyIOS="hangul-word">{NO_LOCATION_BODY}</Text>
-          {takenAt ? <Text style={styles.body}>{takenAt}</Text> : null}
         </View>
-        {info}
-      </View>
-    );
-  }
-
-  const subtitle = [formatCoordinate(location), takenAt].filter(Boolean).join(' · ');
-  return (
-    <View style={styles.card}>
-      <View style={styles.map} onLayout={onLayout} accessible role="img" accessibilityLabel={`찍은 곳 지도${placeName ? `, ${placeName}` : ''}`}>
-        {size ? <Dots location={location} isLand={isLand} width={size.width} height={size.height} styles={styles} /> : null}
-      </View>
-      <View style={styles.caption}>
-        {placeName ? (
-          <Text style={styles.place} lineBreakStrategyIOS="hangul-word">
-            {placeName}
-          </Text>
-        ) : null}
-        <Text style={styles.body}>{subtitle}</Text>
-      </View>
-      {info}
+      )}
+      {overlay}
     </View>
   );
 }
@@ -124,15 +121,25 @@ const makeStyles = (color: Palette) =>
   StyleSheet.create({
     card: { flex: 1, backgroundColor: color.surface, borderRadius: radius.lg, overflow: 'hidden' },
     empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.sm },
-    map: { flex: 1, marginHorizontal: space.lg, marginTop: space.lg, marginBottom: space.sm },
+    map: { flex: 1, margin: space.lg },
     land: { position: 'absolute', backgroundColor: color.textMuted, opacity: 0.55 },
     halo: { position: 'absolute', backgroundColor: color.accent, opacity: 0.22 },
     marker: { position: 'absolute', backgroundColor: color.accent },
-    caption: { paddingHorizontal: space.lg, gap: space.xs },
-    info: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.md, gap: space.xs, alignItems: 'center' },
-    detail: { color: color.text, fontSize: font.size.body, lineHeight: font.lineHeight.body, textAlign: 'center' },
-    credit: { color: color.textMuted, fontSize: font.size.caption, lineHeight: font.lineHeight.caption, textAlign: 'center', paddingTop: space.xs },
+    // 사진 위 받침(scrim·onScrim)을 써서 밝은 테마에서도 읽힌다
+    overlay: {
+      position: 'absolute',
+      left: space.md,
+      right: space.md,
+      bottom: space.md,
+      backgroundColor: color.scrim,
+      borderRadius: radius.md,
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
+      gap: space.xs / 2,
+    },
     title: { color: color.text, fontSize: font.size.label, fontWeight: font.weight.bold, textAlign: 'center' },
-    place: { color: color.text, fontSize: font.size.label, fontWeight: font.weight.bold, textAlign: 'center' },
     body: { color: color.textMuted, fontSize: font.size.body, lineHeight: font.lineHeight.body, textAlign: 'center' },
+    place: { color: color.onScrim, fontSize: font.size.body, lineHeight: font.lineHeight.body, fontWeight: font.weight.bold },
+    line: { color: color.onScrim, fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
+    credit: { color: color.onScrim, fontSize: font.size.caption, lineHeight: font.lineHeight.caption, opacity: 0.7 },
   });

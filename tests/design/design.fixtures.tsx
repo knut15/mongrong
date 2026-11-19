@@ -307,7 +307,7 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
   'dot-map': {
     located: {
       // 서쪽 절반만 육지인 가짜 데이터
-      render: () => <DotMap location={{ latitude: 33.5, longitude: 126.53 }} isLand={(p) => p.longitude < 126.5} placeName="제주에서 23km" takenAt="2026.10.03 15:20" details={['Apple iPhone 15 Pro', '24mm · f/1.8 · 1/120s · ISO 64']} />,
+      render: () => <DotMap location={{ latitude: 33.5, longitude: 126.53 }} isLand={(p) => p.longitude < 126.5} placeName="제주에서 23km" summary="2026.10.03 15:20 · 24mm · f/1.8 · 1/120s · ISO 64" details={['RF24-70mm F2.8 L IS USM']} />,
       expect: async (s) => {
         const map = s.getByRole('img', { name: '찍은 곳 지도, 제주에서 23km' });
         await fireEvent(map, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 270, height: 300 } } });
@@ -322,19 +322,23 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         const marker = StyleSheet.flatten(s.getByTestId('dot-map-marker').props.style).width as number;
         expect(besideMarker).toBeGreaterThan(corner * 2);
         expect(marker).toBeGreaterThan(besideMarker);
-        expect(s.getByText('33.50°N 126.53°E · 2026.10.03 15:20')).toBeTruthy();
-        // 촬영 정보와 데이터 출처(photo-info AC-005)
-        expect(s.getByText('Apple iPhone 15 Pro')).toBeTruthy();
-        expect(s.getByText('24mm · f/1.8 · 1/120s · ISO 64')).toBeTruthy();
-        expect(s.getByText(MAP_CREDIT)).toBeTruthy();
+        // 정보는 지도 위에 겹친 반투명 레이어: 지도는 카드 전체(margin만), 레이어는 absolute·scrim(info-overlay AC-001)
+        expect(map).toHaveStyle({ flex: 1, margin: space.lg });
+        expect(s.getByTestId('dot-map-info')).toHaveStyle({ position: 'absolute', backgroundColor: color.scrim });
+        // 글자: 장소 15 굵게, 나머지 12(AC-002). 위·경도 문구는 없다
+        expect(s.getByText('제주에서 23km')).toHaveStyle({ color: color.onScrim, fontSize: font.size.body, fontWeight: font.weight.bold });
+        expect(s.getByText('2026.10.03 15:20 · 24mm · f/1.8 · 1/120s · ISO 64')).toHaveStyle({ color: color.onScrim, fontSize: font.size.caption });
+        expect(s.getByText('RF24-70mm F2.8 L IS USM')).toHaveStyle({ fontSize: font.size.caption });
+        expect(s.getByText(MAP_CREDIT)).toHaveStyle({ fontSize: font.size.caption });
+        expect(s.queryByText(/°N/)).toBeNull();
       },
     },
     'no-location': {
-      render: () => <DotMap location={null} isLand={() => true} placeName={null} details={['Apple iPhone 15 Pro']} />,
+      render: () => <DotMap location={null} isLand={() => true} placeName={null} summary="2026.10.03 15:20 · ISO 64" />,
       expect: (s) => {
         expect(s.getByText('이 사진에는 위치 정보가 없어요.')).toBeTruthy();
-        // 위치가 없어도 촬영 정보와 출처는 보인다
-        expect(s.getByText('Apple iPhone 15 Pro')).toBeTruthy();
+        // 위치가 없어도 촬영 정보와 출처는 레이어에 보인다(info-overlay AC-004)
+        expect(s.getByText('2026.10.03 15:20 · ISO 64')).toBeTruthy();
         expect(s.getByText(MAP_CREDIT)).toBeTruthy();
         expect(s.queryByRole('img')).toBeNull();
       },

@@ -20,7 +20,6 @@ import {
   ORIGINAL_SETTINGS,
   stampDate,
   placeLabel,
-  cameraLine,
   lensLine,
   settingsLine,
   formatTakenAt,
@@ -136,10 +135,12 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
     () => (atlas && photo.location ? (atlas.regionAt(photo.location) ?? placeLabel(photo.location, atlas.places())) : null),
     [atlas, photo.location],
   );
-  const details = useMemo(
-    () => (photo.camera ? [cameraLine(photo.camera), lensLine(photo.camera), settingsLine(photo.camera)].filter((l): l is string => l !== null) : []),
-    [photo.camera],
-  );
+  // 촬영 시각과 설정은 한 줄로, 카메라 모델 줄과 위·경도는 두지 않는다(info-overlay REQ-002)
+  const summary = [formatTakenAt(photo.exifDate), photo.camera ? settingsLine(photo.camera) : null].filter(Boolean).join(' · ') || null;
+  const details = useMemo(() => {
+    const lens = photo.camera ? lensLine(photo.camera) : null;
+    return lens ? [lens] : [];
+  }, [photo.camera]);
   // 미리보기 7개(큰 미리보기와 썸네일)가 같은 실패를 알려도 한 번만 보고한다(REQ-009, 리뷰 R-2)
   const reported = useRef(false);
   const onPreviewError = useCallback(
@@ -236,7 +237,7 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           >
             <View style={pageSize}>{photoPage()}</View>
             <View style={pageSize}>
-              <DotMap location={photo.location} isLand={isLand} placeName={placeName} takenAt={formatTakenAt(photo.exifDate)} details={details} />
+              <DotMap location={photo.location} isLand={isLand} placeName={placeName} summary={summary} details={details} />
             </View>
           </ScrollView>
         ) : (

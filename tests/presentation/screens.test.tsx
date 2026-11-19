@@ -664,7 +664,7 @@ describe('밀어서 점 지도(photo-map)', () => {
     await swipe(300);
     expect(screen.getByRole('button', { name: '정보 보기' })).toBeSelected();
     expect(screen.getByText('제주')).toBeTruthy();
-    expect(screen.getByText('33.50°N 126.53°E · 2024.03.05 10:00')).toBeTruthy();
+    expect(screen.getByText('2024.03.05 10:00')).toBeTruthy();
     expect(screen.getByRole('img', { name: '찍은 곳 지도, 제주' })).toBeTruthy();
     // 조금만 밀다 돌아오면 사진 페이지
     await swipe(100);
@@ -727,9 +727,10 @@ describe('정보 페이지(photo-info)', () => {
     await open(shot);
     expect(screen.getByText('경기 남양주시 와부읍')).toBeTruthy();
     expect(screen.queryByText(/성남/)).toBeNull();
-    expect(screen.getByText('37.59°N 127.22°E · 2026.10.03 15:20')).toBeTruthy();
-    expect(screen.getByText('Apple iPhone 15 Pro')).toBeTruthy();
-    expect(screen.getByText('24mm · f/1.8 · 1/120s · ISO 64')).toBeTruthy();
+    // 시각과 설정은 한 줄, 카메라 모델 줄과 위·경도는 없다(info-overlay AC-003)
+    expect(screen.getByText('2026.10.03 15:20 · 24mm · f/1.8 · 1/120s · ISO 64')).toBeTruthy();
+    expect(screen.queryByText(/iPhone 15 Pro/)).toBeNull();
+    expect(screen.queryByText(/°N|°E/)).toBeNull();
   });
 
   test('경계 밖이면 가까운 도시와 거리(AC-002)', async () => {
@@ -740,6 +741,6 @@ describe('정보 페이지(photo-info)', () => {
   test('위치가 없어도 촬영 정보는 보인다(AC-005)', async () => {
     await open({ ...shot, location: null });
     expect(screen.getByText('이 사진에는 위치 정보가 없어요.')).toBeTruthy();
-    expect(screen.getByText('Apple iPhone 15 Pro')).toBeTruthy();
+    expect(screen.getByText('2026.10.03 15:20 · 24mm · f/1.8 · 1/120s · ISO 64')).toBeTruthy();
   });
 });
