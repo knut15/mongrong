@@ -15,7 +15,7 @@ export type ToastProps = {
 };
 
 export const TOAST_DURATION = 2500;
-const FADE = 180;
+const FADE = 220;
 
 /**
  * 잠깐 떴다 사라지는 알림(toast REQ-001). 알리기만 하는 메시지(저장 완료, 카메라 없음)에만 쓴다.
@@ -30,21 +30,36 @@ export function Toast({ message, onHide, bottom, duration = TOAST_DURATION }: To
     hide.current = onHide;
   }, [onHide]);
 
+  // 나타날 때 아래에서 살짝 튀어 오르며 커지고, 사라질 때 아래로 내려가며 흐려진다.
+  // iOS "동작 줄이기"가 켜져 있으면 움직임 없이 흐려지기만 한다
+  const [rise] = useState(() => new Animated.Value(0));
   useEffect(() => {
+    let reduce = false;
     AccessibilityInfo.announceForAccessibility(message);
-    Animated.timing(opacity, { toValue: 1, duration: FADE, useNativeDriver: true }).start();
+    void AccessibilityInfo.isReduceMotionEnabled().then((on) => {
+      reduce = on;
+      Animated.parallel([
+        Animated.timing(opacity, { toValue: 1, duration: FADE, useNativeDriver: true }),
+        on ? Animated.timing(rise, { toValue: 1, duration: 0, useNativeDriver: true }) : Animated.spring(rise, { toValue: 1, friction: 6, tension: 120, useNativeDriver: true }),
+      ]).start();
+    });
     const fadeOut = setTimeout(() => {
-      Animated.timing(opacity, { toValue: 0, duration: FADE, useNativeDriver: true }).start();
+      Animated.parallel([
+        Animated.timing(opacity, { toValue: 0, duration: FADE, useNativeDriver: true }),
+        Animated.timing(rise, { toValue: reduce ? 1 : 0, duration: FADE, useNativeDriver: true }),
+      ]).start();
     }, duration - FADE);
     const done = setTimeout(() => hide.current(), duration);
     return () => {
       clearTimeout(fadeOut);
       clearTimeout(done);
     };
-  }, [message, duration, opacity]);
+  }, [message, duration, opacity, rise]);
+  const translateY = rise.interpolate({ inputRange: [0, 1], outputRange: [space.lg, 0] });
+  const scale = rise.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] });
 
   return (
-    <Animated.View pointerEvents="none" style={[styles.wrap, { bottom, opacity }]}>
+    <Animated.View pointerEvents="none" style={[styles.wrap, { bottom, opacity, transform: [{ translateY }, { scale }] }]}>
       <Text role="status" accessibilityLiveRegion="polite" style={styles.toast}>
         {message}
       </Text>
