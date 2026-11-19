@@ -48,10 +48,10 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-19T04:53:41+00:00"
+      "updated_at": "2026-11-19T04:54:02+00:00"
     },
     "TASK-002": {
-      "status": "pending",
+      "status": "verified",
       "depends_on": [
         "TASK-001"
       ],
@@ -69,7 +69,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-19T04:52:31+00:00"
+      "updated_at": "2026-11-19T04:55:34+00:00"
     }
   },
   "retired_tasks": {},
@@ -163,6 +163,132 @@
       "fingerprint": "git:5acff09d4ebb303b51b19022f891d295f5b7421c469a02462ec53f925a4fd325",
       "task_definition": "d9291ec528d5b6bf82d67a06607795ac828be6ca00bd608d6c3b1bf73c63fb45",
       "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 6,
+      "task": "TASK-001",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:53:52+00:00",
+      "finished_at": "2026-11-19T04:53:55+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "info-overlay.execution.logs/0006-TASK-001.log",
+      "fingerprint": "git:b65295fb8bb81d943686b1f929b984ac5317ba16b7a68b6fb1b942bf30b2cd9b",
+      "task_definition": "d9291ec528d5b6bf82d67a06607795ac828be6ca00bd608d6c3b1bf73c63fb45",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 7,
+      "task": "TASK-001",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:53:55+00:00",
+      "finished_at": "2026-11-19T04:53:57+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "info-overlay.execution.logs/0007-TASK-001.log",
+      "fingerprint": "git:b65295fb8bb81d943686b1f929b984ac5317ba16b7a68b6fb1b942bf30b2cd9b",
+      "task_definition": "d9291ec528d5b6bf82d67a06607795ac828be6ca00bd608d6c3b1bf73c63fb45",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 8,
+      "task": "TASK-001",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:53:57+00:00",
+      "finished_at": "2026-11-19T04:53:58+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "info-overlay.execution.logs/0008-TASK-001.log",
+      "fingerprint": "git:b65295fb8bb81d943686b1f929b984ac5317ba16b7a68b6fb1b942bf30b2cd9b",
+      "task_definition": "d9291ec528d5b6bf82d67a06607795ac828be6ca00bd608d6c3b1bf73c63fb45",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 9,
+      "task": "TASK-001",
+      "label": "unit-ui",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:53:58+00:00",
+      "finished_at": "2026-11-19T04:54:00+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "info-overlay.execution.logs/0009-TASK-001.log",
+      "fingerprint": "git:b65295fb8bb81d943686b1f929b984ac5317ba16b7a68b6fb1b942bf30b2cd9b",
+      "task_definition": "d9291ec528d5b6bf82d67a06607795ac828be6ca00bd608d6c3b1bf73c63fb45",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 10,
+      "task": "TASK-001",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:54:00+00:00",
+      "finished_at": "2026-11-19T04:54:02+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "info-overlay.execution.logs/0010-TASK-001.log",
+      "fingerprint": "git:b65295fb8bb81d943686b1f929b984ac5317ba16b7a68b6fb1b942bf30b2cd9b",
+      "task_definition": "d9291ec528d5b6bf82d67a06607795ac828be6ca00bd608d6c3b1bf73c63fb45",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 11,
+      "task": "TASK-002",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:54:02+00:00",
+      "finished_at": "2026-11-19T04:54:07+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "info-overlay.execution.logs/0011-TASK-002.log",
+      "fingerprint": "git:b65295fb8bb81d943686b1f929b984ac5317ba16b7a68b6fb1b942bf30b2cd9b",
+      "task_definition": "d738acc5cf3d204db5d5775dc0d058562d6828352d98f3fa83d54b77152c9e84",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    },
+    {
+      "id": 12,
+      "task": "TASK-002",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:54:07+00:00",
+      "finished_at": "2026-11-19T04:55:34+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "info-overlay.execution.logs/0012-TASK-002.log",
+      "fingerprint": "git:b65295fb8bb81d943686b1f929b984ac5317ba16b7a68b6fb1b942bf30b2cd9b",
+      "task_definition": "d738acc5cf3d204db5d5775dc0d058562d6828352d98f3fa83d54b77152c9e84",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
     }
   ]
 }
