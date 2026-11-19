@@ -1,9 +1,9 @@
 import type { SFSymbol } from 'expo-symbols';
 import { useCallback, useMemo, useRef, useState, type ComponentType } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import type { Clock, ErrorReporter, ExportOutcome, Photo, PhotoExporter, PickOutcome } from '../../application';
+import type { Atlas, Clock, ErrorReporter, ExportOutcome, Photo, PhotoExporter, PickOutcome } from '../../application';
 import {
   ADJUSTMENT_RANGES,
   DEFAULT_ADJUSTMENTS,
@@ -19,11 +19,13 @@ import {
   formatDateStamp,
   ORIGINAL_SETTINGS,
   stampDate,
+  placeLabel,
   type AdjustmentKey,
   type EditSettings,
   type Effects,
+  type GeoPoint,
 } from '../../domain';
-import { Button, HoldToCompare, IconButton, IntensitySlider, Notice, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
+import { Button, DotMap, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
 import { space, touch } from '../theme/tokens';
 import { useThemedStyles, type Palette } from '../theme';
 import { CAMERA_UNAVAILABLE_MESSAGE, problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
@@ -55,6 +57,8 @@ export type EditorScreenProps = {
   onOpenSettings: () => void;
   /** 테마 화면 열기(themes: 어느 화면에서든). 돌아오면 사진·설정은 그대로 */
   onOpenThemes?: () => void;
+  /** 점 지도 데이터(photo-map). 없으면 지도 페이지를 두지 않는다 */
+  atlas?: Atlas;
 };
 
 const EFFECTS: { key: keyof Effects; label: string }[] = [
@@ -87,11 +91,18 @@ const TOOLS: { key: AdjustmentKey; label: string; icon: SFSymbol }[] = [
   { key: 'grain', label: '그레인', icon: 'aqi.medium' },
 ];
 
+/** 사진 영역을 왼쪽으로 밀면 지도(photo-map REQ-002) */
+type Page = 'photo' | 'map';
+const PAGES: { key: Page; label: string }[] = [
+  { key: 'photo', label: '사진 보기' },
+  { key: 'map', label: '지도 보기' },
+];
+
 type Action = 'save' | 'share';
 type Busy = Action | 'pick' | 'capture';
 
 /** 편집 화면(F-1~F-4) */
-export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange, exporter, clock, reporter, Preview, onOpenSettings, onOpenThemes }: EditorScreenProps) {
+export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange, exporter, clock, reporter, Preview, onOpenSettings, onOpenThemes, atlas }: EditorScreenProps) {
   const styles = useThemedStyles(makeStyles);
   const [photo, setPhoto] = useState<Photo>(initialPhoto);
   const [settings, setSettings] = useState<EditSettings>(DEFAULT_SETTINGS);
@@ -107,6 +118,16 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   const [tool, setTool] = useState<AdjustmentKey>('brightness');
   // 사진을 누르고 있는 동안 원본(hold-original). 미리보기에만 원본 설정을 넘기고 설정·저장은 그대로다
   const [showingOriginal, setShowingOriginal] = useState(false);
+  const [page, setPage] = useState<Page>('photo');
+  const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
+  const pager = useRef<ScrollViewInstance>(null);
+  const goTo = (next: Page, animated = true) => {
+    setPage(next);
+    if (next === 'map') setShowingOriginal(false);
+    pager.current?.scrollTo({ x: next === 'map' ? pageSize.width : 0, animated });
+  };
+  const isLand = useCallback((point: GeoPoint) => atlas?.isLand(point) ?? false, [atlas]);
+  const placeName = useMemo(() => (atlas && photo.location ? placeLabel(photo.location, atlas.places()) : null), [atlas, photo.location]);
   // 미리보기 7개(큰 미리보기와 썸네일)가 같은 실패를 알려도 한 번만 보고한다(REQ-009, 리뷰 R-2)
   const reported = useRef(false);
   const onPreviewError = useCallback(
@@ -151,6 +172,7 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
       setResult(null);
       setToast(null);
       setPreviewFailed(false);
+      goTo('photo', false);
       reported.current = false;
       onPhotoChange?.(outcome.photo);
     } else if (outcome.kind === 'unavailable') {
@@ -167,6 +189,18 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   const range = ADJUSTMENT_RANGES[tool];
   const toolLabel = TOOLS.find((t) => t.key === tool)!.label;
 
+  const photoPage = () => (
+    <HoldToCompare showingOriginal={showingOriginal} onChange={setShowingOriginal} accessibilityLabel={`${preset.name} 필름을 입힌 사진`}>
+      <Preview
+        photo={photo}
+        settings={showingOriginal ? ORIGINAL_SETTINGS : settings}
+        stamp={showingOriginal ? null : stamp}
+        accessibilityLabel={showingOriginal ? '원본 사진' : `${preset.name} 필름을 입힌 사진 미리보기`}
+        onError={onPreviewError}
+      />
+    </HoldToCompare>
+  );
+
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View style={styles.topBar}>
@@ -178,17 +212,26 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           {onOpenThemes ? <IconButton icon="paintpalette" label="테마" onPress={onOpenThemes} accessibilityHint="앱 색 테마를 고릅니다" /> : null}
         </View>
       </View>
-      <View style={styles.preview}>
-        <HoldToCompare showingOriginal={showingOriginal} onChange={setShowingOriginal} accessibilityLabel={`${preset.name} 필름을 입힌 사진`}>
-          <Preview
-            photo={photo}
-            settings={showingOriginal ? ORIGINAL_SETTINGS : settings}
-            stamp={showingOriginal ? null : stamp}
-            accessibilityLabel={showingOriginal ? '원본 사진' : `${preset.name} 필름을 입힌 사진 미리보기`}
-            onError={onPreviewError}
-          />
-        </HoldToCompare>
+      <View testID="photo-area" style={styles.preview} onLayout={(e) => setPageSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
+        {atlas ? (
+          <ScrollView
+            ref={pager}
+            testID="photo-pages"
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={(e) => setPage(e.nativeEvent.contentOffset.x >= pageSize.width / 2 ? 'map' : 'photo')}
+          >
+            <View style={pageSize}>{photoPage()}</View>
+            <View style={pageSize}>
+              <DotMap location={photo.location} isLand={isLand} placeName={placeName} />
+            </View>
+          </ScrollView>
+        ) : (
+          photoPage()
+        )}
       </View>
+      {atlas ? <PageDots pages={PAGES} selected={page} onSelect={(p) => goTo(p)} /> : null}
       <View style={styles.notices}>
         {previewFailed ? (
           <Notice tone="error" message="사진을 표시하지 못했어요. 다른 사진을 골라 주세요." actionLabel="다른 사진 고르기" onAction={() => repick('library')} />

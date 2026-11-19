@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
-import { createPhotoExporter, type PickOutcome } from '../../src/application';
+import { createPhotoExporter, type Photo, type PickOutcome } from '../../src/application';
 import { FILM_PRESETS, ORIGINAL_SETTINGS } from '../../src/domain';
 import { TOAST_DURATION } from '../../src/presentation/components';
 import { EditorScreen, HomeScreen, ThemeProvider, ThemeScreen, themeById, useThemeChoice, type PreviewProps } from '../../src/presentation';
@@ -639,5 +639,65 @@ describe('알림 토스트(toast)', () => {
     await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/카메라 접근을 허용해 주세요/);
     expect(screen.getByRole('button', { name: '설정 열기' })).toBeTruthy();
+  });
+});
+
+describe('밀어서 점 지도(photo-map)', () => {
+  const jeju: Photo = { ...photo, location: { latitude: 33.5, longitude: 126.53 } };
+  const atlas = {
+    isLand: (p: { longitude: number }) => p.longitude < 126.6,
+    places: () => [{ name: '제주시', point: { latitude: 33.5, longitude: 126.53 } }],
+  };
+  async function open(start = jeju, pick: () => Promise<PickOutcome> = async () => ({ kind: 'cancelled' })) {
+    const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
+    await render(
+      <EditorScreen photo={start} capture={captureFn} pick={pick} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={FakePreview} onOpenSettings={jest.fn()} atlas={atlas} />,
+    );
+    await fireEvent(screen.getByTestId('photo-area'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 400 } } });
+  }
+  const swipe = (x: number) => fireEvent(screen.getByTestId('photo-pages'), 'momentumScrollEnd', { nativeEvent: { contentOffset: { x, y: 0 } } });
+
+  test('처음에는 사진 페이지, 왼쪽으로 넘기면 지도 페이지와 도시 이름·좌표(AC-003)', async () => {
+    await open();
+    expect(screen.getByRole('button', { name: '사진 보기' })).toBeSelected();
+    await swipe(300);
+    expect(screen.getByRole('button', { name: '지도 보기' })).toBeSelected();
+    expect(screen.getByText('제주')).toBeTruthy();
+    expect(screen.getByText('33.50°N 126.53°E')).toBeTruthy();
+    expect(screen.getByRole('img', { name: '찍은 곳 지도, 제주' })).toBeTruthy();
+    // 조금만 밀다 돌아오면 사진 페이지
+    await swipe(100);
+    expect(screen.getByRole('button', { name: '사진 보기' })).toBeSelected();
+  });
+
+  test('페이지 점을 눌러도 바뀌고, 지도에서는 원본 상태가 풀린다(AC-003)', async () => {
+    await open();
+    await fireEvent(screen.getByRole('button', { name: /필름을 입힌 사진/ }), 'pressIn');
+    await fireEvent.press(screen.getByRole('button', { name: '지도 보기' }));
+    expect(screen.getByRole('button', { name: '지도 보기' })).toBeSelected();
+    expect(screen.queryByText('원본')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: '사진 보기' }));
+    expect(screen.getByRole('button', { name: '사진 보기' })).toBeSelected();
+  });
+
+  test('다른 사진으로 바꾸면 사진 페이지로 돌아온다(AC-004)', async () => {
+    const other = { ...jeju, id: 'asset-2', location: null };
+    await open(jeju, async () => ({ kind: 'picked', photo: other }));
+    await swipe(300);
+    await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
+    expect(screen.getByRole('button', { name: '사진 보기' })).toBeSelected();
+  });
+
+  test('위치가 없는 사진은 지도 대신 안내 두 줄(AC-007)', async () => {
+    await open({ ...photo, location: null });
+    await swipe(300);
+    expect(screen.getByText('이 사진에는 위치 정보가 없어요.')).toBeTruthy();
+    expect(screen.getByText('앱에서 찍은 사진이나 위치를 빼고 고른 사진은 위치가 없어요.')).toBeTruthy();
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+
+  test('지도 데이터가 없으면 페이지 점도 없다', async () => {
+    await editor();
+    expect(screen.queryByRole('button', { name: '지도 보기' })).toBeNull();
   });
 });

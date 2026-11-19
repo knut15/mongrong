@@ -29,6 +29,8 @@ export function HoldToCompare({ showingOriginal, onChange, accessibilityLabel, c
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'activate') onChange(!showingOriginal);
       }}
+      // 사진을 밀어 지도로 넘길 때 원본이 깜박이지 않게, 누른 채 잠깐 머물러야 원본으로 바꾼다(photo-map REQ-002)
+      unstable_pressDelay={HOLD_DELAY_MS}
       onPressIn={() => onChange(true)}
       onPressOut={() => onChange(false)}
       style={styles.area}
@@ -42,6 +44,8 @@ export function HoldToCompare({ showingOriginal, onChange, accessibilityLabel, c
     </Pressable>
   );
 }
+
+export const HOLD_DELAY_MS = 120;
 
 const makeStyles = (color: Palette) =>
   StyleSheet.create({

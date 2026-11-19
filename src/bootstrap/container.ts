@@ -1,5 +1,5 @@
 import { capturePhoto, createPhotoExporter, loadThemeId, pickPhoto, saveThemeId, type Clock, type Photo } from '../application';
-import { ExpoPhotoLibrary, ExpoPhotoPicker, ExpoSharer, FileThemeStore, SkiaPhotoRenderer, initSentry } from '../infrastructure';
+import { BundledAtlas, ExpoPhotoLibrary, ExpoPhotoPicker, ExpoSharer, FileThemeStore, SkiaPhotoRenderer, initSentry } from '../infrastructure';
 
 // 구현 조립(composition root). 화면 경로 파일(src/app)만 이 파일을 쓴다.
 
@@ -17,6 +17,7 @@ const themeStore = new FileThemeStore();
 export const container = {
   clock: systemClock,
   reporter,
+  atlas: new BundledAtlas(),
   pick: () => pickPhoto({ picker, reporter }),
   capture: () => capturePhoto({ picker, reporter }),
   loadTheme: () => loadThemeId({ store: themeStore, reporter }),

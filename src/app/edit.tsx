@@ -24,6 +24,7 @@ export default function Edit() {
         Preview={FilmPreview}
         onOpenSettings={openAppSettings}
         onOpenThemes={() => router.push('/theme')}
+        atlas={container.atlas}
       />
     </>
   );

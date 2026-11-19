@@ -36,6 +36,8 @@ module.exports = {
       { id: 'icon-button', states: ['enabled', 'disabled'] },
       { id: 'theme-option', states: ['selected', 'unselected'] },
       { id: 'toast', states: ['shown'] },
+      { id: 'page-dots', states: ['first', 'last'] },
+      { id: 'dot-map', states: ['located', 'no-location'] },
     ],
   },
 };

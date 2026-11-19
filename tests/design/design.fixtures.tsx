@@ -4,13 +4,14 @@ import { Text } from 'react-native';
 
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
 import { color, font } from '../../src/presentation/theme/tokens';
-import { Button, HoldToCompare, IconButton, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton } from '../../src/presentation/components';
+import { Button, DotMap, HoldToCompare, IconButton, PageDots, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton } from '../../src/presentation/components';
 import { themeById } from '../../src/presentation/theme';
 
 // design.config.cjs의 케이스·상태별 렌더와 실제 동작 확인(design-states.test.tsx가 실행한다).
 type Fixture = { render: () => ReactElement; expect?: (screen: any) => void | Promise<void> };
 const onPress = jest.fn();
 const onChange = jest.fn();
+const PAGES = [{ key: 'photo', label: '사진 보기' }, { key: 'map', label: '지도 보기' }] as const;
 const TABS = [{ key: 'filter', label: '필터' }, { key: 'effect', label: '이펙트' }, { key: 'edit', label: '편집' }] as const;
 
 export const fixtures: Record<string, Record<string, Fixture>> = {
@@ -279,6 +280,44 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         onPress.mockClear();
         await fireEvent.press(b);
         expect(onPress).not.toHaveBeenCalled();
+      },
+    },
+  },
+  'page-dots': {
+    first: {
+      render: () => <PageDots pages={PAGES} selected="photo" onSelect={onChange} />,
+      expect: async (s) => {
+        expect(s.getByRole('button', { name: '사진 보기' })).toBeSelected();
+        expect(s.getByRole('button', { name: '지도 보기' })).not.toBeSelected();
+        onChange.mockClear();
+        await fireEvent.press(s.getByRole('button', { name: '지도 보기' }));
+        expect(onChange).toHaveBeenCalledWith('map');
+      },
+    },
+    last: {
+      render: () => <PageDots pages={PAGES} selected="map" onSelect={onChange} />,
+      expect: (s) => expect(s.getByRole('button', { name: '지도 보기' })).toBeSelected(),
+    },
+  },
+  'dot-map': {
+    located: {
+      // 서쪽 절반만 육지인 가짜 데이터
+      render: () => <DotMap location={{ latitude: 33.5, longitude: 126.53 }} isLand={(p) => p.longitude < 126.5} placeName="제주에서 23km" />,
+      expect: async (s) => {
+        const map = s.getByRole('img', { name: '찍은 곳 지도, 제주에서 23km' });
+        await fireEvent(map, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 270, height: 300 } } });
+        const dots = s.getByTestId('dot-map');
+        // 27열 × 29행 중 서쪽 13열만 육지 + 후광 + 찍은 위치
+        expect(dots.children).toHaveLength(13 * 29 + 2);
+        expect(s.getByTestId('dot-map-marker')).toHaveStyle({ backgroundColor: color.accent });
+        expect(s.getByText('33.50°N 126.53°E')).toBeTruthy();
+      },
+    },
+    'no-location': {
+      render: () => <DotMap location={null} isLand={() => true} placeName={null} />,
+      expect: (s) => {
+        expect(s.getByText('이 사진에는 위치 정보가 없어요.')).toBeTruthy();
+        expect(s.queryByRole('img')).toBeNull();
       },
     },
   },
