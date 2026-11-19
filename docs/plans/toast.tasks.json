@@ -1,0 +1,107 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/toast.md",
+    "sha256": "9c7cb443acc63b9b12ae38d236c1a071c1f43fb7ab761d4dd9dc9d48cea59981",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "토스트 컴포넌트와 화면 연결",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "저장 완료·카메라 없음이 토스트로 떴다가 사라지고 안내 상자는 없다",
+        "권한·실패 안내는 그대로",
+        "토스트 디자인 케이스 통과"
+      ],
+      "verification": [
+        "jest tests/presentation 실패 0",
+        "design-cases, lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "시뮬레이터에서 토스트 확인",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-005"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "토스트가 떴다 사라지는 캡처를 직접 확인한다",
+        "전체 검사와 전체 테스트가 최종 코드에서 통과한다"
+      ],
+      "verification": [
+        "idb 조작과 simctl 캡처 docs/verify/K*-*.png 확인",
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

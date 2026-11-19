@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "toast.tasks.json",
+    "sha256": "dccf74c2b90e9be42d9133c80555f001ecb62cf3367f13871721b10878cf763a"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/toast.execution.json",
+      "docs/plans/toast.execution.json.tmp",
+      "docs/plans/toast.execution.logs",
+      "docs/plans/toast.tasks.json",
+      "docs/plans/toast.execution.md",
+      "docs/plans/toast.review.md",
+      "docs/plans/toast.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "in_progress",
+      "depends_on": [],
+      "definition": "71bd8520c99c68393029907996768c89e104628e9595b1573817406f7109966f",
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-19T00:51:18+00:00"
+    },
+    "TASK-002": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "definition": "4cc6b04a6bb0556b9e92df77d4c3168a6657b2b21c1e58f54f8b28823604b2b7",
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-19T00:51:18+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": []
+}
