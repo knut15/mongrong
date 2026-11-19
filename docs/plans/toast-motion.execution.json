@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "toast-motion.tasks.json",
+    "sha256": "119dc62422fcb7707a0a8ed383ae9ccae824355dd65e43c1702a3bd0c7f9fd50"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/toast-motion.execution.json",
+      "docs/plans/toast-motion.execution.json.tmp",
+      "docs/plans/toast-motion.execution.logs",
+      "docs/plans/toast-motion.tasks.json",
+      "docs/plans/toast-motion.execution.md",
+      "docs/plans/toast-motion.review.md",
+      "docs/plans/toast-motion.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "5ac351d7cacb1df6026ce33cb5faf56e35d0c5afcb03a2620de14a85ed2415b0",
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-19T01:03:19+00:00"
+    },
+    "TASK-002": {
+      "status": "verified",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "definition": "20b18ea353f80884fb668d71e12c3e7a47e3fdc8ad10979200cf3a4a2b1767e1",
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-19T01:04:50+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "unit-ui",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T01:03:09+00:00",
+      "finished_at": "2026-11-19T01:03:11+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast-motion.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:7738215d9699a2ecb1c3ac3aae1b8d78462615ec5bbc8b4cb5bac970d2d6c287",
+      "task_definition": "5ac351d7cacb1df6026ce33cb5faf56e35d0c5afcb03a2620de14a85ed2415b0",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T01:03:11+00:00",
+      "finished_at": "2026-11-19T01:03:13+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast-motion.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:7738215d9699a2ecb1c3ac3aae1b8d78462615ec5bbc8b4cb5bac970d2d6c287",
+      "task_definition": "5ac351d7cacb1df6026ce33cb5faf56e35d0c5afcb03a2620de14a85ed2415b0",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 3,
+      "task": "TASK-001",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T01:03:13+00:00",
+      "finished_at": "2026-11-19T01:03:15+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast-motion.execution.logs/0003-TASK-001.log",
+      "fingerprint": "git:7738215d9699a2ecb1c3ac3aae1b8d78462615ec5bbc8b4cb5bac970d2d6c287",
+      "task_definition": "5ac351d7cacb1df6026ce33cb5faf56e35d0c5afcb03a2620de14a85ed2415b0",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 4,
+      "task": "TASK-001",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T01:03:16+00:00",
+      "finished_at": "2026-11-19T01:03:17+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast-motion.execution.logs/0004-TASK-001.log",
+      "fingerprint": "git:7738215d9699a2ecb1c3ac3aae1b8d78462615ec5bbc8b4cb5bac970d2d6c287",
+      "task_definition": "5ac351d7cacb1df6026ce33cb5faf56e35d0c5afcb03a2620de14a85ed2415b0",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 5,
+      "task": "TASK-001",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T01:03:17+00:00",
+      "finished_at": "2026-11-19T01:03:18+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast-motion.execution.logs/0005-TASK-001.log",
+      "fingerprint": "git:7738215d9699a2ecb1c3ac3aae1b8d78462615ec5bbc8b4cb5bac970d2d6c287",
+      "task_definition": "5ac351d7cacb1df6026ce33cb5faf56e35d0c5afcb03a2620de14a85ed2415b0",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 6,
+      "task": "TASK-002",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T01:03:19+00:00",
+      "finished_at": "2026-11-19T01:03:23+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast-motion.execution.logs/0006-TASK-002.log",
+      "fingerprint": "git:7738215d9699a2ecb1c3ac3aae1b8d78462615ec5bbc8b4cb5bac970d2d6c287",
+      "task_definition": "20b18ea353f80884fb668d71e12c3e7a47e3fdc8ad10979200cf3a4a2b1767e1",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    },
+    {
+      "id": 7,
+      "task": "TASK-002",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T01:03:23+00:00",
+      "finished_at": "2026-11-19T01:04:50+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast-motion.execution.logs/0007-TASK-002.log",
+      "fingerprint": "git:7738215d9699a2ecb1c3ac3aae1b8d78462615ec5bbc8b4cb5bac970d2d6c287",
+      "task_definition": "20b18ea353f80884fb668d71e12c3e7a47e3fdc8ad10979200cf3a4a2b1767e1",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    }
+  ]
+}
