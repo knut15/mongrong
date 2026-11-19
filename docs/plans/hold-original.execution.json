@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "hold-original.tasks.json",
+    "sha256": "c1bf28febfc4e02fc96bd3d8c0ca4a6a190de571c404927dae7c71d58181166d"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/hold-original.execution.json",
+      "docs/plans/hold-original.execution.json.tmp",
+      "docs/plans/hold-original.execution.logs",
+      "docs/plans/hold-original.tasks.json",
+      "docs/plans/hold-original.execution.md",
+      "docs/plans/hold-original.review.md",
+      "docs/plans/hold-original.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "in_progress",
+      "depends_on": [],
+      "definition": "1d4022d24a52caaf468e37626028564080e5047bb4dc6fa5604cc7d887f9c391",
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-19T01:08:15+00:00"
+    },
+    "TASK-002": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "definition": "21bedded4f5a30ae798f4aa5efc836a2eebf2bde081d05a23e8b730609c22f82",
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-19T01:08:15+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": []
+}
