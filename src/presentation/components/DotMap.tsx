@@ -14,7 +14,7 @@ export type DotMapProps = {
 };
 
 /** 가로 점 수(홀수: 가운데 점이 찍은 위치) */
-export const DOT_COLUMNS = 27;
+export const DOT_COLUMNS = 41;
 /** 가로 범위(km)(photo-map REQ-003) */
 export const MAP_WIDTH_KM = 300;
 
@@ -33,8 +33,8 @@ export function DotMap({ location, isLand, placeName }: DotMapProps) {
   if (!location) {
     return (
       <View style={[styles.card, styles.empty]}>
-        <Text style={styles.title}>{NO_LOCATION_TITLE}</Text>
-        <Text style={styles.body}>{NO_LOCATION_BODY}</Text>
+        <Text style={styles.title} lineBreakStrategyIOS="hangul-word">{NO_LOCATION_TITLE}</Text>
+        <Text style={styles.body} lineBreakStrategyIOS="hangul-word">{NO_LOCATION_BODY}</Text>
       </View>
     );
   }

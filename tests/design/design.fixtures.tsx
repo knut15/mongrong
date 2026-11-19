@@ -307,8 +307,8 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         const map = s.getByRole('img', { name: '찍은 곳 지도, 제주에서 23km' });
         await fireEvent(map, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 270, height: 300 } } });
         const dots = s.getByTestId('dot-map');
-        // 27열 × 29행 중 서쪽 13열만 육지 + 후광 + 찍은 위치
-        expect(dots.children).toHaveLength(13 * 29 + 2);
+        // 270×300에 41열이면 45행. 가운데(126.53°)를 뺀 서쪽 20열만 육지 + 후광 + 찍은 위치
+        expect(dots.children).toHaveLength(20 * 45 + 2);
         expect(s.getByTestId('dot-map-marker')).toHaveStyle({ backgroundColor: color.accent });
         expect(s.getByText('33.50°N 126.53°E')).toBeTruthy();
       },

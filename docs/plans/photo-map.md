@@ -8,7 +8,7 @@
 - domain `geo.ts`(순수): `GeoPoint`, EXIF GPS 값 변환(`fromExifGps`), 가운데·가로 km·열 수로 점 격자 좌표 만들기(`dotGrid`, 위도에 따라 경도 간격 보정), 거리(haversine), 가장 가까운 장소와 표시 문구(`placeLabel`, 좌표 문구 `formatCoordinate`).
 - application 포트 `Atlas { isLand(point); places(): readonly Place[] }`. infrastructure `BundledAtlas`가 데이터를 처음 쓸 때 풀어 둔다. bootstrap이 주입한다.
 - `Photo.location: GeoPoint | null`. `photo-picker.ts`가 EXIF `{GPS}`(또는 평평한 GPS 키)를 읽는다. 위치는 에러 보고에 들어가지 않는다(정리 함수가 이미 lat/lon/gps/location 키를 지운다, 테스트로 고정).
-- presentation: 새 공통 컴포넌트 `PageDots`(페이지 점, 누르면 이동, `selected`)와 `DotMap`(점 격자·표시 점·장소 이름·좌표, 위치 없음 안내). 점은 육지만 `View`로 그린다(열 28개, 수백 개). 편집 화면 사진 영역은 가로 `ScrollView`(pagingEnabled) 두 페이지: [HoldToCompare+미리보기] [DotMap]. 사진을 밀 때 원본 깜박임을 막으려고 `HoldToCompare`에 누름 지연(`unstable_pressDelay`)을 둔다. 사진을 바꾸면 첫 페이지로 스크롤.
+- presentation: 새 공통 컴포넌트 `PageDots`(페이지 점, 누르면 이동, `selected`)와 `DotMap`(점 격자·표시 점·장소 이름·좌표, 위치 없음 안내). 점은 육지만 `View`로 그린다(가로 41개, 수백~천 개). 편집 화면 사진 영역은 가로 `ScrollView`(pagingEnabled) 두 페이지: [HoldToCompare+미리보기] [DotMap]. 사진을 밀 때 원본 깜박임을 막으려고 `HoldToCompare`에 누름 지연(`unstable_pressDelay`)을 둔다. 사진을 바꾸면 첫 페이지로 스크롤.
 
 ## 태스크
 
