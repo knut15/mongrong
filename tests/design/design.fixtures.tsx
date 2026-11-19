@@ -321,6 +321,9 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         const besideMarker = size(22 * 20 + 19);
         const marker = StyleSheet.flatten(s.getByTestId('dot-map-marker').props.style).width as number;
         expect(besideMarker).toBeGreaterThan(corner * 2);
+        // 멀수록 흐려진다
+        const alpha = (k: number) => StyleSheet.flatten(dots.children[k].props.style).opacity as number;
+        expect(alpha(22 * 20 + 19)).toBeGreaterThan(alpha(0) * 3);
         expect(marker).toBeGreaterThan(besideMarker);
         // 정보는 지도 위에 겹친 반투명 레이어: 지도는 카드 전체(margin만), 레이어는 absolute·scrim(info-overlay AC-001)
         expect(map).toHaveStyle({ flex: 1, margin: space.lg });

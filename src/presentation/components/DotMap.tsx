@@ -88,6 +88,11 @@ export function dotScale(distance: number): number {
   const t = Math.min(1, Math.max(0, distance));
   return DOT_NEAR - (DOT_NEAR - DOT_FAR) * t;
 }
+/** 점 불투명도. 멀수록 흐려진다 */
+export function dotOpacity(distance: number): number {
+  const t = Math.min(1, Math.max(0, distance));
+  return 0.75 - 0.6 * t;
+}
 
 const Dots = memo(function Dots({ location, isLand, width, height, styles }: { location: GeoPoint; isLand: (p: GeoPoint) => boolean; width: number; height: number; styles: Styles }) {
   const step = width / DOT_COLUMNS;
@@ -108,8 +113,9 @@ const Dots = memo(function Dots({ location, isLand, width, height, styles }: { l
         const col = i % grid.cols;
         const row = Math.floor(i / grid.cols);
         const p = center(col, row);
-        const dot = step * dotScale(Math.hypot(col - grid.marker.col, row - grid.marker.row) / farthest);
-        return <View key={i} style={[styles.land, { left: p.x - dot / 2, top: p.y - dot / 2, width: dot, height: dot, borderRadius: dot / 2 }]} />;
+        const distance = Math.hypot(col - grid.marker.col, row - grid.marker.row) / farthest;
+        const dot = step * dotScale(distance);
+        return <View key={i} style={[styles.land, { left: p.x - dot / 2, top: p.y - dot / 2, width: dot, height: dot, borderRadius: dot / 2, opacity: dotOpacity(distance) }]} />;
       })}
       <View style={[styles.halo, { left: m.x - halo / 2, top: m.y - halo / 2, width: halo, height: halo, borderRadius: halo / 2 }]} />
       <View testID="dot-map-marker" style={[styles.marker, { left: m.x - marker / 2, top: m.y - marker / 2, width: marker, height: marker, borderRadius: marker / 2 }]} />
@@ -122,7 +128,7 @@ const makeStyles = (color: Palette) =>
     card: { flex: 1, backgroundColor: color.surface, borderRadius: radius.lg, overflow: 'hidden' },
     empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.sm },
     map: { flex: 1, margin: space.lg },
-    land: { position: 'absolute', backgroundColor: color.textMuted, opacity: 0.55 },
+    land: { position: 'absolute', backgroundColor: color.textMuted },
     halo: { position: 'absolute', backgroundColor: color.accent, opacity: 0.22 },
     marker: { position: 'absolute', backgroundColor: color.accent },
     // 사진 위 받침(scrim·onScrim)을 써서 밝은 테마에서도 읽힌다
