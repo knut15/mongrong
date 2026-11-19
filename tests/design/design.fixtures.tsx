@@ -1,9 +1,10 @@
 import { fireEvent } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
-import { color, font } from '../../src/presentation/theme/tokens';
+import { color, font, space, touch } from '../../src/presentation/theme/tokens';
+import { MAP_CREDIT } from '../../src/presentation/components/DotMap';
 import { Button, DotMap, HoldToCompare, IconButton, PageDots, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton } from '../../src/presentation/components';
 import { themeById } from '../../src/presentation/theme';
 
@@ -11,7 +12,7 @@ import { themeById } from '../../src/presentation/theme';
 type Fixture = { render: () => ReactElement; expect?: (screen: any) => void | Promise<void> };
 const onPress = jest.fn();
 const onChange = jest.fn();
-const PAGES = [{ key: 'photo', label: '사진 보기' }, { key: 'map', label: '지도 보기' }] as const;
+const PAGES = [{ key: 'photo', label: '사진 보기' }, { key: 'map', label: '정보 보기' }] as const;
 const TABS = [{ key: 'filter', label: '필터' }, { key: 'effect', label: '이펙트' }, { key: 'edit', label: '편집' }] as const;
 
 export const fixtures: Record<string, Record<string, Fixture>> = {
@@ -287,22 +288,26 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
     first: {
       render: () => <PageDots pages={PAGES} selected="photo" onSelect={onChange} />,
       expect: async (s) => {
+        // 점 사이가 좁다: 버튼 폭 24pt(중심 간격 24pt), 좌우 hitSlop으로 누를 폭 44pt(photo-info AC-006)
+        const button = s.getByRole('button', { name: '사진 보기' });
+        expect(button).toHaveStyle({ width: space.xl, minHeight: touch.min });
+        expect(button.props.hitSlop).toEqual({ left: (touch.min - space.xl) / 2, right: (touch.min - space.xl) / 2 });
         expect(s.getByRole('button', { name: '사진 보기' })).toBeSelected();
-        expect(s.getByRole('button', { name: '지도 보기' })).not.toBeSelected();
+        expect(s.getByRole('button', { name: '정보 보기' })).not.toBeSelected();
         onChange.mockClear();
-        await fireEvent.press(s.getByRole('button', { name: '지도 보기' }));
+        await fireEvent.press(s.getByRole('button', { name: '정보 보기' }));
         expect(onChange).toHaveBeenCalledWith('map');
       },
     },
     last: {
       render: () => <PageDots pages={PAGES} selected="map" onSelect={onChange} />,
-      expect: (s) => expect(s.getByRole('button', { name: '지도 보기' })).toBeSelected(),
+      expect: (s) => expect(s.getByRole('button', { name: '정보 보기' })).toBeSelected(),
     },
   },
   'dot-map': {
     located: {
       // 서쪽 절반만 육지인 가짜 데이터
-      render: () => <DotMap location={{ latitude: 33.5, longitude: 126.53 }} isLand={(p) => p.longitude < 126.5} placeName="제주에서 23km" />,
+      render: () => <DotMap location={{ latitude: 33.5, longitude: 126.53 }} isLand={(p) => p.longitude < 126.5} placeName="제주에서 23km" takenAt="2026.10.03 15:20" details={['Apple iPhone 15 Pro', '24mm · f/1.8 · 1/120s · ISO 64']} />,
       expect: async (s) => {
         const map = s.getByRole('img', { name: '찍은 곳 지도, 제주에서 23km' });
         await fireEvent(map, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 270, height: 300 } } });
@@ -310,13 +315,27 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         // 270×300에 41열이면 45행. 가운데(126.53°)를 뺀 서쪽 20열만 육지 + 후광 + 찍은 위치
         expect(dots.children).toHaveLength(20 * 45 + 2);
         expect(s.getByTestId('dot-map-marker')).toHaveStyle({ backgroundColor: color.accent });
-        expect(s.getByText('33.50°N 126.53°E')).toBeTruthy();
+        // 찍은 위치에서 멀수록 작은 점, 찍은 위치 점이 가장 크다(photo-info AC-008). 행마다 육지 점 20개
+        const size = (k: number) => StyleSheet.flatten(dots.children[k].props.style).width as number;
+        const corner = size(0);
+        const besideMarker = size(22 * 20 + 19);
+        const marker = StyleSheet.flatten(s.getByTestId('dot-map-marker').props.style).width as number;
+        expect(besideMarker).toBeGreaterThan(corner * 2);
+        expect(marker).toBeGreaterThan(besideMarker);
+        expect(s.getByText('33.50°N 126.53°E · 2026.10.03 15:20')).toBeTruthy();
+        // 촬영 정보와 데이터 출처(photo-info AC-005)
+        expect(s.getByText('Apple iPhone 15 Pro')).toBeTruthy();
+        expect(s.getByText('24mm · f/1.8 · 1/120s · ISO 64')).toBeTruthy();
+        expect(s.getByText(MAP_CREDIT)).toBeTruthy();
       },
     },
     'no-location': {
-      render: () => <DotMap location={null} isLand={() => true} placeName={null} />,
+      render: () => <DotMap location={null} isLand={() => true} placeName={null} details={['Apple iPhone 15 Pro']} />,
       expect: (s) => {
         expect(s.getByText('이 사진에는 위치 정보가 없어요.')).toBeTruthy();
+        // 위치가 없어도 촬영 정보와 출처는 보인다
+        expect(s.getByText('Apple iPhone 15 Pro')).toBeTruthy();
+        expect(s.getByText(MAP_CREDIT)).toBeTruthy();
         expect(s.queryByRole('img')).toBeNull();
       },
     },

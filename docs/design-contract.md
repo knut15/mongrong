@@ -20,7 +20,7 @@
 
 ## 컴포넌트
 
-- 위치: `src/presentation/components` (`index.ts`로 공개). `Button`(primary·ghost·disabled·loading), `Toggle`(switch), `IntensitySlider`(0~100, 숫자 함께 표시), `PresetChip`(selected), `Notice`(info·error·permission). 편집 화면용(2026-11-18 추가): `TabBar`(탭 목록, 선택 상태), `ToolButton`(SF Symbol 아이콘·이름·조정됨 점, selected), `HoldToCompare`(사진을 누르는 동안 원본과 "원본" 표시, 스크린리더는 활성화로 원본↔보정 전환, selected) — 2026-11-19 `CompareButton`·`CompareSlider`를 대체. `IconButton`(아이콘 하나, 44pt 원형, 접근성 이름 필수, disabled) — 2026-11-18 추가. `Toast`(잠깐 떴다 2.5초 뒤 사라짐, 터치를 막지 않음, 상태 메시지로 읽힘) — 2026-11-19 추가. `PageDots`(넘기는 페이지 위치 점, 44pt 버튼, selected)·`DotMap`(찍은 곳 주변 점 지도, 육지 점·강조색 위치 점·도시 이름·좌표, 위치 없음 안내) — 2026-11-19 photo-map 추가. 알리기만 하는 메시지(저장 완료, 카메라 없음)는 `Toast`, 버튼이 있는 안내(권한·실패)는 누를 시간을 보장하도록 `Notice`를 쓴다. 아이콘은 `expo-symbols`의 SF Symbol만 쓴다(iOS).
+- 위치: `src/presentation/components` (`index.ts`로 공개). `Button`(primary·ghost·disabled·loading), `Toggle`(switch), `IntensitySlider`(0~100, 숫자 함께 표시), `PresetChip`(selected), `Notice`(info·error·permission). 편집 화면용(2026-11-18 추가): `TabBar`(탭 목록, 선택 상태), `ToolButton`(SF Symbol 아이콘·이름·조정됨 점, selected), `HoldToCompare`(사진을 누르는 동안 원본과 "원본" 표시, 스크린리더는 활성화로 원본↔보정 전환, selected) — 2026-11-19 `CompareButton`·`CompareSlider`를 대체. `IconButton`(아이콘 하나, 44pt 원형, 접근성 이름 필수, disabled) — 2026-11-18 추가. `Toast`(잠깐 떴다 2.5초 뒤 사라짐, 터치를 막지 않음, 상태 메시지로 읽힘) — 2026-11-19 추가. `PageDots`(넘기는 페이지 위치 점, 버튼 폭 24pt + 좌우 hitSlop으로 44pt, selected)·`DotMap`(찍은 곳 주변 점 지도, 육지 점·강조색 위치 점·행정동 또는 가까운 도시 이름·좌표·촬영 시각, 촬영 정보 줄, 데이터 출처, 위치 없음 안내) — 2026-11-19 photo-map·photo-info 추가. 알리기만 하는 메시지(저장 완료, 카메라 없음)는 `Toast`, 버튼이 있는 안내(권한·실패)는 누를 시간을 보장하도록 `Notice`를 쓴다. 아이콘은 `expo-symbols`의 SF Symbol만 쓴다(iOS).
 - 화면에서 `react-native`의 `Button`·`TouchableOpacity`·`TouchableHighlight`·`Pressable`·`Switch`, `@react-native-community/slider`를 직접 쓰지 않는다(ESLint가 막는다).
 - 필름 미리보기(Skia Canvas)는 화면 전용이라 공통 컴포넌트로 만들지 않는다.
 
@@ -29,7 +29,7 @@
 | 대상 | 핵심 작업 | 상태 | 확인 |
 | --- | --- | --- | --- |
 | 첫 화면 `src/app/index.tsx` | [사진 고르기] | 기본, 불러오는 중, 권한 거부(Notice permission + [설정 열기]), 실패(Notice error) | 화면 테스트, 시뮬레이터 캡처 |
-| 편집 화면 `src/app/edit.tsx` | 아래 탭 [필터·이펙트·편집]으로 프리셋·강도, 효과, 편집 도구 조절. 위 막대에서 다른 사진·촬영·테마, 사진을 누르고 있으면 원본, 사진을 왼쪽으로 밀면 점 지도(페이지 점으로도 이동), 아래에서 공유·저장 | 사진 미리보기, 탭 3개, 프리셋 16개 중 선택, 강도 0·50·100, 효과 켬·끔, 편집 도구 선택·조정·되돌리기, 원본 보는 중(누르는 동안), 지도 페이지(위치 있음·없음), 저장 중(loading), 저장 완료(토스트), 권한 거부, 실패 | 화면 테스트, 시뮬레이터 캡처 |
+| 편집 화면 `src/app/edit.tsx` | 아래 탭 [필터·이펙트·편집]으로 프리셋·강도, 효과, 편집 도구 조절. 위 막대에서 다른 사진·촬영·테마, 사진을 누르고 있으면 원본, 사진을 왼쪽으로 밀면 점 지도와 촬영 정보(페이지 점으로도 이동), 아래에서 공유·저장 | 사진 미리보기, 탭 3개, 프리셋 16개 중 선택, 강도 0·50·100, 효과 켬·끔, 편집 도구 선택·조정·되돌리기, 원본 보는 중(누르는 동안), 지도 페이지(위치 있음·없음), 저장 중(loading), 저장 완료(토스트), 권한 거부, 실패 | 화면 테스트, 시뮬레이터 캡처 |
 
 - 기기: iPhone 18 Pro 시뮬레이터, 기본 글자와 가장 큰 글자(`content_size extra-extra-large`).
 - 긴 한글은 버튼·안내 문구에서 두 줄로 넘어가도 잘리지 않아야 한다.

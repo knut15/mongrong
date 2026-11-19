@@ -13,7 +13,7 @@
 | 사진 고르기·찍기 | `expo-image-picker` 58.0.10 (시스템 카메라 화면을 쓴다. 카메라가 없는 기기는 `expo-device` 로 막는다) |
 | 저장·공유 | `expo-media-library` 58.0.14 (보관함 저장), `expo-sharing` 58.0.23 |
 | 설정 저장 | `expo-file-system` 58.0.14 (고른 테마를 문서 폴더 `theme.json` 에 둔다) |
-| 점 지도 | 지도 타일을 쓰지 않는다. Natural Earth 1:10m(퍼블릭 도메인)의 육지와 도시를 `scripts/build-geo-data.mjs` 로 0.05° 격자·한국어 도시 목록으로 줄여 `src/infrastructure/geo/atlas-data.ts` 에 넣었다. 위치는 인터넷으로 보내지 않는다 |
+| 점 지도·장소 이름 | 지도 타일을 쓰지 않는다. Natural Earth 1:10m(퍼블릭 도메인)의 육지와 도시를 `scripts/build-geo-data.mjs` 로 0.05° 격자·한국어 도시 목록으로 줄여 `src/infrastructure/geo/atlas-data.ts` 에 넣었다. 한국 안의 이름은 행정동 경계로 판정한다: 통계청 SGIS 행정동 경계(공공누리 제1유형)를 [vuski/admdongkor](https://github.com/vuski/admdongkor) 가 보정한 자료(CC BY 4.0, ver20260701)를 `scripts/build-region-data.mjs` 로 약 100m 정밀도로 줄여 `src/infrastructure/geo/region-data.ts` 에 넣었다. 출처는 앱의 정보 페이지에도 표시한다. 위치는 인터넷으로 보내지 않는다 |
 | 아이콘 | `expo-symbols` 58.0.5 (SF Symbol, iOS 전용) |
 | 에러 수집 | `@sentry/react-native` 8.28.0. 코드는 연결했고 DSN 을 넣지 않으면 꺼진 채로 동작한다. 개인정보는 보내지 않는다(`sendDefaultPii: false`, 보내기 전 정리 함수) |
 | 테스트 | `jest` 30.5.2, `jest-expo` 58.0.14, `@testing-library/react-native` 14.1.0. 셰이더는 `canvaskit-wasm` 0.41.0 으로 실제 픽셀을 그려 확인한다 |
@@ -65,7 +65,8 @@ iOS 는 2026-11-18 에 iPhone 18 Pro 시뮬레이터에서 개발 빌드로 돌�
 | 필름 강도 기본 70, 이펙트 기본 끔 | 끝남 |
 | 색 테마 6가지(기본 몽롱), 어느 화면에서든 바꾸기 | 끝남 |
 | 토스트 알림, 사진을 누르고 있으면 원본 | 끝남 |
-| 사진을 밀면 찍은 곳의 점 지도(사진 GPS) | 끝남. 실제 iPhone 보관함 사진의 GPS는 사용자 확인 필요 |
+| 사진을 밀면 찍은 곳의 점 지도(사진 GPS) | 끝남 |
+| 정보 페이지: 행정동 이름, 카메라·렌즈·촬영 설정 | 끝남 |
 
 `pnpm check` 는 0 에러, `pnpm test:ci` 는 186 passed 다(2026-11-18).
 

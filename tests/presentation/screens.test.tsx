@@ -662,9 +662,9 @@ describe('밀어서 점 지도(photo-map)', () => {
     await open();
     expect(screen.getByRole('button', { name: '사진 보기' })).toBeSelected();
     await swipe(300);
-    expect(screen.getByRole('button', { name: '지도 보기' })).toBeSelected();
+    expect(screen.getByRole('button', { name: '정보 보기' })).toBeSelected();
     expect(screen.getByText('제주')).toBeTruthy();
-    expect(screen.getByText('33.50°N 126.53°E')).toBeTruthy();
+    expect(screen.getByText('33.50°N 126.53°E · 2024.03.05 10:00')).toBeTruthy();
     expect(screen.getByRole('img', { name: '찍은 곳 지도, 제주' })).toBeTruthy();
     // 조금만 밀다 돌아오면 사진 페이지
     await swipe(100);
@@ -674,8 +674,8 @@ describe('밀어서 점 지도(photo-map)', () => {
   test('페이지 점을 눌러도 바뀌고, 지도에서는 원본 상태가 풀린다(AC-003)', async () => {
     await open();
     await fireEvent(screen.getByRole('button', { name: /필름을 입힌 사진/ }), 'pressIn');
-    await fireEvent.press(screen.getByRole('button', { name: '지도 보기' }));
-    expect(screen.getByRole('button', { name: '지도 보기' })).toBeSelected();
+    await fireEvent.press(screen.getByRole('button', { name: '정보 보기' }));
+    expect(screen.getByRole('button', { name: '정보 보기' })).toBeSelected();
     expect(screen.queryByText('원본')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: '사진 보기' }));
     expect(screen.getByRole('button', { name: '사진 보기' })).toBeSelected();
@@ -699,6 +699,47 @@ describe('밀어서 점 지도(photo-map)', () => {
 
   test('지도 데이터가 없으면 페이지 점도 없다', async () => {
     await editor();
-    expect(screen.queryByRole('button', { name: '지도 보기' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '정보 보기' })).toBeNull();
+  });
+});
+
+describe('정보 페이지(photo-info)', () => {
+  const shot: Photo = {
+    ...photo,
+    exifDate: '2026:10:03 15:20:00',
+    location: { latitude: 37.585, longitude: 127.215 },
+    camera: { make: 'Apple', model: 'iPhone 15 Pro', lens: 'iPhone 15 Pro back triple camera 6.765mm f/1.78', focalLength35: 24, focalLength: 6.765, fNumber: 1.78, exposureTime: 1 / 120, iso: 64 },
+  };
+  const atlas = {
+    isLand: () => true,
+    places: () => [{ name: '성남시', point: { latitude: 37.441, longitude: 127.136 } }],
+    regionAt: (p: { longitude: number }) => (p.longitude > 127 ? '경기 남양주시 와부읍' : null),
+  };
+  async function open(start: Photo) {
+    const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
+    await render(
+      <EditorScreen photo={start} capture={captureFn} pick={async () => ({ kind: 'cancelled' })} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={FakePreview} onOpenSettings={jest.fn()} atlas={atlas} />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: '정보 보기' }));
+  }
+
+  test('경계 안이면 행정동 이름, 촬영 시각·카메라·설정 줄(AC-001·005)', async () => {
+    await open(shot);
+    expect(screen.getByText('경기 남양주시 와부읍')).toBeTruthy();
+    expect(screen.queryByText(/성남/)).toBeNull();
+    expect(screen.getByText('37.59°N 127.22°E · 2026.10.03 15:20')).toBeTruthy();
+    expect(screen.getByText('Apple iPhone 15 Pro')).toBeTruthy();
+    expect(screen.getByText('24mm · f/1.8 · 1/120s · ISO 64')).toBeTruthy();
+  });
+
+  test('경계 밖이면 가까운 도시와 거리(AC-002)', async () => {
+    await open({ ...shot, location: { latitude: 37.441, longitude: 126.9 } });
+    expect(screen.getByText(/^성남에서 \d+km$/)).toBeTruthy();
+  });
+
+  test('위치가 없어도 촬영 정보는 보인다(AC-005)', async () => {
+    await open({ ...shot, location: null });
+    expect(screen.getByText('이 사진에는 위치 정보가 없어요.')).toBeTruthy();
+    expect(screen.getByText('Apple iPhone 15 Pro')).toBeTruthy();
   });
 });

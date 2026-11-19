@@ -20,6 +20,10 @@ import {
   ORIGINAL_SETTINGS,
   stampDate,
   placeLabel,
+  cameraLine,
+  lensLine,
+  settingsLine,
+  formatTakenAt,
   type AdjustmentKey,
   type EditSettings,
   type Effects,
@@ -95,7 +99,7 @@ const TOOLS: { key: AdjustmentKey; label: string; icon: SFSymbol }[] = [
 type Page = 'photo' | 'map';
 const PAGES: { key: Page; label: string }[] = [
   { key: 'photo', label: '사진 보기' },
-  { key: 'map', label: '지도 보기' },
+  { key: 'map', label: '정보 보기' },
 ];
 
 type Action = 'save' | 'share';
@@ -127,7 +131,15 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
     pager.current?.scrollTo({ x: next === 'map' ? pageSize.width : 0, animated });
   };
   const isLand = useCallback((point: GeoPoint) => atlas?.isLand(point) ?? false, [atlas]);
-  const placeName = useMemo(() => (atlas && photo.location ? placeLabel(photo.location, atlas.places()) : null), [atlas, photo.location]);
+  // 한국 안이면 행정동 경계로, 밖(해외·바다)이면 가까운 도시로(photo-info REQ-001)
+  const placeName = useMemo(
+    () => (atlas && photo.location ? (atlas.regionAt(photo.location) ?? placeLabel(photo.location, atlas.places())) : null),
+    [atlas, photo.location],
+  );
+  const details = useMemo(
+    () => (photo.camera ? [cameraLine(photo.camera), lensLine(photo.camera), settingsLine(photo.camera)].filter((l): l is string => l !== null) : []),
+    [photo.camera],
+  );
   // 미리보기 7개(큰 미리보기와 썸네일)가 같은 실패를 알려도 한 번만 보고한다(REQ-009, 리뷰 R-2)
   const reported = useRef(false);
   const onPreviewError = useCallback(
@@ -224,7 +236,7 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           >
             <View style={pageSize}>{photoPage()}</View>
             <View style={pageSize}>
-              <DotMap location={photo.location} isLand={isLand} placeName={placeName} />
+              <DotMap location={photo.location} isLand={isLand} placeName={placeName} takenAt={formatTakenAt(photo.exifDate)} details={details} />
             </View>
           </ScrollView>
         ) : (

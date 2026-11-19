@@ -2,7 +2,7 @@
   "version": 3,
   "prd": {
     "path": "../prd/photo-info.md",
-    "sha256": "746d0e15087be626ca5d2fd025c6c27e400f28332763c7b2501e2acdbca30a25",
+    "sha256": "fab84d904ee850811035a95ece36787cb12c027c763079f909126a64004e8b1d",
     "id_prefixes": [
       "REQ",
       "AC"
@@ -40,6 +40,13 @@
       "acceptance_criteria": [
         "AC-005",
         "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "acceptance_criteria": [
+        "AC-007",
+        "AC-008"
       ]
     }
   ],
@@ -124,16 +131,18 @@
     },
     {
       "id": "TASK-003",
-      "title": "정보 페이지 화면, 페이지 점 간격, 출처",
+      "title": "정보 페이지 화면, 페이지 점 간격, 출처, 점 크기",
       "requirements": [
         "REQ-001",
         "REQ-002",
         "REQ-003",
-        "REQ-004"
+        "REQ-004",
+        "REQ-005"
       ],
       "acceptance_criteria": [
         "AC-005",
-        "AC-006"
+        "AC-006",
+        "AC-008"
       ],
       "depends_on": [
         "TASK-001",
@@ -142,7 +151,8 @@
       "completion_criteria": [
         "행정구역 이름 우선, 없으면 가까운 도시",
         "촬영 정보 줄과 출처",
-        "좁아진 페이지 점"
+        "좁아진 페이지 점",
+        "찍은 위치에서 멀수록 작은 점"
       ],
       "verification": [
         "jest presentation 실패 0",
@@ -180,7 +190,8 @@
         "REQ-001",
         "REQ-002",
         "REQ-003",
-        "REQ-004"
+        "REQ-004",
+        "REQ-005"
       ],
       "acceptance_criteria": [
         "AC-007"

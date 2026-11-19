@@ -27,6 +27,8 @@ export function PageDots<K extends string>({ pages, selected, onSelect }: PageDo
             accessibilityLabel={page.label}
             accessibilityState={{ selected: on }}
             onPress={() => onSelect(page.key)}
+            // 점 사이를 좁히려고 버튼 폭은 24pt, 좌우 hitSlop으로 누를 폭 44pt를 맞춘다(photo-info REQ-003)
+            hitSlop={HIT_SLOP}
             style={styles.target}
           >
             <View style={[styles.dot, on ? styles.dotOn : styles.dotOff]} />
@@ -37,10 +39,12 @@ export function PageDots<K extends string>({ pages, selected, onSelect }: PageDo
   );
 }
 
+const HIT_SLOP = { left: (touch.min - space.xl) / 2, right: (touch.min - space.xl) / 2 };
+
 const makeStyles = (color: Palette) =>
   StyleSheet.create({
     row: { flexDirection: 'row', justifyContent: 'center' },
-    target: { minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' },
+    target: { width: space.xl, minHeight: touch.min, alignItems: 'center', justifyContent: 'center' },
     dot: { height: space.sm, borderRadius: radius.pill },
     dotOn: { width: space.lg, backgroundColor: color.accent },
     dotOff: { width: space.sm, backgroundColor: color.textMuted },
