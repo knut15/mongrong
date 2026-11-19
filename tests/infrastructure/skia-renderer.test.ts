@@ -70,7 +70,7 @@ jest.mock('@shopify/react-native-skia', () => {
   };
 });
 
-const photo = { id: 'asset/1', uri: 'file:///picked/a.jpg', size: { width: 30, height: 20 }, exifDate: null, location: null };
+const photo = { id: 'asset/1', uri: 'file:///picked/a.jpg', size: { width: 30, height: 20 }, exifDate: null, location: null, camera: null };
 
 test('파일 쓰기가 끝나기 전에는 결과를 돌려주지 않는다', async () => {
   const pending = new SkiaPhotoRenderer().render({ photo, settings: DEFAULT_SETTINGS, size: { width: 30, height: 20 }, stamp: null, grainSeed: 0.5 });

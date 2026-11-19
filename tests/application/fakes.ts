@@ -18,6 +18,7 @@ export const photo: Photo = {
   size: { width: 6000, height: 4000 },
   exifDate: '2024:03:05 10:00:00',
   location: null,
+  camera: null,
 };
 
 export class FakeReporter implements ErrorReporter {

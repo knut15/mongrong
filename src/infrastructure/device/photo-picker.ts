@@ -2,7 +2,7 @@ import * as Device from 'expo-device';
 import * as ImagePicker from 'expo-image-picker';
 
 import type { Photo, PhotoPicker, PickResult } from '../../application';
-import { fromExifGps, type GeoPoint } from '../../domain';
+import { fromExifGps, toCameraInfo, type CameraInfo, type GeoPoint } from '../../domain';
 
 // 사진 보관함에서 한 장 고르기(REQ-001). iOS는 시스템 사진 선택기(PHPicker)를 써서 보관함 전체 권한을 묻지 않는다.
 // Compatible 모드로 받아 HEIC도 Skia가 읽을 수 있는 JPEG로 온다.
@@ -22,6 +22,17 @@ function exifLocation(exif: Record<string, unknown> | null | undefined): GeoPoin
   const gps = exif['{GPS}'] as Record<string, unknown> | undefined;
   if (gps) return fromExifGps(gps.Latitude, gps.LatitudeRef, gps.Longitude, gps.LongitudeRef);
   return fromExifGps(exif.GPSLatitude, exif.GPSLatitudeRef, exif.GPSLongitude, exif.GPSLongitudeRef);
+}
+
+const CAMERA_KEYS = ['Make', 'Model', 'LensModel', 'FocalLenIn35mmFilm', 'FocalLength', 'FNumber', 'ExposureTime', 'ISOSpeedRatings'] as const;
+
+/** iOS는 `{TIFF}`(Make·Model)와 `{Exif}`(나머지) 사전에, Android는 평평한 키로 준다(photo-info REQ-002) */
+function exifCamera(exif: Record<string, unknown> | null | undefined): CameraInfo | null {
+  if (!exif) return null;
+  const tiff = exif['{TIFF}'] as Record<string, unknown> | undefined;
+  const nested = exif['{Exif}'] as Record<string, unknown> | undefined;
+  const raw = Object.fromEntries(CAMERA_KEYS.map((key) => [key, exif[key] ?? nested?.[key] ?? tiff?.[key]]));
+  return toCameraInfo(raw);
 }
 
 export class ExpoPhotoPicker implements PhotoPicker {
@@ -65,6 +76,7 @@ function toResult(result: ImagePicker.ImagePickerResult): PickResult {
     size: { width: asset.width, height: asset.height },
     exifDate: exifDate(asset.exif),
     location: exifLocation(asset.exif),
+    camera: exifCamera(asset.exif),
   };
   return { kind: 'picked', photo };
 }

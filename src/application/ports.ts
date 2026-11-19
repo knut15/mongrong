@@ -1,4 +1,4 @@
-import type { CalendarDate, EditSettings, GeoPoint, Place, Size } from '../domain';
+import type { CalendarDate, CameraInfo, EditSettings, GeoPoint, Place, Size } from '../domain';
 
 // 유스케이스가 소유한 포트. 구현은 infrastructure에 있고 bootstrap이 주입한다.
 
@@ -11,6 +11,8 @@ export type Photo = {
   readonly exifDate: string | null;
   /** EXIF GPS 위치(photo-map). 없으면 null. 기기 밖으로 보내거나 보고하지 않는다 */
   readonly location: GeoPoint | null;
+  /** EXIF 카메라·촬영 설정(photo-info). 없으면 null. 기기 밖으로 보내거나 보고하지 않는다 */
+  readonly camera: CameraInfo | null;
 };
 
 /** unavailable: 카메라가 없는 기기(시뮬레이터 등). 사용자 잘못도 앱 오류도 아니라 보고하지 않는다 */

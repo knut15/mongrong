@@ -46,7 +46,7 @@
       "updated_at": "2026-11-19T04:35:28+00:00"
     },
     "TASK-002": {
-      "status": "pending",
+      "status": "verified",
       "depends_on": [],
       "definition": "10d17dec80ef892b268a89f65c7fe212167e1329a507bab7f065da59ac4c3925",
       "checks": [
@@ -69,7 +69,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-19T04:32:20+00:00"
+      "updated_at": "2026-11-19T04:37:57+00:00"
     },
     "TASK-003": {
       "status": "pending",
@@ -199,6 +199,78 @@
       "log": "photo-info.execution.logs/0004-TASK-001.log",
       "fingerprint": "git:0889d9c84f0de87e16625853d1222a304adaf556099a87cd5968d1cb99f76535",
       "task_definition": "820e1980ace50d10c2deec1121d83cd6c8c670158c4cad2a76cc1df7bb4050d0",
+      "check_policy": "18d8619842bd2501fde62f65dde9983440e7cf2916307507641636d3eb2b1a78"
+    },
+    {
+      "id": 5,
+      "task": "TASK-002",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:36:17+00:00",
+      "finished_at": "2026-11-19T04:36:20+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "photo-info.execution.logs/0005-TASK-002.log",
+      "fingerprint": "git:f6acb5ce218d6350823b8de5d66a77425590ffc9605e2015a560ec4b1d2f9ded",
+      "task_definition": "10d17dec80ef892b268a89f65c7fe212167e1329a507bab7f065da59ac4c3925",
+      "check_policy": "18d8619842bd2501fde62f65dde9983440e7cf2916307507641636d3eb2b1a78"
+    },
+    {
+      "id": 6,
+      "task": "TASK-002",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:36:20+00:00",
+      "finished_at": "2026-11-19T04:36:23+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "photo-info.execution.logs/0006-TASK-002.log",
+      "fingerprint": "git:f6acb5ce218d6350823b8de5d66a77425590ffc9605e2015a560ec4b1d2f9ded",
+      "task_definition": "10d17dec80ef892b268a89f65c7fe212167e1329a507bab7f065da59ac4c3925",
+      "check_policy": "18d8619842bd2501fde62f65dde9983440e7cf2916307507641636d3eb2b1a78"
+    },
+    {
+      "id": 7,
+      "task": "TASK-002",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:36:23+00:00",
+      "finished_at": "2026-11-19T04:36:24+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "photo-info.execution.logs/0007-TASK-002.log",
+      "fingerprint": "git:f6acb5ce218d6350823b8de5d66a77425590ffc9605e2015a560ec4b1d2f9ded",
+      "task_definition": "10d17dec80ef892b268a89f65c7fe212167e1329a507bab7f065da59ac4c3925",
+      "check_policy": "18d8619842bd2501fde62f65dde9983440e7cf2916307507641636d3eb2b1a78"
+    },
+    {
+      "id": 8,
+      "task": "TASK-002",
+      "label": "unit-core",
+      "command": "pnpm exec jest --ci tests/domain tests/application tests/infrastructure",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T04:36:24+00:00",
+      "finished_at": "2026-11-19T04:37:51+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "photo-info.execution.logs/0008-TASK-002.log",
+      "fingerprint": "git:f6acb5ce218d6350823b8de5d66a77425590ffc9605e2015a560ec4b1d2f9ded",
+      "task_definition": "10d17dec80ef892b268a89f65c7fe212167e1329a507bab7f065da59ac4c3925",
       "check_policy": "18d8619842bd2501fde62f65dde9983440e7cf2916307507641636d3eb2b1a78"
     }
   ]
