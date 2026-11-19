@@ -1,0 +1,85 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/photo-map.md",
+    "sha256": "68a4e775e5f70625b7ea91831470c5bc91e9cc549f42a924e0bcbfbd6e8e6481",
+    "id_prefixes": ["REQ", "AC"],
+    "out_of_scope": []
+  },
+  "requirements": [
+    { "id": "REQ-001", "acceptance_criteria": ["AC-001", "AC-002"] },
+    { "id": "REQ-002", "acceptance_criteria": ["AC-003", "AC-004", "AC-009"] },
+    { "id": "REQ-003", "acceptance_criteria": ["AC-005", "AC-008", "AC-009"] },
+    { "id": "REQ-004", "acceptance_criteria": ["AC-006", "AC-008", "AC-009"] },
+    { "id": "REQ-005", "acceptance_criteria": ["AC-007", "AC-008", "AC-009"] }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "위치 읽기, 육지·도시 데이터, 점 격자·장소 이름",
+      "requirements": ["REQ-001", "REQ-003", "REQ-004"],
+      "acceptance_criteria": ["AC-001", "AC-002", "AC-005", "AC-006"],
+      "depends_on": [],
+      "completion_criteria": [
+        "EXIF GPS를 위치로 바꾸고 남위·서경은 음수, 없으면 null",
+        "서울 주변 점 격자에서 서해는 점 없음, 내륙은 점 있음",
+        "가장 가까운 도시 이름과 거리 문구",
+        "정리 함수가 위치 키를 지움"
+      ],
+      "verification": [
+        "jest tests/domain tests/application tests/infrastructure 실패 0",
+        "lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        { "label": "unit-core", "command": "pnpm exec jest --ci tests/domain tests/application tests/infrastructure", "require_output": "Tests:\\s+[1-9]\\d* passed" },
+        { "label": "lint", "command": "pnpm lint" },
+        { "label": "types", "command": "pnpm typecheck" },
+        { "label": "arch", "command": "pnpm arch:check" }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "밀어서 지도 화면",
+      "requirements": ["REQ-002", "REQ-003", "REQ-004", "REQ-005"],
+      "acceptance_criteria": ["AC-003", "AC-004", "AC-007", "AC-008"],
+      "depends_on": ["TASK-001"],
+      "completion_criteria": [
+        "왼쪽으로 넘기거나 페이지 점을 누르면 지도 페이지",
+        "사진을 바꾸면 사진 페이지",
+        "위치 없는 사진은 안내 두 줄",
+        "DotMap·PageDots 디자인 케이스 통과"
+      ],
+      "verification": [
+        "jest tests/presentation 실패 0",
+        "design-cases, lint, typecheck, arch 통과"
+      ],
+      "checks": [
+        { "label": "unit-ui", "command": "pnpm exec jest --ci tests/presentation", "require_output": "Tests:\\s+[1-9]\\d* passed" },
+        { "label": "design-cases", "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json", "timeout": 900 },
+        { "label": "lint", "command": "pnpm lint" },
+        { "label": "types", "command": "pnpm typecheck" },
+        { "label": "arch", "command": "pnpm arch:check" }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "시뮬레이터에서 점 지도 확인",
+      "requirements": ["REQ-002", "REQ-003", "REQ-004", "REQ-005"],
+      "acceptance_criteria": ["AC-009"],
+      "depends_on": ["TASK-002"],
+      "completion_criteria": [
+        "위치 있는 사진·없는 사진의 지도 페이지 캡처를 직접 확인한다",
+        "전체 검사와 전체 테스트가 최종 코드에서 통과한다"
+      ],
+      "verification": [
+        "simctl 캡처 docs/verify/N*-*.png 확인",
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        { "label": "check-all", "command": "pnpm check" },
+        { "label": "test-all", "command": "pnpm test:ci", "require_output": "Tests:\\s+[1-9]\\d* passed", "timeout": 1800 }
+      ]
+    }
+  ],
+  "blockers": []
+}

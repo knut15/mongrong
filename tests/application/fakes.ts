@@ -17,6 +17,7 @@ export const photo: Photo = {
   uri: 'file:///var/mobile/Media/DCIM/IMG_0001.HEIC',
   size: { width: 6000, height: 4000 },
   exifDate: '2024:03:05 10:00:00',
+  location: null,
 };
 
 export class FakeReporter implements ErrorReporter {

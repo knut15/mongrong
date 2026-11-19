@@ -55,7 +55,29 @@ test('찍으면 EXIF 촬영일을 담은 사진을 돌려주고 사진 ID는 파
   const out = await new ExpoPhotoPicker().capture();
   expect(out).toEqual({
     kind: 'picked',
-    photo: { id: 'local-ABC123.jpg-4032x3024', uri: 'file:///cache/ImagePicker/ABC123.jpg', size: { width: 4032, height: 3024 }, exifDate: '2026:11:18 14:30:00' },
+    photo: { id: 'local-ABC123.jpg-4032x3024', uri: 'file:///cache/ImagePicker/ABC123.jpg', size: { width: 4032, height: 3024 }, exifDate: '2026:11:18 14:30:00', location: null },
   });
   expect(mockCalls[1]).toBe('camera ' + JSON.stringify({ mediaTypes: ['images'], exif: true, quality: 1 }));
+});
+
+describe('EXIF GPS(photo-map AC-001)', () => {
+  const asset = (exif: unknown) => ({ canceled: false, assets: [{ uri: 'file:///cache/a.jpg', width: 10, height: 10, assetId: 'id-1', exif }] });
+  const pick = async () => {
+    const out = await new ExpoPhotoPicker().pick();
+    return out.kind === 'picked' ? out.photo.location : 'not-picked';
+  };
+  test('iOS {GPS} 사전', async () => {
+    mockResult = asset({ '{GPS}': { Latitude: 33.5, LatitudeRef: 'N', Longitude: 126.53, LongitudeRef: 'E' } });
+    await expect(pick()).resolves.toEqual({ latitude: 33.5, longitude: 126.53 });
+  });
+  test('Android 평평한 키, 남위·서경', async () => {
+    mockResult = asset({ GPSLatitude: 33.86, GPSLatitudeRef: 'S', GPSLongitude: 70.65, GPSLongitudeRef: 'W' });
+    await expect(pick()).resolves.toEqual({ latitude: -33.86, longitude: -70.65 });
+  });
+  test('GPS가 없으면 null', async () => {
+    mockResult = asset({ '{Exif}': { DateTimeOriginal: '2026:11:18 14:30:00' } });
+    await expect(pick()).resolves.toBeNull();
+    mockResult = asset(null);
+    await expect(pick()).resolves.toBeNull();
+  });
 });

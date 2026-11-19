@@ -2,6 +2,7 @@ import * as Device from 'expo-device';
 import * as ImagePicker from 'expo-image-picker';
 
 import type { Photo, PhotoPicker, PickResult } from '../../application';
+import { fromExifGps, type GeoPoint } from '../../domain';
 
 // 사진 보관함에서 한 장 고르기(REQ-001). iOS는 시스템 사진 선택기(PHPicker)를 써서 보관함 전체 권한을 묻지 않는다.
 // Compatible 모드로 받아 HEIC도 Skia가 읽을 수 있는 JPEG로 온다.
@@ -13,6 +14,14 @@ function exifDate(exif: Record<string, unknown> | null | undefined): string | nu
   const nested = exif['{Exif}'] as Record<string, unknown> | undefined;
   const value = exif.DateTimeOriginal ?? nested?.DateTimeOriginal ?? null;
   return typeof value === 'string' ? value : null;
+}
+
+/** iOS는 `{GPS}` 사전(Latitude·LatitudeRef…), Android는 평평한 GPSLatitude… 키로 준다(photo-map REQ-001) */
+function exifLocation(exif: Record<string, unknown> | null | undefined): GeoPoint | null {
+  if (!exif) return null;
+  const gps = exif['{GPS}'] as Record<string, unknown> | undefined;
+  if (gps) return fromExifGps(gps.Latitude, gps.LatitudeRef, gps.Longitude, gps.LongitudeRef);
+  return fromExifGps(exif.GPSLatitude, exif.GPSLatitudeRef, exif.GPSLongitude, exif.GPSLongitudeRef);
 }
 
 export class ExpoPhotoPicker implements PhotoPicker {
@@ -55,6 +64,7 @@ function toResult(result: ImagePicker.ImagePickerResult): PickResult {
     uri: asset.uri,
     size: { width: asset.width, height: asset.height },
     exifDate: exifDate(asset.exif),
+    location: exifLocation(asset.exif),
   };
   return { kind: 'picked', photo };
 }

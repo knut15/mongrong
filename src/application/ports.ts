@@ -1,4 +1,4 @@
-import type { CalendarDate, EditSettings, Size } from '../domain';
+import type { CalendarDate, EditSettings, GeoPoint, Place, Size } from '../domain';
 
 // 유스케이스가 소유한 포트. 구현은 infrastructure에 있고 bootstrap이 주입한다.
 
@@ -9,6 +9,8 @@ export type Photo = {
   readonly size: Size;
   /** EXIF DateTimeOriginal 원문. 없으면 null */
   readonly exifDate: string | null;
+  /** EXIF GPS 위치(photo-map). 없으면 null. 기기 밖으로 보내거나 보고하지 않는다 */
+  readonly location: GeoPoint | null;
 };
 
 /** unavailable: 카메라가 없는 기기(시뮬레이터 등). 사용자 잘못도 앱 오류도 아니라 보고하지 않는다 */
@@ -63,4 +65,10 @@ export interface ThemeStore {
   /** 저장된 값. 없으면 null */
   load(): Promise<string | null>;
   save(themeId: string): Promise<void>;
+}
+
+/** 점 지도용 육지·도시 데이터(photo-map). 앱에 넣은 데이터만 쓰고 인터넷을 쓰지 않는다 */
+export interface Atlas {
+  isLand(point: GeoPoint): boolean;
+  places(): readonly Place[];
 }

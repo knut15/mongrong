@@ -213,7 +213,7 @@ describe('미리보기 실패(REQ-009, 리뷰 R-2)', () => {
 });
 
 describe('편집 화면에서 다른 사진 고르기(editor-repick)', () => {
-  const other = { id: 'asset-2', uri: 'file:///picked/b.jpg', size: { width: 800, height: 600 }, exifDate: '2021:07:09 08:00:00' };
+  const other = { id: 'asset-2', uri: 'file:///picked/b.jpg', size: { width: 800, height: 600 }, exifDate: '2021:07:09 08:00:00', location: null };
 
   test('고른 사진으로 같은 화면에서 바뀌고 설정은 그대로다(AC-001)', async () => {
     const s = await editor(async () => ({ kind: 'picked', photo: other }));
@@ -469,7 +469,7 @@ describe('찍고 바로 편집(camera-capture)', () => {
   });
 
   test('편집 화면 촬영 아이콘 → 같은 화면에서 사진만 바뀌고 설정 유지(AC-006)', async () => {
-    const shot = { id: 'cam-1', uri: 'file:///cache/ImagePicker/x.jpg', size: { width: 4032, height: 3024 }, exifDate: null };
+    const shot = { id: 'cam-1', uri: 'file:///cache/ImagePicker/x.jpg', size: { width: 4032, height: 3024 }, exifDate: null, location: null };
     const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
     const onPhotoChange = jest.fn();
     await render(

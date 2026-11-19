@@ -11,6 +11,13 @@ jest.mock('@sentry/react-native', () => ({
   captureException: jest.fn(),
 }));
 
+test('사진 위치(photo-map AC-002)는 보고에 남지 않는다', () => {
+  const out = scrubEvent({ server_name: 'phone', extra: { photo: { location: { latitude: 33.4996, longitude: 126.5312 } }, latitude: 33.4996, place: 'ok' } });
+  const text = JSON.stringify(out);
+  expect(text).not.toContain('33.4996');
+  expect(text).not.toContain('126.5312');
+});
+
 describe('scrubEvent(AC-018)', () => {
   const event = {
     message: 'decode failed for file:///var/mobile/Containers/Data/Application/AB/tmp/IMG_0001.JPG from kim@example.com',
