@@ -20,7 +20,7 @@
   },
   "tasks": {
     "TASK-001": {
-      "status": "in_progress",
+      "status": "verified",
       "depends_on": [],
       "definition": "71bd8520c99c68393029907996768c89e104628e9595b1573817406f7109966f",
       "checks": [
@@ -48,10 +48,10 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-19T00:51:18+00:00"
+      "updated_at": "2026-11-19T00:53:48+00:00"
     },
     "TASK-002": {
-      "status": "pending",
+      "status": "verified",
       "depends_on": [
         "TASK-001"
       ],
@@ -69,9 +69,136 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-19T00:51:18+00:00"
+      "updated_at": "2026-11-19T00:55:18+00:00"
     }
   },
   "retired_tasks": {},
-  "evidence": []
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "unit-ui",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T00:53:38+00:00",
+      "finished_at": "2026-11-19T00:53:40+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:b6544a19d4c5fe1e3ef7bfd31398d14a7f1632f5b18c03425343896895402941",
+      "task_definition": "71bd8520c99c68393029907996768c89e104628e9595b1573817406f7109966f",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T00:53:40+00:00",
+      "finished_at": "2026-11-19T00:53:42+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:b6544a19d4c5fe1e3ef7bfd31398d14a7f1632f5b18c03425343896895402941",
+      "task_definition": "71bd8520c99c68393029907996768c89e104628e9595b1573817406f7109966f",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 3,
+      "task": "TASK-001",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T00:53:42+00:00",
+      "finished_at": "2026-11-19T00:53:44+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast.execution.logs/0003-TASK-001.log",
+      "fingerprint": "git:b6544a19d4c5fe1e3ef7bfd31398d14a7f1632f5b18c03425343896895402941",
+      "task_definition": "71bd8520c99c68393029907996768c89e104628e9595b1573817406f7109966f",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 4,
+      "task": "TASK-001",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T00:53:45+00:00",
+      "finished_at": "2026-11-19T00:53:47+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast.execution.logs/0004-TASK-001.log",
+      "fingerprint": "git:b6544a19d4c5fe1e3ef7bfd31398d14a7f1632f5b18c03425343896895402941",
+      "task_definition": "71bd8520c99c68393029907996768c89e104628e9595b1573817406f7109966f",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 5,
+      "task": "TASK-001",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T00:53:47+00:00",
+      "finished_at": "2026-11-19T00:53:48+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast.execution.logs/0005-TASK-001.log",
+      "fingerprint": "git:b6544a19d4c5fe1e3ef7bfd31398d14a7f1632f5b18c03425343896895402941",
+      "task_definition": "71bd8520c99c68393029907996768c89e104628e9595b1573817406f7109966f",
+      "check_policy": "6a5721f6c323f9387dc7f8449c17a8b2ec4e91d84db67a83968b8d03d233c753"
+    },
+    {
+      "id": 6,
+      "task": "TASK-002",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T00:53:48+00:00",
+      "finished_at": "2026-11-19T00:53:52+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast.execution.logs/0006-TASK-002.log",
+      "fingerprint": "git:b6544a19d4c5fe1e3ef7bfd31398d14a7f1632f5b18c03425343896895402941",
+      "task_definition": "4cc6b04a6bb0556b9e92df77d4c3168a6657b2b21c1e58f54f8b28823604b2b7",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    },
+    {
+      "id": 7,
+      "task": "TASK-002",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-19T00:53:52+00:00",
+      "finished_at": "2026-11-19T00:55:18+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "toast.execution.logs/0007-TASK-002.log",
+      "fingerprint": "git:b6544a19d4c5fe1e3ef7bfd31398d14a7f1632f5b18c03425343896895402941",
+      "task_definition": "4cc6b04a6bb0556b9e92df77d4c3168a6657b2b21c1e58f54f8b28823604b2b7",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    }
+  ]
 }
