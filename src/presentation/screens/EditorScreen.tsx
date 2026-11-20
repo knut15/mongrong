@@ -46,6 +46,8 @@ export type PreviewProps = {
   onError?: (error: unknown) => void;
   /** 흐림 반경. 편집 내역 페이지 배경(edit-info-frames REQ-002) */
   blur?: number;
+  /** 와이드 위치를 끄는 동안의 안내선 색(toy-macro-lens-wide REQ-001) */
+  cropGuide?: string | null;
 };
 
 export type EditorScreenProps = {
