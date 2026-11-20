@@ -1,0 +1,249 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/untracked-fixes.md",
+    "sha256": "81534170a12287f4b2aa05305ac01f50dc93eff2d4220b69115328957481e738",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-002",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "acceptance_criteria": [
+        "AC-004",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "acceptance_criteria": [
+        "AC-005",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "acceptance_criteria": [
+        "AC-006",
+        "AC-007"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "선택된 탭 칸에 옅은 강조색 (dd2ba45)",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "선택 칸만 selectedTint 바탕",
+        "6개 테마 모두 selectedTint 정의"
+      ],
+      "verification": [
+        "design-cases의 tab-bar 케이스",
+        "시뮬레이터 캡처 docs/verify/I0·I1 (커밋 당시)"
+      ],
+      "checks": [
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "편집 화면 테마 버튼 (d950f61)",
+      "requirements": [
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-002"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "편집 화면 위 막대에 테마 버튼",
+        "돌아오면 사진·설정 유지"
+      ],
+      "verification": [
+        "화면 테스트",
+        "시뮬레이터 캡처 docs/verify/J0·J1 (커밋 당시)"
+      ],
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation/screens.test.tsx",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "테마 파일 지연 열기 (ebd0543)",
+      "requirements": [
+        "REQ-003"
+      ],
+      "acceptance_criteria": [
+        "AC-003"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "생성자에서 Paths.document를 읽지 않음",
+        "회귀 테스트가 고치기 전 코드에서 실패(커밋 당시 확인)"
+      ],
+      "verification": [
+        "jest theme-store"
+      ],
+      "checks": [
+        {
+          "label": "unit-infra",
+          "command": "pnpm exec jest --ci tests/infrastructure/theme-store.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        }
+      ]
+    },
+    {
+      "id": "TASK-004",
+      "title": "README (97f1094)",
+      "requirements": [
+        "REQ-004"
+      ],
+      "acceptance_criteria": [
+        "AC-004"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "README에 네 절이 있음"
+      ],
+      "verification": [
+        "grep으로 절 제목 확인"
+      ],
+      "checks": [
+        {
+          "label": "doc",
+          "command": "grep -q '^## 무엇으로 만들었나' README.md && grep -q '^## 돌려 보기' README.md && grep -q '^## 어디까지 왔나' README.md && grep -q '^## 문서' README.md"
+        }
+      ]
+    },
+    {
+      "id": "TASK-005",
+      "title": "멀수록 흐려지는 점 (4fba15c)",
+      "requirements": [
+        "REQ-005"
+      ],
+      "acceptance_criteria": [
+        "AC-005"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "dotOpacity 0.75→0.15",
+        "찍은 위치 옆 점이 모서리 점보다 3배 넘게 진함"
+      ],
+      "verification": [
+        "design-cases의 dot-map 케이스",
+        "시뮬레이터 캡처 docs/verify/Q2 (커밋 당시)"
+      ],
+      "checks": [
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        }
+      ]
+    },
+    {
+      "id": "TASK-006",
+      "title": "프로젝트 CLAUDE.md (989a408)",
+      "requirements": [
+        "REQ-006"
+      ],
+      "acceptance_criteria": [
+        "AC-006"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "규칙 절과 명령표가 있음"
+      ],
+      "verification": [
+        "grep으로 절·명령 확인"
+      ],
+      "checks": [
+        {
+          "label": "doc",
+          "command": "grep -q '^## 0. 이 프로젝트의 규칙' CLAUDE.md && grep -q 'pnpm test:ci' CLAUDE.md"
+        }
+      ]
+    },
+    {
+      "id": "TASK-007",
+      "title": "현재 코드 전체 검사",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "acceptance_criteria": [
+        "AC-007"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006"
+      ],
+      "completion_criteria": [
+        "전체 검사와 전체 테스트가 현재 코드에서 통과"
+      ],
+      "verification": [
+        "pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

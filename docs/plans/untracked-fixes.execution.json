@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "untracked-fixes.tasks.json",
+    "sha256": "4fd8a49905c5059624293f10d819f8bfe7b4875162c94ff18988db749dbdf897"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/untracked-fixes.execution.json",
+      "docs/plans/untracked-fixes.execution.json.tmp",
+      "docs/plans/untracked-fixes.execution.logs",
+      "docs/plans/untracked-fixes.tasks.json",
+      "docs/plans/untracked-fixes.execution.md",
+      "docs/plans/untracked-fixes.review.md",
+      "docs/plans/untracked-fixes.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "f8e0fb1de9aef21ef705c6a551875344e950960b2c1748c18782fcfc6a886c55",
+      "checks": [
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T00:45:42+00:00"
+    },
+    "TASK-002": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "6a1dbea9b6981cd27bbf325da304dcc70899ead4de2f76fa96e9f57fe76f0c15",
+      "checks": [
+        {
+          "label": "unit-ui",
+          "command": "pnpm exec jest --ci tests/presentation/screens.test.tsx",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T00:46:06+00:00",
+      "check_history": [
+        {
+          "at": "2026-11-20T00:46:03+00:00",
+          "before": [
+            "unit-ui: pnpm exec jest --ci tests/presentation/screens.test.tsx -t '편집 화면에서도 테마'"
+          ],
+          "after": [
+            "unit-ui: pnpm exec jest --ci tests/presentation/screens.test.tsx"
+          ]
+        }
+      ]
+    },
+    "TASK-003": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "e64e4e5d149a8cc9f348d19cd8c04072100c909a2df277ff5f194cf8e1f24167",
+      "checks": [
+        {
+          "label": "unit-infra",
+          "command": "pnpm exec jest --ci tests/infrastructure/theme-store.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T00:45:45+00:00"
+    },
+    "TASK-004": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "491abf999bcab9146de488d12e756dc4c442b1f12886c0b8f706058f800ca256",
+      "checks": [
+        {
+          "label": "doc",
+          "command": "grep -q '^## 무엇으로 만들었나' README.md && grep -q '^## 돌려 보기' README.md && grep -q '^## 어디까지 왔나' README.md && grep -q '^## 문서' README.md"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T00:45:45+00:00"
+    },
+    "TASK-005": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "8f5fe33212953ea20f6f95f478fad1128be5dcba533b18dfb8703daf5525c31c",
+      "checks": [
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T00:45:47+00:00"
+    },
+    "TASK-006": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "eda82ed5e4a01ca4bc7af3b8d08e02fa82d2da587b3a977d68361ae8eccbda64",
+      "checks": [
+        {
+          "label": "doc",
+          "command": "grep -q '^## 0. 이 프로젝트의 규칙' CLAUDE.md && grep -q 'pnpm test:ci' CLAUDE.md"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T00:45:47+00:00"
+    },
+    "TASK-007": {
+      "status": "verified",
+      "depends_on": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006"
+      ],
+      "definition": "62c2510b1f01556a19913d3ba7488954a3af7106518297a6804f9742fe8a1f35",
+      "checks": [
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T00:47:39+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T00:45:40+00:00",
+      "finished_at": "2026-11-20T00:45:42+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "untracked-fixes.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:6459f4173b1c96dad25f9e1f3d7077ac8c7612fb3b965244304e591afa024331",
+      "task_definition": "f8e0fb1de9aef21ef705c6a551875344e950960b2c1748c18782fcfc6a886c55",
+      "check_policy": "9ffc391650a9631c57d2f67138f133e680ef64b80fcd3f1d88afe1443aa31108"
+    },
+    {
+      "id": 2,
+      "task": "TASK-002",
+      "label": "unit-ui",
+      "command": "pnpm exec jest --ci tests/presentation/screens.test.tsx -t '편집 화면에서도 테마'",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T00:45:42+00:00",
+      "finished_at": "2026-11-20T00:45:43+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": false,
+      "result": "exit 0, required output not found: Tests:\\s+[1-9]\\d* passed",
+      "log": "untracked-fixes.execution.logs/0002-TASK-002.log",
+      "fingerprint": "git:6459f4173b1c96dad25f9e1f3d7077ac8c7612fb3b965244304e591afa024331",
+      "task_definition": "9f89d0cd3eb68afc2f8194abb0a8ca70c69d7b6bed21caf17d478c69f5816ea0",
+      "check_policy": "7dddcebad1ea1aaec888c4c85c4e5fbd4290e0a4676c40b54f52049ecf57121c"
+    },
+    {
+      "id": 3,
+      "task": "TASK-003",
+      "label": "unit-infra",
+      "command": "pnpm exec jest --ci tests/infrastructure/theme-store.test.ts",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T00:45:44+00:00",
+      "finished_at": "2026-11-20T00:45:45+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "untracked-fixes.execution.logs/0003-TASK-003.log",
+      "fingerprint": "git:6459f4173b1c96dad25f9e1f3d7077ac8c7612fb3b965244304e591afa024331",
+      "task_definition": "e64e4e5d149a8cc9f348d19cd8c04072100c909a2df277ff5f194cf8e1f24167",
+      "check_policy": "bfe46816851b08a52ae120d1de3f64b15f3bab63c3eed9962b3d73459e2d5413"
+    },
+    {
+      "id": 4,
+      "task": "TASK-004",
+      "label": "doc",
+      "command": "grep -q '^## 무엇으로 만들었나' README.md && grep -q '^## 돌려 보기' README.md && grep -q '^## 어디까지 왔나' README.md && grep -q '^## 문서' README.md",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T00:45:45+00:00",
+      "finished_at": "2026-11-20T00:45:45+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "untracked-fixes.execution.logs/0004-TASK-004.log",
+      "fingerprint": "git:6459f4173b1c96dad25f9e1f3d7077ac8c7612fb3b965244304e591afa024331",
+      "task_definition": "491abf999bcab9146de488d12e756dc4c442b1f12886c0b8f706058f800ca256",
+      "check_policy": "46ced9bc92a8fc11e39945461b2852dc6966caba18dde108908eb9539b3e836f"
+    },
+    {
+      "id": 5,
+      "task": "TASK-005",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T00:45:45+00:00",
+      "finished_at": "2026-11-20T00:45:47+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "untracked-fixes.execution.logs/0005-TASK-005.log",
+      "fingerprint": "git:6459f4173b1c96dad25f9e1f3d7077ac8c7612fb3b965244304e591afa024331",
+      "task_definition": "8f5fe33212953ea20f6f95f478fad1128be5dcba533b18dfb8703daf5525c31c",
+      "check_policy": "9ffc391650a9631c57d2f67138f133e680ef64b80fcd3f1d88afe1443aa31108"
+    },
+    {
+      "id": 6,
+      "task": "TASK-006",
+      "label": "doc",
+      "command": "grep -q '^## 0. 이 프로젝트의 규칙' CLAUDE.md && grep -q 'pnpm test:ci' CLAUDE.md",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T00:45:47+00:00",
+      "finished_at": "2026-11-20T00:45:47+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "untracked-fixes.execution.logs/0006-TASK-006.log",
+      "fingerprint": "git:6459f4173b1c96dad25f9e1f3d7077ac8c7612fb3b965244304e591afa024331",
+      "task_definition": "eda82ed5e4a01ca4bc7af3b8d08e02fa82d2da587b3a977d68361ae8eccbda64",
+      "check_policy": "456bc347f0bec22adf555f4f9e8d9d200c56b719f0cd858de2a473ee54af7fbc"
+    },
+    {
+      "id": 7,
+      "task": "TASK-002",
+      "label": "unit-ui",
+      "command": "pnpm exec jest --ci tests/presentation/screens.test.tsx",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T00:46:03+00:00",
+      "finished_at": "2026-11-20T00:46:06+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "untracked-fixes.execution.logs/0007-TASK-002.log",
+      "fingerprint": "git:6459f4173b1c96dad25f9e1f3d7077ac8c7612fb3b965244304e591afa024331",
+      "task_definition": "6a1dbea9b6981cd27bbf325da304dcc70899ead4de2f76fa96e9f57fe76f0c15",
+      "check_policy": "d2fd0d5123066ee466f85dca9aa36949452c0a65f8fdc1db2a0f99dcc77a1aa3"
+    },
+    {
+      "id": 8,
+      "task": "TASK-007",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T00:46:06+00:00",
+      "finished_at": "2026-11-20T00:46:12+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "untracked-fixes.execution.logs/0008-TASK-007.log",
+      "fingerprint": "git:6459f4173b1c96dad25f9e1f3d7077ac8c7612fb3b965244304e591afa024331",
+      "task_definition": "62c2510b1f01556a19913d3ba7488954a3af7106518297a6804f9742fe8a1f35",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    },
+    {
+      "id": 9,
+      "task": "TASK-007",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T00:46:12+00:00",
+      "finished_at": "2026-11-20T00:47:39+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "untracked-fixes.execution.logs/0009-TASK-007.log",
+      "fingerprint": "git:6459f4173b1c96dad25f9e1f3d7077ac8c7612fb3b965244304e591afa024331",
+      "task_definition": "62c2510b1f01556a19913d3ba7488954a3af7106518297a6804f9742fe8a1f35",
+      "check_policy": "c4384aa33454dfd99797afab3d6b22598d5834a8cd5782868f306ebbc9a0882c"
+    }
+  ]
+}
