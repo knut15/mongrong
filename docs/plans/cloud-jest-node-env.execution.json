@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "cloud-jest-node-env.tasks.json",
+    "sha256": "362b373128a49a8d63170340a603a23e61dc9343ef501a34e83179fb27c828af"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/cloud-jest-node-env.execution.json",
+      "docs/plans/cloud-jest-node-env.execution.json.tmp",
+      "docs/plans/cloud-jest-node-env.execution.logs",
+      "docs/plans/cloud-jest-node-env.tasks.json",
+      "docs/plans/cloud-jest-node-env.execution.md",
+      "docs/plans/cloud-jest-node-env.review.md",
+      "docs/plans/cloud-jest-node-env.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "in_progress",
+      "depends_on": [],
+      "definition": "736e4d64c280a9f95c20be23757f7c894f24439b4dc63a41ed4ea6988c47a928",
+      "checks": [
+        {
+          "label": "node-project",
+          "command": "pnpm exec jest --ci --selectProjects node",
+          "require_output": "Tests:\\s+23 passed, 23 total",
+          "timeout": 900
+        },
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+228 passed, 228 total",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T07:55:54+00:00",
+      "check_history": [
+        {
+          "at": "2026-11-20T07:55:54+00:00",
+          "before": [
+            "node-project: pnpm exec jest --ci --selectProjects node",
+            "check-all: pnpm check",
+            "test-all: pnpm test:ci"
+          ],
+          "after": [
+            "node-project: pnpm exec jest --ci --selectProjects node",
+            "check-all: pnpm check",
+            "test-all: pnpm test:ci"
+          ]
+        }
+      ]
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "node-project",
+      "command": "pnpm exec jest --ci --selectProjects node",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T07:49:11+00:00",
+      "finished_at": "2026-11-20T07:50:37+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+23 passed, 23 total",
+      "passed": true,
+      "result": "exit 0",
+      "log": "cloud-jest-node-env.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:8b83421517df59f2276fc4581abd3dc7ae0d8a7d818b72cde8fe99593da37cb8",
+      "task_definition": "6a2410a7b08dd2894d39383096d48394deb118693ac11d551a9aad191740b52c",
+      "check_policy": "378047665e485d8418acb3de8ae29b83debd3882c668d4244494c5443ff7eed7"
+    },
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T07:50:37+00:00",
+      "finished_at": "2026-11-20T07:50:43+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "cloud-jest-node-env.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:8b83421517df59f2276fc4581abd3dc7ae0d8a7d818b72cde8fe99593da37cb8",
+      "task_definition": "6a2410a7b08dd2894d39383096d48394deb118693ac11d551a9aad191740b52c",
+      "check_policy": "378047665e485d8418acb3de8ae29b83debd3882c668d4244494c5443ff7eed7"
+    },
+    {
+      "id": 3,
+      "task": "TASK-001",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T07:50:43+00:00",
+      "finished_at": "2026-11-20T07:52:43+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+229 passed, 229 total",
+      "passed": false,
+      "result": "exit 0, required output not found: Tests:\\s+229 passed, 229 total",
+      "log": "cloud-jest-node-env.execution.logs/0003-TASK-001.log",
+      "fingerprint": "git:8b83421517df59f2276fc4581abd3dc7ae0d8a7d818b72cde8fe99593da37cb8",
+      "task_definition": "6a2410a7b08dd2894d39383096d48394deb118693ac11d551a9aad191740b52c",
+      "check_policy": "378047665e485d8418acb3de8ae29b83debd3882c668d4244494c5443ff7eed7"
+    },
+    {
+      "id": 4,
+      "task": "TASK-001",
+      "label": "node-project",
+      "command": "pnpm exec jest --ci --selectProjects node",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T07:55:54+00:00",
+      "finished_at": "2026-11-20T07:57:20+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+23 passed, 23 total",
+      "passed": true,
+      "result": "exit 0",
+      "log": "cloud-jest-node-env.execution.logs/0004-TASK-001.log",
+      "fingerprint": "git:ad18820dd6b703269254b5924ef88b76bd8513e077ef2f686d9362542d093e72",
+      "task_definition": "736e4d64c280a9f95c20be23757f7c894f24439b4dc63a41ed4ea6988c47a928",
+      "check_policy": "9ee08ccea0e8caf2a58020c83c1a52af1b5febdf1d3491bcba3094a18dfab9ec"
+    },
+    {
+      "id": 5,
+      "task": "TASK-001",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T07:57:20+00:00",
+      "finished_at": "2026-11-20T07:57:26+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "cloud-jest-node-env.execution.logs/0005-TASK-001.log",
+      "fingerprint": "git:ad18820dd6b703269254b5924ef88b76bd8513e077ef2f686d9362542d093e72",
+      "task_definition": "736e4d64c280a9f95c20be23757f7c894f24439b4dc63a41ed4ea6988c47a928",
+      "check_policy": "9ee08ccea0e8caf2a58020c83c1a52af1b5febdf1d3491bcba3094a18dfab9ec"
+    },
+    {
+      "id": 6,
+      "task": "TASK-001",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T07:57:26+00:00",
+      "finished_at": "2026-11-20T07:58:53+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+228 passed, 228 total",
+      "passed": true,
+      "result": "exit 0",
+      "log": "cloud-jest-node-env.execution.logs/0006-TASK-001.log",
+      "fingerprint": "git:ad18820dd6b703269254b5924ef88b76bd8513e077ef2f686d9362542d093e72",
+      "task_definition": "736e4d64c280a9f95c20be23757f7c894f24439b4dc63a41ed4ea6988c47a928",
+      "check_policy": "9ee08ccea0e8caf2a58020c83c1a52af1b5febdf1d3491bcba3094a18dfab9ec"
+    }
+  ]
+}
