@@ -5,7 +5,7 @@ import { font, line, radius, space, touch } from '../theme/tokens';
 import { useThemedStyles, type Palette } from '../theme';
 
 export type StepGaugeProps = {
-  /** 무엇의 단계인지. 스크린리더 이름이고 화면에도 보인다. 예: "흐림 정도" */
+  /** 무엇의 단계인지(스크린리더 이름). 화면에는 이름을 쓰지 않고 단계 숫자만 가운데에 보인다. 예: "흐림 정도" */
   label: string;
   value: number;
   onChange: (value: number) => void;
@@ -43,7 +43,9 @@ export function StepGauge({ label, value, onChange, min = 1, max = 10 }: StepGau
   const steps = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   return (
     <View style={styles.wrap}>
-      <Text style={styles.caption}>{label}</Text>
+      <Text style={styles.value} testID="step-value">
+        {now}
+      </Text>
       <View style={styles.row}>
         <Pressable role="button" accessibilityLabel={`${label} 줄이기`} accessibilityState={{ disabled: now <= min }} disabled={now <= min} onPress={() => set(now - 1)} style={({ pressed }) => [styles.end, pressed && styles.pressed]}>
           <Text style={[styles.sign, now <= min ? styles.signOff : null]}>−</Text>
@@ -76,8 +78,8 @@ export function StepGauge({ label, value, onChange, min = 1, max = 10 }: StepGau
 
 const makeStyles = (color: Palette) =>
   StyleSheet.create({
-    wrap: { gap: space.xs },
-    caption: { color: color.textMuted, fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
+    wrap: { paddingTop: space.sm, paddingHorizontal: space.sm, borderRadius: radius.lg - line.focus, borderWidth: line.hairline, borderColor: color.border, backgroundColor: color.surface },
+    value: { color: color.text, fontSize: font.size.title - line.focus, lineHeight: font.lineHeight.title, fontWeight: font.weight.bold, textAlign: 'center', fontVariant: ['tabular-nums'] },
     row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
     end: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },
     pressed: { opacity: 0.6 },

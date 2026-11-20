@@ -27,11 +27,11 @@ module.exports = {
     cases: [
       { id: 'button', states: ['primary', 'ghost', 'disabled', 'loading'] },
       { id: 'toggle', states: ['on', 'off'] },
-      { id: 'intensity-slider', states: ['min', 'mid', 'max'] },
+      { id: 'intensity-slider', states: ['min', 'mid', 'max', 'accessory'] },
       { id: 'preset-chip', states: ['selected', 'unselected', 'recipe', 'new'] },
       { id: 'notice', states: ['info', 'error', 'permission'] },
-      { id: 'tab-bar', states: ['first', 'last'] },
-      { id: 'tool-button', states: ['idle', 'selected', 'changed'] },
+      { id: 'tab-bar', states: ['first', 'last', 'small'] },
+      { id: 'tool-button', states: ['idle', 'selected', 'changed', 'switch-on', 'switch-off'] },
       { id: 'hold-to-compare', states: ['filtered', 'original'] },
       { id: 'icon-button', states: ['enabled', 'disabled'] },
       { id: 'theme-option', states: ['selected', 'unselected'] },
@@ -41,6 +41,7 @@ module.exports = {
       { id: 'choice-group', states: ['first', 'last'] },
       { id: 'focus-pad', states: ['active', 'resting'] },
       { id: 'step-gauge', states: ['min', 'mid', 'max'] },
+      { id: 'share-button', states: ['enabled', 'loading', 'disabled'] },
     ],
   },
 };

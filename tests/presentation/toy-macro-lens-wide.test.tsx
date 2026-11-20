@@ -33,6 +33,11 @@ async function editor(start: Photo = portrait, pick: () => Promise<PickOutcome> 
   return deps;
 }
 const tab = (name: string) => fireEvent.press(screen.getByRole('tab', { name }));
+/** 이펙트 탭에서 프레임 타일을 고르고 카드에서 프레임을 고른다 */
+async function pickFrame(name: string) {
+  await fireEvent.press(screen.getByRole('button', { name: '프레임' }));
+  await fireEvent.press(screen.getByRole('radio', { name }));
+}
 const at = (pageX: number, pageY: number) => ({ nativeEvent: { pageX, pageY } });
 
 /** 사진 영역을 (x0,y0)에서 (x1,y1)까지 끈다. 끌기로 잡혔는지를 돌려준다 */
@@ -65,15 +70,15 @@ describe('와이드 위치(AC-002, AC-003)', () => {
   test('와이드가 아니면 끌어도 잡지 않고, 위치 눈금과 안내도 없다', async () => {
     await editor();
     expect(await drag([150, 200], [150, 260])).toBe(false);
-    await tab('이펙트');
+    await tab('Effect');
     expect(screen.queryByLabelText('와이드 위치')).toBeNull();
     expect(screen.queryByText(/끌어 보이는 부분 맞추기/)).toBeNull();
   });
 
   test('세로 사진: 위아래로 끌면 위치가 바뀌고, 끄는 동안만 안내선을 켠다. 끈 뒤 안내 문구는 사라진다', async () => {
     await editor();
-    await tab('이펙트');
-    await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+    await tab('Effect');
+    await pickFrame('와이드');
     expect(screen.getByText('위아래로 끌어 보이는 부분 맞추기')).toBeTruthy();
     expect(shown().cropGuide).toBeNull();
     // 가로로 끌면 잡지 않는다(사진 쪽 넘기기에 맡긴다)
@@ -93,8 +98,8 @@ describe('와이드 위치(AC-002, AC-003)', () => {
 
   test('16:9보다 넓은 사진은 좌우로 끈다', async () => {
     await editor(panorama);
-    await tab('이펙트');
-    await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+    await tab('Effect');
+    await pickFrame('와이드');
     expect(screen.getByText('좌우로 끌어 보이는 부분 맞추기')).toBeTruthy();
     expect(await drag([150, 200], [150, 260])).toBe(false);
     expect(await drag([150, 200], [400, 200])).toBe(true);
@@ -103,11 +108,11 @@ describe('와이드 위치(AC-002, AC-003)', () => {
 
   test('위치 눈금으로도 바꿀 수 있고, 필름·레시피를 바꿔도 유지되며 저장 요청에 들어간다', async () => {
     const deps = await editor();
-    await tab('이펙트');
-    await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+    await tab('Effect');
+    await pickFrame('와이드');
     await setGauge('와이드 위치', 40, -100);
     expect(settings().wideOffset).toBe(40);
-    await tab('필터');
+    await tab('Filter');
     await fireEvent.press(screen.getByRole('button', { name: '토이 흑백 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getAllByRole('button', { name: /레시피$/ })[0]);
@@ -119,8 +124,8 @@ describe('와이드 위치(AC-002, AC-003)', () => {
   test('다른 사진을 고르면 위치와 접사 초점이 가운데로 돌아가고 안내가 다시 뜬다', async () => {
     const next: Photo = { ...portrait, id: 'next' };
     await editor(portrait, async () => ({ kind: 'picked', photo: next }));
-    await tab('이펙트');
-    await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+    await tab('Effect');
+    await pickFrame('와이드');
     await drag([150, 200], [150, 230]);
     expect(settings().wideOffset).not.toBe(0);
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
@@ -145,17 +150,17 @@ describe('토이 필름(AC-004)', () => {
 describe('접사(AC-006, AC-007)', () => {
   test('접사를 켜고 이펙트 탭일 때만 패드와 흐림 정도가 보인다', async () => {
     await editor();
-    await tab('이펙트');
+    await tab('Effect');
     expect(screen.queryByTestId('focus-pad')).toBeNull();
     expect(screen.queryByLabelText('흐림 정도')).toBeNull();
     await fireEvent.press(screen.getByRole('switch', { name: '접사' }));
     expect(settings().macro).toEqual({ ...DEFAULT_MACRO, on: true });
     expect(screen.getByTestId('focus-pad')).toBeTruthy();
     expect(screen.getByRole('adjustable', { name: '흐림 정도' })).toBeTruthy();
-    await tab('필터');
+    await tab('Filter');
     expect(screen.queryByTestId('focus-pad')).toBeNull();
     expect(settings().macro.on).toBe(true);
-    await tab('이펙트');
+    await tab('Effect');
     await fireEvent.press(screen.getByRole('switch', { name: '접사' }));
     expect(screen.queryByTestId('focus-pad')).toBeNull();
     expect(settings().macro.on).toBe(false);
@@ -163,7 +168,7 @@ describe('접사(AC-006, AC-007)', () => {
 
   test('패드는 사진이 보이는 자리 안쪽에 놓이고, 누른 자리가 사진 기준 초점 위치가 된다', async () => {
     await editor();
-    await tab('이펙트');
+    await tab('Effect');
     await fireEvent.press(screen.getByRole('switch', { name: '접사' }));
     const pad = screen.getByTestId('focus-pad');
     // 3000x4000 사진은 300x400 영역을 꽉 채운다. 패드는 안쪽으로 10pt
@@ -178,20 +183,20 @@ describe('접사(AC-006, AC-007)', () => {
     expect(settings().macro.x).toBeCloseTo(0.5);
     expect(settings().macro.y).toBeCloseTo(0.5);
     // 패드가 떠 있는 동안에는 와이드 끌기를 잡지 않는다
-    await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+    await pickFrame('와이드');
     expect(await drag([150, 200], [150, 260])).toBe(false);
   });
 
   test('흐림 정도는 1..10에서 멈추고, 필름·레시피를 바꿔도 접사 설정이 유지되며 저장 요청에 들어간다', async () => {
     const deps = await editor();
-    await tab('이펙트');
+    await tab('Effect');
     await fireEvent.press(screen.getByRole('switch', { name: '접사' }));
     const more = screen.getByRole('button', { name: '흐림 정도 늘리기' });
     for (let i = 0; i < 6; i++) await fireEvent.press(more);
     expect(settings().macro.level).toBe(10);
     await fireEvent.press(screen.getByRole('button', { name: '흐림 정도 줄이기' }));
     expect(settings().macro.level).toBe(9);
-    await tab('필터');
+    await tab('Filter');
     await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getAllByRole('button', { name: /레시피$/ })[0]);
@@ -204,9 +209,9 @@ describe('접사(AC-006, AC-007)', () => {
 describe('렌즈 필터(AC-011)', () => {
   test('세 필터를 따로 켜고 끌 수 있고, ND 단계와 CPL 회전은 켰을 때만 보인다', async () => {
     const deps = await editor();
-    await tab('이펙트');
+    await tab('Effect');
     expect(settings().lens).toEqual(DEFAULT_LENS);
-    expect(screen.queryByRole('radiogroup', { name: 'ND 단계' })).toBeNull();
+    expect(screen.queryByLabelText('ND 단계')).toBeNull();
     expect(screen.queryByLabelText('CPL 회전 각도')).toBeNull();
 
     await fireEvent.press(screen.getByRole('switch', { name: 'ND' }));
@@ -224,7 +229,7 @@ describe('렌즈 필터(AC-011)', () => {
     expect(settings().lens).toEqual({ nd: 3, cpl: 80, uv: true });
 
     // 필름·레시피를 바꿔도 유지되고 저장 요청에 들어간다
-    await tab('필터');
+    await tab('Filter');
     await fireEvent.press(screen.getByRole('button', { name: '바다 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getAllByRole('button', { name: /레시피$/ })[1]);
@@ -233,19 +238,23 @@ describe('렌즈 필터(AC-011)', () => {
     expect(deps.renderer.requests[0].settings.lens).toEqual({ nd: 3, cpl: 80, uv: true });
 
     // 모두 끄면 처음 값으로
-    await tab('이펙트');
-    for (const name of ['ND', 'CPL', 'UV']) await fireEvent.press(screen.getByRole('switch', { name }));
+    // 조작이 있는 타일(ND·CPL)은 켜져 있으면 한 번은 선택, 한 번 더 누르면 꺼진다. UV는 누를 때마다 켜고 끈다
+    await tab('Effect');
+    await fireEvent.press(screen.getByRole('switch', { name: 'ND' }));
+    expect(settings().lens.nd).toBe(3);
+    expect(screen.getByRole('radio', { name: 'ND8' })).toBeChecked();
+    for (const name of ['ND', 'CPL', 'CPL', 'UV']) await fireEvent.press(screen.getByRole('switch', { name }));
     expect(settings().lens).toEqual(DEFAULT_LENS);
-    expect(screen.queryByRole('radiogroup', { name: 'ND 단계' })).toBeNull();
+    expect(screen.queryByLabelText('ND 단계')).toBeNull();
   });
 });
 
 describe('편집 내역과 원본 보기(AC-012)', () => {
   test('켠 접사·렌즈 필터가 편집 내역에 보이고, 누르고 있으면 접사·렌즈 필터 없는 원본 설정을 넘긴다', async () => {
     await editor();
-    await tab('이펙트');
+    await tab('Effect');
     for (const name of ['접사', 'ND', 'CPL', 'UV']) await fireEvent.press(screen.getByRole('switch', { name }));
-    await tab('필터');
+    await tab('Filter');
     await fireEvent(screen.getByRole('button', { name: '몽롱 필름을 입힌 사진' }), 'pressIn');
     expect(shown().settings).toEqual(ORIGINAL_SETTINGS);
     await fireEvent(screen.getByRole('button', { name: '원본 사진' }), 'pressOut');
