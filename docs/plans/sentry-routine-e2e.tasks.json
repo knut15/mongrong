@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/sentry-routine-e2e.md",
+    "sha256": "82a5b61ef0dbc5b0b02d3f58cc16ad72335c1ac1d8f4bad1fdcbc5b3a1b0d6ac",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "날짜 각인 저장에서 EXIF 날짜 없으면 예외가 나는 시험용 버그",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "exifDate null 사진을 날짜 각인 켜고 저장하면 failed, save-photo로 보고",
+        "pnpm check·pnpm test:ci 통과",
+        "Sentry에 parseExifDate를 가리키는 새 미해결 이슈가 생김"
+      ],
+      "verification": [
+        "임시 jest 재현 + bug-present 명령",
+        "pnpm check, pnpm test:ci",
+        "Sentry MCP search_issues 조회"
+      ],
+      "checks": [
+        {
+          "label": "bug-present",
+          "command": "grep -n 'photo.exifDate as string).slice(0, 19)' src/application/export-photo.ts && echo bug-present",
+          "require_output": "bug-present"
+        },
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

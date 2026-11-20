@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "sentry-routine-e2e.tasks.json",
+    "sha256": "79a0bfc5d678e5f65ccb7358376ad7ce9a5e040a95e041c82a86a5dc737d74f3"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/sentry-routine-e2e.execution.json",
+      "docs/plans/sentry-routine-e2e.execution.json.tmp",
+      "docs/plans/sentry-routine-e2e.execution.logs",
+      "docs/plans/sentry-routine-e2e.tasks.json",
+      "docs/plans/sentry-routine-e2e.execution.md",
+      "docs/plans/sentry-routine-e2e.review.md",
+      "docs/plans/sentry-routine-e2e.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "0bc5d6bac93626521b9c364d0615b08a01088474ad28afcd9cb6e8c848edb745",
+      "checks": [
+        {
+          "label": "bug-present",
+          "command": "grep -n 'photo.exifDate as string).slice(0, 19)' src/application/export-photo.ts && echo bug-present",
+          "require_output": "bug-present"
+        },
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T06:54:37+00:00",
+      "check_history": [
+        {
+          "at": "2026-11-20T06:52:24+00:00",
+          "before": [
+            "bug-present: node -e \"import('./src/domain/date-stamp.ts').then(m=>{try{m.parseExifDate(null)}catch(e){if(e instanceof TypeError){console.log('bug-present');process.exit(0)}};console.log('no-bug');process.exit(1)})\"",
+            "check-all: pnpm check",
+            "test-all: pnpm test:ci"
+          ],
+          "after": [
+            "bug-present: grep -n 'photo.exifDate as string).slice(0, 19)' src/application/export-photo.ts && echo bug-present",
+            "check-all: pnpm check",
+            "test-all: pnpm test:ci"
+          ]
+        }
+      ]
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "bug-present",
+      "command": "node -e \"import('./src/domain/date-stamp.ts').then(m=>{try{m.parseExifDate(null)}catch(e){if(e instanceof TypeError){console.log('bug-present');process.exit(0)}};console.log('no-bug');process.exit(1)})\"",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T06:47:46+00:00",
+      "finished_at": "2026-11-20T06:47:47+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "bug-present",
+      "passed": true,
+      "result": "exit 0",
+      "log": "sentry-routine-e2e.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:51d64b8c929ed36015394981f1f3566766203648a3f345efd9a2f3d057067c24",
+      "task_definition": "0ab1bdd342408f0e86a50fc1f14d59fbb60b8c74cb79fbacbd1d8d19d97e9bf7",
+      "check_policy": "97d3634c438c48ffee1e4ffe593b2cf2be8f261f72cecca624d146bc6b0052d9"
+    },
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T06:47:47+00:00",
+      "finished_at": "2026-11-20T06:47:53+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "sentry-routine-e2e.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:51d64b8c929ed36015394981f1f3566766203648a3f345efd9a2f3d057067c24",
+      "task_definition": "0ab1bdd342408f0e86a50fc1f14d59fbb60b8c74cb79fbacbd1d8d19d97e9bf7",
+      "check_policy": "97d3634c438c48ffee1e4ffe593b2cf2be8f261f72cecca624d146bc6b0052d9"
+    },
+    {
+      "id": 3,
+      "task": "TASK-001",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T06:47:53+00:00",
+      "finished_at": "2026-11-20T06:49:19+00:00",
+      "exit_code": 1,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": false,
+      "result": "exit 1, required output not found: Tests:\\s+[1-9]\\d* passed",
+      "log": "sentry-routine-e2e.execution.logs/0003-TASK-001.log",
+      "fingerprint": "git:51d64b8c929ed36015394981f1f3566766203648a3f345efd9a2f3d057067c24",
+      "task_definition": "0ab1bdd342408f0e86a50fc1f14d59fbb60b8c74cb79fbacbd1d8d19d97e9bf7",
+      "check_policy": "97d3634c438c48ffee1e4ffe593b2cf2be8f261f72cecca624d146bc6b0052d9"
+    },
+    {
+      "id": 4,
+      "task": "TASK-001",
+      "label": "bug-present",
+      "command": "grep -n 'photo.exifDate as string).slice(0, 19)' src/application/export-photo.ts && echo bug-present",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T06:52:24+00:00",
+      "finished_at": "2026-11-20T06:52:24+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "bug-present",
+      "passed": true,
+      "result": "exit 0",
+      "log": "sentry-routine-e2e.execution.logs/0004-TASK-001.log",
+      "fingerprint": "git:6d759de976392f80be15b9717c357f7ef1274f035a456757212e40f52f4d12c8",
+      "task_definition": "0bc5d6bac93626521b9c364d0615b08a01088474ad28afcd9cb6e8c848edb745",
+      "check_policy": "5dbde23e24b6e4cfc16de79eb345320f30d3e0a556d161d40ac5bbf28a30662f"
+    },
+    {
+      "id": 5,
+      "task": "TASK-001",
+      "label": "check-all",
+      "command": "pnpm check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T06:52:24+00:00",
+      "finished_at": "2026-11-20T06:52:30+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "sentry-routine-e2e.execution.logs/0005-TASK-001.log",
+      "fingerprint": "git:6d759de976392f80be15b9717c357f7ef1274f035a456757212e40f52f4d12c8",
+      "task_definition": "0bc5d6bac93626521b9c364d0615b08a01088474ad28afcd9cb6e8c848edb745",
+      "check_policy": "5dbde23e24b6e4cfc16de79eb345320f30d3e0a556d161d40ac5bbf28a30662f"
+    },
+    {
+      "id": 6,
+      "task": "TASK-001",
+      "label": "test-all",
+      "command": "pnpm test:ci",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T06:52:30+00:00",
+      "finished_at": "2026-11-20T06:53:58+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "sentry-routine-e2e.execution.logs/0006-TASK-001.log",
+      "fingerprint": "git:6d759de976392f80be15b9717c357f7ef1274f035a456757212e40f52f4d12c8",
+      "task_definition": "0bc5d6bac93626521b9c364d0615b08a01088474ad28afcd9cb6e8c848edb745",
+      "check_policy": "5dbde23e24b6e4cfc16de79eb345320f30d3e0a556d161d40ac5bbf28a30662f"
+    }
+  ]
+}
