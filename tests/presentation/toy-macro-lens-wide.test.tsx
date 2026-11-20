@@ -13,21 +13,20 @@ jest.mock('react-native-safe-area-context', () => {
   return { SafeAreaView: View };
 });
 
-// 큰 미리보기가 마지막으로 받은 속성(화면이 렌더러에 넘기는 값)
-let shown: PreviewProps | null = null;
-function SpyPreview(props: PreviewProps) {
-  if (props.fit === 'cover') return null;
-  shown = props;
-  return <Text testID="preview">{props.settings.presetId}</Text>;
+// 가짜 미리보기: 화면이 렌더러에 넘기는 값을 글자로 보여 준다(큰 미리보기만)
+function SpyPreview({ fit, photo: shownPhoto, settings: shownSettings, cropGuide }: PreviewProps) {
+  if (fit === 'cover') return null;
+  return <Text testID="preview">{JSON.stringify({ photoId: shownPhoto.id, settings: shownSettings, cropGuide: cropGuide ?? null })}</Text>;
 }
-const settings = (): EditSettings => shown!.settings;
+type Shown = { photoId: string; settings: EditSettings; cropGuide: string | null };
+const shown = (): Shown => JSON.parse(screen.getByTestId('preview').props.children as string) as Shown;
+const settings = (): EditSettings => shown().settings;
 
 const portrait: Photo = { ...photo, id: 'portrait', size: { width: 3000, height: 4000 } };
 const panorama: Photo = { ...photo, id: 'panorama', size: { width: 4000, height: 1500 } };
 const AREA = { width: 300, height: 400 };
 
 async function editor(start: Photo = portrait, pick: () => Promise<PickOutcome> = async () => ({ kind: 'cancelled' })) {
-  shown = null;
   const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
   await render(<EditorScreen photo={start} pick={pick} capture={async () => ({ kind: 'cancelled' })} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={SpyPreview} onOpenSettings={jest.fn()} />);
   await fireEvent(screen.getByTestId('photo-area'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, ...AREA } } });
@@ -76,16 +75,16 @@ describe('와이드 위치(AC-002, AC-003)', () => {
     await tab('이펙트');
     await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
     expect(screen.getByText('위아래로 끌어 보이는 부분 맞추기')).toBeTruthy();
-    expect(shown!.cropGuide).toBeNull();
+    expect(shown().cropGuide).toBeNull();
     // 가로로 끌면 잡지 않는다(사진 쪽 넘기기에 맡긴다)
     expect(await drag([150, 200], [90, 204])).toBe(false);
     // 아래로 남는 길이의 1/4만큼 끌면 사진이 내려가 위쪽이 보인다: 위치 −50
     const quarter = slackPt() / 4;
     expect(await drag([150, 200], [150, 200 + quarter], false)).toBe(true);
     expect(settings().wideOffset).toBe(-50);
-    expect(shown!.cropGuide).toBe(themeById('mongrong').palette.accent);
+    expect(shown().cropGuide).toBe(themeById('mongrong').palette.accent);
     await fireEvent(screen.getByTestId('photo-pan'), 'responderRelease', at(150, 200 + quarter));
-    expect(shown!.cropGuide).toBeNull();
+    expect(shown().cropGuide).toBeNull();
     expect(screen.queryByText(/끌어 보이는 부분 맞추기/)).toBeNull();
     // 끝을 넘겨 끌어도 끝에서 멈춘다
     await drag([150, 200], [150, -2000]);
@@ -125,7 +124,7 @@ describe('와이드 위치(AC-002, AC-003)', () => {
     await drag([150, 200], [150, 230]);
     expect(settings().wideOffset).not.toBe(0);
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
-    expect(shown!.photo.id).toBe('next');
+    expect(shown().photoId).toBe('next');
     expect(settings()).toMatchObject({ frame: 'wide', wideOffset: 0 });
     expect(screen.getByText('위아래로 끌어 보이는 부분 맞추기')).toBeTruthy();
   });
@@ -248,7 +247,7 @@ describe('편집 내역과 원본 보기(AC-012)', () => {
     for (const name of ['접사', 'ND', 'CPL', 'UV']) await fireEvent.press(screen.getByRole('switch', { name }));
     await tab('필터');
     await fireEvent(screen.getByRole('button', { name: '몽롱 필름을 입힌 사진' }), 'pressIn');
-    expect(shown!.settings).toEqual(ORIGINAL_SETTINGS);
+    expect(shown().settings).toEqual(ORIGINAL_SETTINGS);
     await fireEvent(screen.getByRole('button', { name: '원본 사진' }), 'pressOut');
     expect(settings().lens).toEqual({ nd: 2, cpl: 45, uv: true });
     await fireEvent.press(screen.getByRole('button', { name: '편집 내역 보기' }));
