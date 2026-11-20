@@ -32,6 +32,7 @@ import {
 import { Button, ChoiceGroup, DotMap, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
 import { space, touch } from '../theme/tokens';
 import { useThemedStyles, type Palette } from '../theme';
+import { EditSummary } from './EditSummary';
 import { CAMERA_UNAVAILABLE_MESSAGE, problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
 
 export type PreviewProps = {
@@ -104,10 +105,11 @@ const TOOLS: { key: AdjustmentKey; label: string; icon: SFSymbol }[] = [
   { key: 'grain', label: '그레인', icon: 'aqi.medium' },
 ];
 
-/** 사진 영역을 왼쪽으로 밀면 지도(photo-map REQ-002) */
-type Page = 'photo' | 'map';
-const PAGES: { key: Page; label: string }[] = [
+/** 사진 영역을 왼쪽으로 밀면 편집 내역, 한 번 더 밀면 지도(edit-info-frames REQ-001, photo-map REQ-002) */
+type Page = 'photo' | 'edits' | 'map';
+const ALL_PAGES: { key: Page; label: string }[] = [
   { key: 'photo', label: '사진 보기' },
+  { key: 'edits', label: '편집 내역 보기' },
   { key: 'map', label: '정보 보기' },
 ];
 
@@ -134,10 +136,18 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   const [page, setPage] = useState<Page>('photo');
   const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
   const pager = useRef<ScrollViewInstance>(null);
+  // 지도 데이터가 없으면 사진·편집 내역 2쪽
+  const pages = atlas ? ALL_PAGES : ALL_PAGES.filter((p) => p.key !== 'map');
   const goTo = (next: Page, animated = true) => {
     setPage(next);
-    if (next === 'map') setShowingOriginal(false);
-    pager.current?.scrollTo({ x: next === 'map' ? pageSize.width : 0, animated });
+    if (next !== 'photo') setShowingOriginal(false);
+    pager.current?.scrollTo({ x: pages.findIndex((p) => p.key === next) * pageSize.width, animated });
+  };
+  const onPaged = (x: number) => {
+    const at = pageSize.width ? Math.round(x / pageSize.width) : 0;
+    const next = pages[Math.min(pages.length - 1, Math.max(0, at))].key;
+    setPage(next);
+    if (next !== 'photo') setShowingOriginal(false);
   };
   const isLand = useCallback((point: GeoPoint) => atlas?.isLand(point) ?? false, [atlas]);
   // 한국 안이면 행정동 경계로, 밖(해외·바다)이면 가까운 도시로(photo-info REQ-001)
@@ -236,25 +246,26 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
         </View>
       </View>
       <View testID="photo-area" style={styles.preview} onLayout={(e) => setPageSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
-        {atlas ? (
-          <ScrollView
-            ref={pager}
-            testID="photo-pages"
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(e) => setPage(e.nativeEvent.contentOffset.x >= pageSize.width / 2 ? 'map' : 'photo')}
-          >
-            <View style={pageSize}>{photoPage()}</View>
+        <ScrollView
+          ref={pager}
+          testID="photo-pages"
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={(e) => onPaged(e.nativeEvent.contentOffset.x)}
+        >
+          <View style={pageSize}>{photoPage()}</View>
+          <View style={pageSize}>
+            <EditSummary photo={photo} settings={settings} tools={TOOLS} effects={EFFECTS} frames={FRAMES} Preview={Preview} onPreviewError={onPreviewError} visible={page === 'edits'} />
+          </View>
+          {atlas ? (
             <View style={pageSize}>
               <DotMap location={photo.location} isLand={isLand} placeName={placeName} summary={summary} details={details} />
             </View>
-          </ScrollView>
-        ) : (
-          photoPage()
-        )}
+          ) : null}
+        </ScrollView>
       </View>
-      {atlas ? <PageDots pages={PAGES} selected={page} onSelect={(p) => goTo(p)} /> : null}
+      <PageDots pages={pages} selected={page} onSelect={(p) => goTo(p)} />
       <View style={styles.notices}>
         {previewFailed ? (
           <Notice tone="error" message="사진을 표시하지 못했어요. 다른 사진을 골라 주세요." actionLabel="다른 사진 고르기" onAction={() => repick('library')} />
