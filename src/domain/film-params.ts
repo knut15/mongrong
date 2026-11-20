@@ -1,5 +1,5 @@
 import type { FrameStyle } from './frame';
-import { IDENTITY_PARAMS, type FilmParams, type PresetId, type Rgb } from './preset';
+import { IDENTITY_PARAMS, findPreset, type FilmParams, type PresetId, type Rgb } from './preset';
 
 // 강도 적용(REQ-003)과 편집 설정(REQ-002~006).
 
@@ -47,6 +47,35 @@ export function clampAdjustments(adjust: Adjustments): Adjustments {
   return out;
 }
 
+/** 접사(toy-macro-lens-wide REQ-003). x·y는 사진이 보이는 자리 기준 0..1, level은 흐림 정도 1..10 */
+export type Macro = { readonly on: boolean; readonly x: number; readonly y: number; readonly level: number };
+export const MACRO_LEVELS = 10;
+export const DEFAULT_MACRO: Macro = { on: false, x: 0.5, y: 0.5, level: 6 };
+
+const unit = (v: number, fallback: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback);
+export function clampMacro(macro: Macro): Macro {
+  const level = Number.isFinite(macro.level) ? Math.min(MACRO_LEVELS, Math.max(1, Math.round(macro.level))) : DEFAULT_MACRO.level;
+  return { on: macro.on, x: unit(macro.x, 0.5), y: unit(macro.y, 0.5), level };
+}
+
+/** 렌즈 필터(REQ-004). nd는 어둡게 하는 스톱 수(0은 끔), cpl은 회전 각도(0..90, null은 끔) */
+export type NdStops = 0 | 1 | 2 | 3;
+export type Lens = { readonly nd: NdStops; readonly cpl: number | null; readonly uv: boolean };
+export const DEFAULT_LENS: Lens = { nd: 0, cpl: null, uv: false };
+export const CPL_MAX = 90;
+/** 처음 켰을 때의 값 */
+export const ND_FIRST: NdStops = 2;
+export const CPL_FIRST = 45;
+/** CPL 세기 0..1 */
+export function cplAmount(lens: Lens): number {
+  return lens.cpl === null || !Number.isFinite(lens.cpl) ? 0 : Math.min(CPL_MAX, Math.max(0, lens.cpl)) / CPL_MAX;
+}
+
+/** 와이드 프레임에서 보이는 부분의 위치(REQ-001). −100은 위·왼쪽 끝, 0은 가운데, 100은 아래·오른쪽 끝 */
+export function clampWideOffset(value: number): number {
+  return Number.isFinite(value) ? Math.min(100, Math.max(-100, Math.round(value))) : 0;
+}
+
 export type EditSettings = {
   readonly presetId: PresetId;
   /** 0..100 */
@@ -55,12 +84,15 @@ export type EditSettings = {
   readonly adjust: Adjustments;
   /** 사진 프레임(edit-info-frames REQ-003). 기본 없음 */
   readonly frame: FrameStyle;
+  readonly wideOffset: number;
+  readonly macro: Macro;
+  readonly lens: Lens;
 };
 
 /** 필름을 고를 때와 처음 열 때의 강도(default-intensity REQ-001). 레시피는 값을 강도 100 기준으로 맞춰서 100을 쓴다 */
 export const DEFAULT_INTENSITY = 70;
 
-export const DEFAULT_SETTINGS: EditSettings = { presetId: 'mongrong', intensity: DEFAULT_INTENSITY, effects: DEFAULT_EFFECTS, adjust: DEFAULT_ADJUSTMENTS, frame: 'none' };
+export const DEFAULT_SETTINGS: EditSettings = { presetId: 'mongrong', intensity: DEFAULT_INTENSITY, effects: DEFAULT_EFFECTS, adjust: DEFAULT_ADJUSTMENTS, frame: 'none', wideOffset: 0, macro: DEFAULT_MACRO, lens: DEFAULT_LENS };
 
 /** 원본 비교용(editor-tabs REQ-003): 필터·효과·편집을 모두 뺀 설정 */
 export const ORIGINAL_SETTINGS: EditSettings = {
@@ -69,6 +101,9 @@ export const ORIGINAL_SETTINGS: EditSettings = {
   effects: { grain: false, lightLeak: false, dateStamp: false },
   adjust: DEFAULT_ADJUSTMENTS,
   frame: 'none',
+  wideOffset: 0,
+  macro: DEFAULT_MACRO,
+  lens: DEFAULT_LENS,
 };
 
 export function clampIntensity(value: number): number {
@@ -98,6 +133,8 @@ export function effectiveParams(params: FilmParams, intensity: number): FilmPara
     // 그레인은 강도와 상관없이 필터 고유 값이다(preset-grain REQ-001). 켜고 끄기는 효과 토글이 맡는다
     grain: params.grain,
     grainCells: params.grainCells,
+    edgeBlur: mix(i.edgeBlur, params.edgeBlur, t),
+    leak: mix(i.leak, params.leak, t),
   };
 }
 
@@ -159,6 +196,20 @@ export function finalParams(params: FilmParams, intensity: number, adjust: Adjus
   const out: { -readonly [K in keyof FilmParams]: FilmParams[K] } = { ...base };
   for (const key of TOOL_KEYS) out[TOOL_PARAM[key]] = (shown[key] / 100) * ADJUSTMENT_RANGES[key].scale;
   return out;
+}
+
+/** 토이 필름 가장자리 흐림의 세기(사진 긴 변 대비 흐림 시그마) */
+export const EDGE_BLUR_SHARE = 0.008;
+const MACRO_BLUR_MIN = 0.004;
+const MACRO_BLUR_MAX = 0.025;
+
+/**
+ * 흐린 이미지를 만들 때의 시그마(사진 긴 변 대비). 0이면 흐림이 없어 만들지 않는다.
+ * 접사가 켜져 있으면 단계에 따라, 아니면 필름이 가장자리 흐림을 쓰는 경우에만 고정 값이다.
+ */
+export function blurShare(settings: EditSettings): number {
+  if (settings.macro.on) return MACRO_BLUR_MIN + ((clampMacro(settings.macro).level - 1) / (MACRO_LEVELS - 1)) * (MACRO_BLUR_MAX - MACRO_BLUR_MIN);
+  return effectiveParams(findPreset(settings.presetId).params, settings.intensity).edgeBlur > 0 ? EDGE_BLUR_SHARE : 0;
 }
 
 /** 사진마다 고정된 그레인 시드(0..1). 같은 사진·설정이면 미리보기와 저장 결과의 입자 무늬가 같다(REQ-004) */

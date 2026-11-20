@@ -317,8 +317,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
                   kind="레시피"
                   hint={r.note}
                   selected={matchesRecipe(settings, r)}
-                  onPress={() => update(applyRecipe(r, settings.frame))}
-                  preview={<Preview photo={photo} settings={applyRecipe(r, settings.frame)} stamp={null} fit="cover" onError={onPreviewError} />}
+                  onPress={() => update(applyRecipe(r, settings))}
+                  preview={<Preview photo={photo} settings={applyRecipe(r, settings)} stamp={null} fit="cover" onError={onPreviewError} />}
                 />
               ))}
               </ScrollView>

@@ -2,11 +2,11 @@ import { ADJUSTMENT_RANGES, DEFAULT_SETTINGS, FILM_PRESETS, RECIPES, applyRecipe
 
 // 레시피(recipes REQ-001)
 describe('레시피 데이터', () => {
-  test('필름 16개마다 3개, 총 48개, 이름·설명이 있고 모든 값이 도구 범위 안, 그레인 20 이상(recipes AC-001, recipes-per-film AC-001)', () => {
-    expect(RECIPES).toHaveLength(48);
+  test('필름 19개마다 3개, 총 57개, 이름·설명이 있고 모든 값이 도구 범위 안, 그레인 20 이상(recipes AC-001, recipes-per-film AC-001)', () => {
+    expect(RECIPES).toHaveLength(57);
     for (const p of FILM_PRESETS) expect({ film: p.id, count: recipesFor(p.id).length }).toEqual({ film: p.id, count: 3 });
-    expect(new Set(RECIPES.map((r) => r.id)).size).toBe(48);
-    expect(new Set(RECIPES.map((r) => r.name)).size).toBe(48);
+    expect(new Set(RECIPES.map((r) => r.id)).size).toBe(57);
+    expect(new Set(RECIPES.map((r) => r.name)).size).toBe(57);
     for (const r of RECIPES) {
       expect(r.note.length).toBeGreaterThan(5);
       expect(() => findPreset(r.presetId)).not.toThrow();

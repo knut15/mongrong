@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "toy-macro-lens-wide.tasks.json",
+    "sha256": "e8d5c5ecc67fd5d1cba74493935321e4c60e366b870f26e2dac646fc820aa838"
+  },
+  "workspace": {
+    "root": ".",
+    "exclude": [
+      "toy-macro-lens-wide.execution.json",
+      "toy-macro-lens-wide.execution.json.tmp",
+      "toy-macro-lens-wide.execution.logs",
+      "toy-macro-lens-wide.tasks.json",
+      "toy-macro-lens-wide.execution.md",
+      "toy-macro-lens-wide.review.md",
+      "toy-macro-lens-wide.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "469ae9f0841787d3fd7cedf71318bf192537cf07d249cabb91bd33779c7a2b21",
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "core-types",
+          "command": "pnpm typecheck:core"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T12:24:53+00:00"
+    },
+    "TASK-002": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "definition": "0ff36036841a1e2e6146a56fd7df71dbbf8029184af7b38e3dbe31eb32c2cee6",
+      "checks": [
+        {
+          "label": "infra-tests",
+          "command": "pnpm exec jest --ci tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "app-tests",
+          "command": "pnpm exec jest --ci tests/application",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T12:24:36+00:00"
+    },
+    "TASK-003": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "definition": "eb4f7f6ccede6f692d4f3a3b5b26401d08e119f6896c5133055c61d26a48816a",
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T12:24:36+00:00"
+    },
+    "TASK-004": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "definition": "a6a8b786b45e3b16c9a87356e1cdbb636366c78d46b51522be3523fe525aca4f",
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T12:24:36+00:00"
+    },
+    "TASK-005": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "definition": "f6e4fde663b04cf1ad4f6aa703046d462d9ac3f812a3791318abe360e0336b5c",
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T12:24:36+00:00"
+    },
+    "TASK-006": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-003",
+        "TASK-004",
+        "TASK-005"
+      ],
+      "definition": "2192b981e1dfbd1dd9fdad442b562751e4605dd28579e91705b25cd633266b3d",
+      "checks": [
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T12:24:36+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "domain-tests",
+      "command": "pnpm exec jest --ci tests/domain",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:24:36+00:00",
+      "finished_at": "2026-11-20T12:24:37+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "469ae9f0841787d3fd7cedf71318bf192537cf07d249cabb91bd33779c7a2b21",
+      "check_policy": "2a646e5a1219616d46b5a723327b6f8eb43328800be584b19720a46bb0c38d7f"
+    },
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "core-types",
+      "command": "pnpm typecheck:core",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:24:37+00:00",
+      "finished_at": "2026-11-20T12:24:39+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "469ae9f0841787d3fd7cedf71318bf192537cf07d249cabb91bd33779c7a2b21",
+      "check_policy": "2a646e5a1219616d46b5a723327b6f8eb43328800be584b19720a46bb0c38d7f"
+    },
+    {
+      "id": 3,
+      "task": "TASK-001",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:24:39+00:00",
+      "finished_at": "2026-11-20T12:24:40+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0003-TASK-001.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "469ae9f0841787d3fd7cedf71318bf192537cf07d249cabb91bd33779c7a2b21",
+      "check_policy": "2a646e5a1219616d46b5a723327b6f8eb43328800be584b19720a46bb0c38d7f"
+    },
+    {
+      "id": 4,
+      "task": "TASK-001",
+      "label": "domain-tests",
+      "command": "pnpm exec jest --ci tests/domain",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:24:49+00:00",
+      "finished_at": "2026-11-20T12:24:51+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0004-TASK-001.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "469ae9f0841787d3fd7cedf71318bf192537cf07d249cabb91bd33779c7a2b21",
+      "check_policy": "2a646e5a1219616d46b5a723327b6f8eb43328800be584b19720a46bb0c38d7f"
+    },
+    {
+      "id": 5,
+      "task": "TASK-001",
+      "label": "core-types",
+      "command": "pnpm typecheck:core",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:24:51+00:00",
+      "finished_at": "2026-11-20T12:24:52+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0005-TASK-001.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "469ae9f0841787d3fd7cedf71318bf192537cf07d249cabb91bd33779c7a2b21",
+      "check_policy": "2a646e5a1219616d46b5a723327b6f8eb43328800be584b19720a46bb0c38d7f"
+    },
+    {
+      "id": 6,
+      "task": "TASK-001",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:24:52+00:00",
+      "finished_at": "2026-11-20T12:24:53+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0006-TASK-001.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "469ae9f0841787d3fd7cedf71318bf192537cf07d249cabb91bd33779c7a2b21",
+      "check_policy": "2a646e5a1219616d46b5a723327b6f8eb43328800be584b19720a46bb0c38d7f"
+    }
+  ]
+}

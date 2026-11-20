@@ -27,15 +27,17 @@ export const CAMERA_BOTTOM = 0.13;
 export const WIDE_ASPECT = 16 / 9;
 export const WIDE_BAR = 0.22;
 
-function cover(source: Size, box: Box): Box {
+/** offset(−100..100): 남는 길이 안에서 보이는 부분의 위치. −100이면 원본의 위·왼쪽 끝이 보인다 */
+function cover(source: Size, box: Box, offset: number): Box {
   const scale = Math.max(box.width / source.width, box.height / source.height);
   const width = source.width * scale;
   const height = source.height * scale;
-  return { x: box.x + (box.width - width) / 2, y: box.y + (box.height - height) / 2, width, height };
+  const t = 1 + (Number.isFinite(offset) ? Math.min(100, Math.max(-100, offset)) : 0) / 100;
+  return { x: box.x + ((box.width - width) / 2) * t, y: box.y + ((box.height - height) / 2) * t, width, height };
 }
 
 /** photo: 사진을 그릴 크기(저장이면 exportSize 결과, 미리보기면 원본 비율의 아무 크기) */
-export function frameLayout(frame: FrameStyle, photo: Size): FrameLayout {
+export function frameLayout(frame: FrameStyle, photo: Size, wideOffset = 0): FrameLayout {
   const { width: w, height: h } = photo;
   if (frame === 'camera') {
     const m = Math.round(w * CAMERA_MARGIN);
@@ -47,10 +49,27 @@ export function frameLayout(frame: FrameStyle, photo: Size): FrameLayout {
     const ph = Math.round(w / WIDE_ASPECT);
     const bar = Math.round(w * WIDE_BAR);
     const rect = { x: 0, y: bar, width: w, height: ph };
-    return { size: { width: w, height: ph + bar * 2 }, photo: rect, image: cover(photo, rect), caption: null };
+    return { size: { width: w, height: ph + bar * 2 }, photo: rect, image: cover(photo, rect, wideOffset), caption: null };
   }
   const rect = { x: 0, y: 0, width: w, height: h };
   return { size: photo, photo: rect, image: rect, caption: null };
+}
+
+/** 와이드 프레임에서 사진을 옮길 수 있는 방향과 길이(photo 크기 단위). 옮길 곳이 없으면 null(toy-macro-lens-wide REQ-001) */
+export function wideSlack(photo: Size): { readonly axis: 'vertical' | 'horizontal'; readonly length: number } | null {
+  const l = frameLayout('wide', photo);
+  const v = l.image.height - l.photo.height;
+  const h = l.image.width - l.photo.width;
+  if (v >= 1) return { axis: 'vertical', length: v };
+  return h >= 1 ? { axis: 'horizontal', length: h } : null;
+}
+
+/** 프레임까지 포함한 결과를 상자 안에 맞춘 배치(contain). 미리보기와 그 위에 겹치는 조작(접사 패드, 와이드 끌기)이 함께 쓴다 */
+export function fitFrame(frame: FrameStyle, photo: Size, box: Size, wideOffset = 0): { readonly layout: FrameLayout; readonly origin: { readonly x: number; readonly y: number } } {
+  const unit = frameLayout(frame, photo);
+  const scale = Math.min(box.width / unit.size.width, box.height / unit.size.height);
+  const layout = frameLayout(frame, { width: photo.width * scale, height: photo.height * scale }, wideOffset);
+  return { layout, origin: { x: (box.width - layout.size.width) / 2, y: (box.height - layout.size.height) / 2 } };
 }
 
 export type FrameCaption = {

@@ -85,7 +85,7 @@ describe('설정의 프레임(REQ-003)', () => {
   });
   test('레시피를 적용해도 넘겨받은 프레임을 유지하고, 레시피 일치 판단은 프레임을 보지 않는다', () => {
     const recipe = RECIPES[0];
-    const applied = applyRecipe(recipe, 'wide');
+    const applied = applyRecipe(recipe, { frame: 'wide' });
     expect(applied.frame).toBe('wide');
     expect(matchesRecipe(applied, recipe)).toBe(true);
     expect(matchesRecipe({ ...applied, frame: 'camera' }, recipe)).toBe(true);
