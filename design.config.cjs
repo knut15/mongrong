@@ -38,6 +38,7 @@ module.exports = {
       { id: 'toast', states: ['shown'] },
       { id: 'page-dots', states: ['first', 'last'] },
       { id: 'dot-map', states: ['located', 'no-location'] },
+      { id: 'choice-group', states: ['first', 'last'] },
     ],
   },
 };

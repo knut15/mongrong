@@ -39,7 +39,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-20T10:21:18+00:00"
+      "updated_at": "2026-11-20T10:23:06+00:00"
     },
     "TASK-002": {
       "status": "verified",
@@ -72,7 +72,7 @@
       "updated_at": "2026-11-20T10:21:18+00:00"
     },
     "TASK-003": {
-      "status": "pending",
+      "status": "verified",
       "depends_on": [
         "TASK-001"
       ],
@@ -99,7 +99,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-20T08:30:03+00:00"
+      "updated_at": "2026-11-20T10:23:06+00:00"
     },
     "TASK-004": {
       "status": "pending",
@@ -336,6 +336,132 @@
       "result": "exit 0",
       "log": "edit-info-frames.execution.logs/0010-TASK-001.log",
       "fingerprint": "git:bb27fa2c95a507cefe0ae1c3c67721f74ca741dff73df37a85df877dfc1aa38e",
+      "task_definition": "6975235e102e9f918c38e758c65824fb0a18a1e6c65002272e35ffcbb30399db",
+      "check_policy": "2a646e5a1219616d46b5a723327b6f8eb43328800be584b19720a46bb0c38d7f"
+    },
+    {
+      "id": 11,
+      "task": "TASK-003",
+      "label": "screen-tests",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T10:22:46+00:00",
+      "finished_at": "2026-11-20T10:22:49+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "edit-info-frames.execution.logs/0011-TASK-003.log",
+      "fingerprint": "git:9b9f7ac4ffbbdb426afd89c4ce46124237958e32a8bdbe49d16ff0d89db35605",
+      "task_definition": "585f737c8bae9c23075e55eab8eaa9f20255fdaa8d5ac7b88678c7bb2f168d9e",
+      "check_policy": "cd00076a2319516b452bfddeaa55f5b7af2db0df86f69188bb08a97059361a5c"
+    },
+    {
+      "id": 12,
+      "task": "TASK-003",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T10:22:49+00:00",
+      "finished_at": "2026-11-20T10:22:50+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "edit-info-frames.execution.logs/0012-TASK-003.log",
+      "fingerprint": "git:9b9f7ac4ffbbdb426afd89c4ce46124237958e32a8bdbe49d16ff0d89db35605",
+      "task_definition": "585f737c8bae9c23075e55eab8eaa9f20255fdaa8d5ac7b88678c7bb2f168d9e",
+      "check_policy": "cd00076a2319516b452bfddeaa55f5b7af2db0df86f69188bb08a97059361a5c"
+    },
+    {
+      "id": 13,
+      "task": "TASK-003",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T10:22:50+00:00",
+      "finished_at": "2026-11-20T10:22:53+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "edit-info-frames.execution.logs/0013-TASK-003.log",
+      "fingerprint": "git:9b9f7ac4ffbbdb426afd89c4ce46124237958e32a8bdbe49d16ff0d89db35605",
+      "task_definition": "585f737c8bae9c23075e55eab8eaa9f20255fdaa8d5ac7b88678c7bb2f168d9e",
+      "check_policy": "cd00076a2319516b452bfddeaa55f5b7af2db0df86f69188bb08a97059361a5c"
+    },
+    {
+      "id": 14,
+      "task": "TASK-003",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T10:22:53+00:00",
+      "finished_at": "2026-11-20T10:22:55+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "edit-info-frames.execution.logs/0014-TASK-003.log",
+      "fingerprint": "git:9b9f7ac4ffbbdb426afd89c4ce46124237958e32a8bdbe49d16ff0d89db35605",
+      "task_definition": "585f737c8bae9c23075e55eab8eaa9f20255fdaa8d5ac7b88678c7bb2f168d9e",
+      "check_policy": "cd00076a2319516b452bfddeaa55f5b7af2db0df86f69188bb08a97059361a5c"
+    },
+    {
+      "id": 15,
+      "task": "TASK-001",
+      "label": "domain-tests",
+      "command": "pnpm exec jest --ci tests/domain",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T10:23:03+00:00",
+      "finished_at": "2026-11-20T10:23:04+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "edit-info-frames.execution.logs/0015-TASK-001.log",
+      "fingerprint": "git:9b9f7ac4ffbbdb426afd89c4ce46124237958e32a8bdbe49d16ff0d89db35605",
+      "task_definition": "6975235e102e9f918c38e758c65824fb0a18a1e6c65002272e35ffcbb30399db",
+      "check_policy": "2a646e5a1219616d46b5a723327b6f8eb43328800be584b19720a46bb0c38d7f"
+    },
+    {
+      "id": 16,
+      "task": "TASK-001",
+      "label": "core-types",
+      "command": "pnpm typecheck:core",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T10:23:04+00:00",
+      "finished_at": "2026-11-20T10:23:05+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "edit-info-frames.execution.logs/0016-TASK-001.log",
+      "fingerprint": "git:9b9f7ac4ffbbdb426afd89c4ce46124237958e32a8bdbe49d16ff0d89db35605",
+      "task_definition": "6975235e102e9f918c38e758c65824fb0a18a1e6c65002272e35ffcbb30399db",
+      "check_policy": "2a646e5a1219616d46b5a723327b6f8eb43328800be584b19720a46bb0c38d7f"
+    },
+    {
+      "id": 17,
+      "task": "TASK-001",
+      "label": "arch",
+      "command": "pnpm arch:check",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T10:23:05+00:00",
+      "finished_at": "2026-11-20T10:23:06+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "edit-info-frames.execution.logs/0017-TASK-001.log",
+      "fingerprint": "git:9b9f7ac4ffbbdb426afd89c4ce46124237958e32a8bdbe49d16ff0d89db35605",
       "task_definition": "6975235e102e9f918c38e758c65824fb0a18a1e6c65002272e35ffcbb30399db",
       "check_policy": "2a646e5a1219616d46b5a723327b6f8eb43328800be584b19720a46bb0c38d7f"
     }

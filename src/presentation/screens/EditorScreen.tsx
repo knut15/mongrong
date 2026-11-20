@@ -26,9 +26,10 @@ import {
   type AdjustmentKey,
   type EditSettings,
   type Effects,
+  type FrameStyle,
   type GeoPoint,
 } from '../../domain';
-import { Button, DotMap, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
+import { Button, ChoiceGroup, DotMap, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
 import { space, touch } from '../theme/tokens';
 import { useThemedStyles, type Palette } from '../theme';
 import { CAMERA_UNAVAILABLE_MESSAGE, problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
@@ -70,6 +71,13 @@ const EFFECTS: { key: keyof Effects; label: string }[] = [
   { key: 'grain', label: '그레인' },
   { key: 'lightLeak', label: '빛샘' },
   { key: 'dateStamp', label: '날짜' },
+];
+
+/** 사진 프레임(edit-info-frames REQ-003) */
+const FRAMES: { key: FrameStyle; label: string }[] = [
+  { key: 'none', label: '없음' },
+  { key: 'camera', label: '카메라' },
+  { key: 'wide', label: '와이드' },
 ];
 
 type Tab = 'filter' | 'effect' | 'edit';
@@ -281,8 +289,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
                   kind="레시피"
                   hint={r.note}
                   selected={matchesRecipe(settings, r)}
-                  onPress={() => update(applyRecipe(r))}
-                  preview={<Preview photo={photo} settings={applyRecipe(r)} stamp={null} fit="cover" onError={onPreviewError} />}
+                  onPress={() => update(applyRecipe(r, settings.frame))}
+                  preview={<Preview photo={photo} settings={applyRecipe(r, settings.frame)} stamp={null} fit="cover" onError={onPreviewError} />}
                 />
               ))}
               </ScrollView>
@@ -295,10 +303,13 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
       ) : null}
 
       {tab === 'effect' ? (
-        <View style={[styles.panel, styles.toggles]}>
-          {EFFECTS.map((e) => (
-            <Toggle key={e.key} label={e.label} value={settings.effects[e.key]} onChange={(v) => update({ effects: { ...settings.effects, [e.key]: v } })} />
-          ))}
+        <View style={styles.effectPanel}>
+          <View style={styles.toggles}>
+            {EFFECTS.map((e) => (
+              <Toggle key={e.key} label={e.label} value={settings.effects[e.key]} onChange={(v) => update({ effects: { ...settings.effects, [e.key]: v } })} />
+            ))}
+          </View>
+          <ChoiceGroup label="프레임" options={FRAMES} selected={settings.frame} onSelect={(frame) => update({ frame })} />
         </View>
       ) : null}
 
@@ -381,7 +392,8 @@ const makeStyles = (color: Palette) =>
   row: { flexGrow: 0 },
   rowContent: { gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
   panel: { paddingHorizontal: space.lg, paddingBottom: space.sm },
-  toggles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingTop: space.md },
+  effectPanel: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.sm, gap: space.md },
+  toggles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   toolRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   toolSlider: { flex: 1 },
   actions: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.sm },

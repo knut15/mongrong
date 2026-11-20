@@ -744,3 +744,22 @@ describe('정보 페이지(photo-info)', () => {
     expect(screen.getByText('2026.10.03 15:20 · 24mm · f/1.8 · 1/120s · ISO 64')).toBeTruthy();
   });
 });
+
+describe('프레임 선택(edit-info-frames AC-005)', () => {
+  test('이펙트 탭에서 와이드를 고르면 다른 필름·레시피로 바꿔도 유지되고, 저장 요청에 들어간다', async () => {
+    const deps = await editor();
+    await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
+    expect(screen.getByRole('radio', { name: '없음' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+    expect(screen.getByRole('radio', { name: '와이드' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('tab', { name: '필터' }));
+    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    await fireEvent.press(screen.getAllByRole('button', { name: /레시피$/ })[0]);
+    expect(screen.getAllByRole('button', { name: /레시피$/ })[0]).toBeSelected();
+    await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
+    expect(screen.getByRole('radio', { name: '와이드' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(deps.renderer.requests[0].settings.frame).toBe('wide');
+  });
+});
