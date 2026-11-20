@@ -1,0 +1,117 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/sentry-connect.md",
+    "sha256": "058e0037fcbf97fb21f6e99b443575fb042349ac6b652127bd1c4610ea2532a4",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-004"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "시험 에러 도착 확인과 시험 코드 제거",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "사용자가 Sentry 화면에서 시험 에러 도착을 확인",
+        "시험 코드 제거",
+        "DSN이 git 추적 파일에 없음"
+      ],
+      "verification": [
+        "Sentry 프로젝트 화면(사용자 확인)",
+        "Sentry 정적 검사, pnpm check, pnpm test:ci"
+      ],
+      "checks": [
+        {
+          "label": "unit-sentry",
+          "command": "pnpm exec jest --ci tests/infrastructure/sentry.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "sentry-guard",
+          "command": "node ~/.claude/skills/sentry-observability/scripts/check-sentry-setup.mjs --root .",
+          "require_output": "Sentry guard: OK"
+        },
+        {
+          "label": "no-dsn",
+          "command": "! git grep -n -e 'ingest.us.sentry.io' -e 'Sentry 연결 시험' -- src app.config.ts app.json"
+        },
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "스택 프레임 파일 이름을 지우지 않기",
+      "requirements": [
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "프레임 filename 유지, 프레임 밖 파일 이름은 지움",
+        "회귀 테스트가 고치기 전 실패",
+        "수정 빌드 이벤트가 원본 파일·줄로 보임"
+      ],
+      "verification": [
+        "jest sentry 회귀 테스트",
+        "sentry_issues.py event로 프레임 확인"
+      ],
+      "checks": [
+        {
+          "label": "unit-sentry",
+          "command": "pnpm exec jest --ci tests/infrastructure/sentry.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "sentry-guard",
+          "command": "node ~/.claude/skills/sentry-observability/scripts/check-sentry-setup.mjs --root .",
+          "require_output": "Sentry guard: OK"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

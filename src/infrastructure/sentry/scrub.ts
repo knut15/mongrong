@@ -23,8 +23,11 @@ export function scrubValue(value: unknown, depth = 0): unknown {
   }
   if (Array.isArray(value)) return value.map((v) => scrubValue(v, depth + 1));
   if (value && typeof value === 'object') {
+    // 스택 프레임의 파일 이름은 앱 번들 경로라 남겨야 소스맵이 붙는다(sentry-connect REQ-002). 값 안의 사진·기기 경로는 위에서 지운다
+    const frame = 'lineno' in value || 'colno' in value || 'in_app' in value;
+    const keep = (k: string) => frame && (k === 'filename' || k === 'abs_path');
     return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, SENSITIVE_KEY.test(k) ? '[filtered]' : scrubValue(v, depth + 1)]),
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, SENSITIVE_KEY.test(k) && !keep(k) ? '[filtered]' : scrubValue(v, depth + 1)]),
     );
   }
   return value;

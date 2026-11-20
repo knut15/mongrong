@@ -18,6 +18,17 @@ test('사진 위치(photo-map AC-002)는 보고에 남지 않는다', () => {
   expect(text).not.toContain('126.5312');
 });
 
+test('스택 프레임 파일 이름은 남기고, 프레임 밖 사진 파일 이름은 지운다(sentry-connect AC-003)', () => {
+  const event = {
+    server_name: 'x',
+    exception: { values: [{ stacktrace: { frames: [{ filename: 'app:///main.jsbundle', abs_path: 'app:///main.jsbundle', lineno: 1, colno: 1137601, in_app: true }] } }] },
+    extra: { fileName: 'IMG_0001.JPG' },
+  };
+  const out = scrubEvent(event);
+  expect(out.exception.values[0].stacktrace.frames[0]).toMatchObject({ filename: 'app:///main.jsbundle', abs_path: 'app:///main.jsbundle' });
+  expect(JSON.stringify(out)).not.toContain('IMG_0001');
+});
+
 describe('scrubEvent(AC-018)', () => {
   const event = {
     message: 'decode failed for file:///var/mobile/Containers/Data/Application/AB/tmp/IMG_0001.JPG from kim@example.com',

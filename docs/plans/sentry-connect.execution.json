@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "sentry-connect.tasks.json",
+    "sha256": "191810f2750baaece094c108fa933613f556288f4f8e3ed5b684f19551c20cb7"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/sentry-connect.execution.json",
+      "docs/plans/sentry-connect.execution.json.tmp",
+      "docs/plans/sentry-connect.execution.logs",
+      "docs/plans/sentry-connect.tasks.json",
+      "docs/plans/sentry-connect.execution.md",
+      "docs/plans/sentry-connect.review.md",
+      "docs/plans/sentry-connect.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "in_progress",
+      "depends_on": [
+        "TASK-002"
+      ],
+      "definition": "af734d1fe63384a2b454164ee833ff2928b18e01952bb82938dfce8719deee1a",
+      "checks": [
+        {
+          "label": "unit-sentry",
+          "command": "pnpm exec jest --ci tests/infrastructure/sentry.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "sentry-guard",
+          "command": "node ~/.claude/skills/sentry-observability/scripts/check-sentry-setup.mjs --root .",
+          "require_output": "Sentry guard: OK"
+        },
+        {
+          "label": "no-dsn",
+          "command": "! git grep -n -e 'ingest.us.sentry.io' -e 'Sentry 연결 시험' -- src app.config.ts app.json"
+        },
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T01:58:50+00:00"
+    },
+    "TASK-002": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "3eca7be895c6de3e23ed06a8d504c866ee825608dde92835489ade19134b1178",
+      "checks": [
+        {
+          "label": "unit-sentry",
+          "command": "pnpm exec jest --ci tests/infrastructure/sentry.test.ts",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "sentry-guard",
+          "command": "node ~/.claude/skills/sentry-observability/scripts/check-sentry-setup.mjs --root .",
+          "require_output": "Sentry guard: OK"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T02:01:32+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-002",
+      "label": "unit-sentry",
+      "command": "pnpm exec jest --ci tests/infrastructure/sentry.test.ts",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T01:59:03+00:00",
+      "finished_at": "2026-11-20T01:59:04+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "sentry-connect.execution.logs/0001-TASK-002.log",
+      "fingerprint": "git:ef2216e039691687a14f087ce6690e5e225a28151b538791ac839c07577e4f8e",
+      "task_definition": "3eca7be895c6de3e23ed06a8d504c866ee825608dde92835489ade19134b1178",
+      "check_policy": "e715d5fc0cd15e28dedb968b60c2bc2456b5c8368fba925d89a7f302e1594a34"
+    },
+    {
+      "id": 2,
+      "task": "TASK-002",
+      "label": "sentry-guard",
+      "command": "node ~/.claude/skills/sentry-observability/scripts/check-sentry-setup.mjs --root .",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T01:59:04+00:00",
+      "finished_at": "2026-11-20T01:59:04+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Sentry guard: OK",
+      "passed": true,
+      "result": "exit 0",
+      "log": "sentry-connect.execution.logs/0002-TASK-002.log",
+      "fingerprint": "git:ef2216e039691687a14f087ce6690e5e225a28151b538791ac839c07577e4f8e",
+      "task_definition": "3eca7be895c6de3e23ed06a8d504c866ee825608dde92835489ade19134b1178",
+      "check_policy": "e715d5fc0cd15e28dedb968b60c2bc2456b5c8368fba925d89a7f302e1594a34"
+    },
+    {
+      "id": 3,
+      "task": "TASK-002",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T01:59:04+00:00",
+      "finished_at": "2026-11-20T01:59:07+00:00",
+      "exit_code": 2,
+      "timed_out": false,
+      "require_output": null,
+      "passed": false,
+      "result": "exit 2",
+      "log": "sentry-connect.execution.logs/0003-TASK-002.log",
+      "fingerprint": "git:ef2216e039691687a14f087ce6690e5e225a28151b538791ac839c07577e4f8e",
+      "task_definition": "3eca7be895c6de3e23ed06a8d504c866ee825608dde92835489ade19134b1178",
+      "check_policy": "e715d5fc0cd15e28dedb968b60c2bc2456b5c8368fba925d89a7f302e1594a34"
+    },
+    {
+      "id": 4,
+      "task": "TASK-002",
+      "label": "unit-sentry",
+      "command": "pnpm exec jest --ci tests/infrastructure/sentry.test.ts",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T01:59:17+00:00",
+      "finished_at": "2026-11-20T01:59:18+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "sentry-connect.execution.logs/0004-TASK-002.log",
+      "fingerprint": "git:d567d1a57ffb45767f18c07f9eeb9333392772534eda699b049e692b4cdcfe44",
+      "task_definition": "3eca7be895c6de3e23ed06a8d504c866ee825608dde92835489ade19134b1178",
+      "check_policy": "e715d5fc0cd15e28dedb968b60c2bc2456b5c8368fba925d89a7f302e1594a34"
+    },
+    {
+      "id": 5,
+      "task": "TASK-002",
+      "label": "sentry-guard",
+      "command": "node ~/.claude/skills/sentry-observability/scripts/check-sentry-setup.mjs --root .",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T01:59:18+00:00",
+      "finished_at": "2026-11-20T01:59:18+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Sentry guard: OK",
+      "passed": true,
+      "result": "exit 0",
+      "log": "sentry-connect.execution.logs/0005-TASK-002.log",
+      "fingerprint": "git:d567d1a57ffb45767f18c07f9eeb9333392772534eda699b049e692b4cdcfe44",
+      "task_definition": "3eca7be895c6de3e23ed06a8d504c866ee825608dde92835489ade19134b1178",
+      "check_policy": "e715d5fc0cd15e28dedb968b60c2bc2456b5c8368fba925d89a7f302e1594a34"
+    },
+    {
+      "id": 6,
+      "task": "TASK-002",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T01:59:18+00:00",
+      "finished_at": "2026-11-20T01:59:20+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "sentry-connect.execution.logs/0006-TASK-002.log",
+      "fingerprint": "git:d567d1a57ffb45767f18c07f9eeb9333392772534eda699b049e692b4cdcfe44",
+      "task_definition": "3eca7be895c6de3e23ed06a8d504c866ee825608dde92835489ade19134b1178",
+      "check_policy": "e715d5fc0cd15e28dedb968b60c2bc2456b5c8368fba925d89a7f302e1594a34"
+    }
+  ]
+}
