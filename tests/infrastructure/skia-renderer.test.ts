@@ -57,7 +57,12 @@ jest.mock('@shopify/react-native-skia', () => {
     ImageFormat: { JPEG: 3 },
     MipmapMode: { None: 0 },
     TileMode: { Clamp: 0 },
-    matchFont: ({ fontSize }: { fontSize: number }) => ({ measureText: (t: string) => ({ width: t.length * fontSize * 0.5 }) }),
+    // 글자 하나 폭 = 크기의 절반. 실제 Skia처럼 measureText는 끝의 띄어쓰기를 빼고 잰다
+    matchFont: ({ fontSize }: { fontSize: number }) => ({
+      measureText: (t: string) => ({ width: t.trimEnd().length * fontSize * 0.5 }),
+      getGlyphIDs: (t: string) => Array.from(t, () => 1),
+      getGlyphWidths: (ids: number[]) => ids.map(() => fontSize * 0.5),
+    }),
     Skia: {
       Data: { fromURI: async (uri: string) => ({ uri }) },
       Image: {
@@ -218,6 +223,9 @@ describe('프레임 저장(edit-info-frames AC-008)', () => {
     expect(mockRects[1]).toMatchObject(layout.photo);
     expect(mockTexts.map((t) => t.text)).toEqual(['Shot on ', 'iPhone 18 Pro', '24mm  f/1.8  1/120s  ISO 64']);
     for (const t of mockTexts) expect(t.y).toBeGreaterThan(layout.photo.y + layout.photo.height);
+    // 모델 이름은 "Shot on "의 띄어쓰기 폭까지 지나서 시작한다(붙어 나오던 결함의 회귀)
+    const [lead, strong] = mockTexts;
+    expect(strong.x - lead.x).toBeCloseTo('Shot on '.length * ((layout.caption!.height * 0.2) / 2));
   });
 
   test('와이드 프레임: 16:9 사진 자리와 위아래 흰 여백, 글자 없음', async () => {

@@ -7,7 +7,7 @@ import { ADJUSTMENT_RANGES, DEFAULT_ADJUSTMENTS, findPreset, toolValues, type Ad
 import { font, line, radius, space, touch } from '../theme/tokens';
 import { useThemedStyles, usePalette, type Palette } from '../theme';
 
-// 편집 내역 페이지(edit-info-frames REQ-002). 지금 사진을 흐리게 깔고 바꾼 값만 보여 준다.
+// 편집 내역 페이지(edit-info-frames REQ-002). 지금 사진을 흐리게 깔고 지금 필름에 적용된 도구 7개 값을 모두 보여 준다.
 // 다이얼·눈금은 이 화면에서만 쓰는 읽기 전용 그림이라 공통 컴포넌트로 두지 않는다.
 
 /** 이 페이지가 쓰는 미리보기 속성. EditorScreen의 PreviewProps와 맞는다(서로 import하면 순환이 된다) */
@@ -48,10 +48,8 @@ export function EditSummary({ photo, settings, tools, effects, frames, Preview, 
   const preset = findPreset(settings.presetId);
   const shown = toolValues(preset.params, settings.intensity, settings.adjust);
   const base = toolValues(preset.params, settings.intensity, DEFAULT_ADJUSTMENTS);
-  const changed = tools.filter((t) => settings.adjust[t.key] !== 0);
   const onEffects = effects.filter((e) => settings.effects[e.key]);
   const frame = settings.frame === 'none' ? null : frames.find((f) => f.key === settings.frame)!.label;
-  const empty = changed.length === 0 && onEffects.length === 0 && frame === null;
 
   return (
     <View style={styles.page}>
@@ -65,7 +63,7 @@ export function EditSummary({ photo, settings, tools, effects, frames, Preview, 
         <Text style={styles.header}>
           {preset.name} · 강도 {settings.intensity}
         </Text>
-        {changed.map((t) => (
+        {tools.map((t) => (
           <ToolDial key={t.key} tool={t} tools={tools} value={Math.round(shown[t.key])} base={Math.round(base[t.key])} />
         ))}
         {onEffects.length || frame ? (
@@ -78,7 +76,6 @@ export function EditSummary({ photo, settings, tools, effects, frames, Preview, 
             {frame ? <Text style={styles.chip}>프레임 {frame}</Text> : null}
           </View>
         ) : null}
-        {empty ? <Text style={styles.empty}>조정한 값이 없어요</Text> : null}
       </ScrollView>
     </View>
   );
@@ -201,5 +198,4 @@ const makeStyles = (color: Palette) =>
       paddingVertical: space.xs,
       overflow: 'hidden',
     },
-    empty: { color: color.onScrim, fontSize: font.size.body, backgroundColor: color.scrim, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.sm, overflow: 'hidden' },
   });

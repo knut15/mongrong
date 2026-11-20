@@ -28,19 +28,21 @@ export type FilmPreviewProps = {
 
 // 미리보기 1개와 썸네일 16개가 줄인 이미지 하나를 나눠 쓴다
 const images = latestCache(loadPreviewImage);
-function useImage(uri: string, onError: ((error: unknown) => void) | undefined): SkImage | null {
-  const [image, setImage] = useState<SkImage | null>(null);
+/** 불러온 이미지와 그 이미지의 사진. 다른 사진을 고르면 새 이미지가 올 때까지 이전 사진을 그 사진의 정보(프레임 글자)와 함께 그린다 */
+type Loaded = { image: SkImage; photo: Photo };
+function useImage(photo: Photo, onError: ((error: unknown) => void) | undefined): Loaded | null {
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
   useEffect(() => {
     let live = true;
-    images.get(uri).then(
-      (i) => live && setImage(i),
+    images.get(photo.uri).then(
+      (image) => live && setLoaded({ image, photo }),
       (error: unknown) => live && onError?.(error),
     );
     return () => {
       live = false;
     };
-  }, [uri, onError]);
-  return image;
+  }, [photo, onError]);
+  return loaded;
 }
 
 function fitRect(image: SkImage, box: { width: number; height: number }, fit: 'contain' | 'cover'): Rect {
@@ -60,11 +62,15 @@ function fittedFrame(settings: EditSettings, photo: Photo, image: SkImage, box: 
 }
 
 export function FilmPreview({ photo, settings, stamp, accessibilityLabel, fit = 'contain', split = null, onError, blur = 0 }: FilmPreviewProps) {
-  const image = useImage(photo.uri, onError);
+  const loaded = useImage(photo, onError);
   const [box, setBox] = useState({ width: 0, height: 0 });
-  const seed = useMemo(() => grainSeed(photo.id), [photo.id]);
+  // 그레인 무늬도 그리는 이미지의 사진 기준(저장 결과와 같게)
+  const shownId = loaded?.photo.id ?? photo.id;
+  const seed = useMemo(() => grainSeed(shownId), [shownId]);
   const drawn = useMemo(() => {
-    if (!image || !box.width || !box.height) return { picture: null, error: null };
+    if (!loaded || !box.width || !box.height) return { picture: null, error: null };
+    // 프레임 글자는 그리는 이미지의 사진 정보로 쓴다(새 사진을 불러오는 동안 글자만 먼저 바뀌지 않게)
+    const { image, photo: shown } = loaded;
     try {
       const picture = createPicture((canvas) => {
         if (blur > 0) {
@@ -73,7 +79,7 @@ export function FilmPreview({ photo, settings, stamp, accessibilityLabel, fit = 
           canvas.saveLayer(soft);
         }
         // 프레임은 큰 미리보기(contain)에만 그린다. 썸네일(cover)과 원본 비교는 사진만(edit-info-frames 비범위)
-        if (split == null && fit === 'contain') drawFramed(canvas, { image, settings, grainSeed: seed, stamp, ...fittedFrame(settings, photo, image, box) });
+        if (split == null && fit === 'contain') drawFramed(canvas, { image, settings, grainSeed: seed, stamp, ...fittedFrame(settings, shown, image, box) });
         else {
           const drawing = { image, settings, grainSeed: seed, stamp, rect: fitRect(image, box, fit) };
           if (split == null) drawFilm(canvas, drawing);
@@ -85,7 +91,7 @@ export function FilmPreview({ photo, settings, stamp, accessibilityLabel, fit = 
     } catch (error) {
       return { picture: null, error };
     }
-  }, [image, box, settings, seed, stamp, fit, split, blur, photo]);
+  }, [loaded, box, settings, seed, stamp, fit, split, blur]);
   useEffect(() => {
     if (drawn.error) onError?.(drawn.error);
   }, [drawn.error, onError]);

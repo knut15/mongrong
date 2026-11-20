@@ -2,7 +2,7 @@
   "version": 3,
   "prd": {
     "path": "../prd/edit-info-frames.md",
-    "sha256": "61b89b9fc0ba7a9449a0ceacf1ebaad4778770f0c66344604a94159c5f4a3744",
+    "sha256": "bd9a4517144da7f74c157ab85349bb0c93e8b65f366a0b5fac72d4672ed67ca8",
     "id_prefixes": [
       "REQ",
       "AC"
@@ -196,7 +196,7 @@
       ],
       "completion_criteria": [
         "사진→편집 내역→지도, 점 3개(지도 없으면 2개)",
-        "바꾼 조정·효과·프레임만 표시, 없으면 안내"
+        "지금 필름에 적용된 도구 7개 값([편집] 탭 숫자)·켠 효과·프레임 표시"
       ],
       "verification": [
         "화면 테스트"

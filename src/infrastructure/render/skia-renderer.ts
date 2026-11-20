@@ -8,6 +8,7 @@ import {
   TileMode,
   matchFont,
   type SkCanvas,
+  type SkFont,
   type SkImage,
   type SkRuntimeEffect,
 } from '@shopify/react-native-skia';
@@ -86,6 +87,11 @@ export function drawFramed(canvas: SkCanvas, d: FramedDrawing): void {
   if (layout.caption && d.caption) drawCaption(canvas, shift(layout.caption, origin), d.caption);
 }
 
+/** 글자가 차지하는 폭(advance). measureText는 글자 모양의 경계만 재서 끝의 띄어쓰기를 빼므로 쓰지 않는다 */
+function advance(font: SkFont, text: string): number {
+  return font.getGlyphWidths(font.getGlyphIDs(text)).reduce((sum, w) => sum + w, 0);
+}
+
 function drawCaption(canvas: SkCanvas, box: Rect, caption: FrameCaption): void {
   const place = captionPlacement(box, caption.detail !== null);
   const font = (fontSize: number, fontWeight: (typeof FRAME_WEIGHT)[keyof typeof FRAME_WEIGHT]) => matchFont({ fontFamily: FRAME_FONT_FAMILY, fontSize, fontWeight });
@@ -93,8 +99,8 @@ function drawCaption(canvas: SkCanvas, box: Rect, caption: FrameCaption): void {
   ink.setColor(Skia.Color(FRAME_INK));
   const lead = font(place.titleSize, FRAME_WEIGHT.lead);
   const strong = font(place.titleSize, FRAME_WEIGHT.strong);
-  const leadWidth = lead.measureText(caption.lead).width;
-  const strongWidth = caption.strong ? strong.measureText(caption.strong).width : 0;
+  const leadWidth = advance(lead, caption.lead);
+  const strongWidth = caption.strong ? advance(strong, caption.strong) : 0;
   let x = box.x + (box.width - leadWidth - strongWidth) / 2;
   canvas.drawText(caption.lead, x, place.titleBaseline, ink, lead);
   x += leadWidth;
@@ -103,7 +109,7 @@ function drawCaption(canvas: SkCanvas, box: Rect, caption: FrameCaption): void {
     const detail = font(place.detailSize, FRAME_WEIGHT.detail);
     const muted = Skia.Paint();
     muted.setColor(Skia.Color(FRAME_INK_MUTED));
-    canvas.drawText(caption.detail, box.x + (box.width - detail.measureText(caption.detail).width) / 2, place.detailBaseline, muted, detail);
+    canvas.drawText(caption.detail, box.x + (box.width - advance(detail, caption.detail)) / 2, place.detailBaseline, muted, detail);
   }
 }
 

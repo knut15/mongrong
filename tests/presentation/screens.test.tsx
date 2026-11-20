@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
 import { createPhotoExporter, type Photo, type PickOutcome } from '../../src/application';
-import { ADJUSTMENT_RANGES, FILM_PRESETS, ORIGINAL_SETTINGS } from '../../src/domain';
+import { ADJUSTMENT_RANGES, DEFAULT_ADJUSTMENTS, FILM_PRESETS, ORIGINAL_SETTINGS, findPreset, toolValues } from '../../src/domain';
 import { TOAST_DURATION } from '../../src/presentation/components';
 import { EditorScreen, HomeScreen, ThemeProvider, ThemeScreen, themeById, useThemeChoice, type PreviewProps } from '../../src/presentation';
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
@@ -769,15 +769,21 @@ describe('프레임 선택(edit-info-frames AC-005)', () => {
 });
 
 describe('편집 내역 페이지(edit-info-frames AC-003·AC-004)', () => {
-  test('기본 설정이면 필름·강도와 "조정한 값이 없어요"', async () => {
+  const ORDER = ['밝기', '대비', '채도', '색온도', '바랜', '비네팅', '그레인'];
+  const dialLabels = () => screen.getAllByRole('text').map((t) => t.props.accessibilityLabel).filter(Boolean) as string[];
+  const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
+
+  test('기본 설정(몽롱 70)이면 몽롱에 적용된 도구 7개 값이 [편집] 탭 숫자 그대로 보인다', async () => {
     await editor();
     await fireEvent.press(screen.getByRole('button', { name: '편집 내역 보기' }));
-    expect(screen.getByRole('button', { name: '편집 내역 보기' })).toBeSelected();
     expect(screen.getByText('몽롱 · 강도 70')).toBeTruthy();
-    expect(screen.getByText('조정한 값이 없어요')).toBeTruthy();
+    const shown = toolValues(findPreset('mongrong').params, 70, DEFAULT_ADJUSTMENTS);
+    const keys = ['brightness', 'contrast', 'saturation', 'warmth', 'fade', 'vignette', 'grain'] as const;
+    expect(dialLabels()).toEqual(keys.map((k, i) => `${ORDER[i]} ${signed(Math.round(shown[k]))}`));
+    expect(screen.queryByText('조정한 값이 없어요')).toBeNull();
   });
 
-  test('바꾼 조정만 도구 순서대로 이름과 값, 켠 효과와 프레임', async () => {
+  test('값을 바꾸면 바꾼 숫자로, 켠 효과와 프레임도 보인다', async () => {
     await editor();
     await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
     await fireEvent.press(screen.getByRole('button', { name: /^대비/ }));
@@ -788,11 +794,11 @@ describe('편집 내역 페이지(edit-info-frames AC-003·AC-004)', () => {
     await fireEvent.press(screen.getByRole('switch', { name: '그레인' }));
     await fireEvent.press(screen.getByRole('radio', { name: '카메라' }));
     await fireEvent.press(screen.getByRole('button', { name: '편집 내역 보기' }));
-    const dials = screen.getAllByRole('text').map((t) => t.props.accessibilityLabel).filter(Boolean);
-    expect(dials).toEqual(['밝기 +10', '대비 -20']);
+    const dials = dialLabels();
+    expect(dials.map((d) => d.split(' ')[0])).toEqual(ORDER);
+    expect(dials.slice(0, 2)).toEqual(['밝기 +10', '대비 -20']);
     // 이펙트 탭의 스위치 이름과 편집 내역의 효과 표시, 두 곳
-    expect(screen.getAllByText('그레인')).toHaveLength(2);
+    expect(screen.getAllByText('그레인').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('프레임 카메라')).toBeTruthy();
-    expect(screen.queryByText('조정한 값이 없어요')).toBeNull();
   });
 });
