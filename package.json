@@ -62,12 +62,40 @@
   },
   "private": true,
   "jest": {
-    "preset": "jest-expo",
-    "roots": [
-      "<rootDir>/tests"
-    ],
-    "testPathIgnorePatterns": [
-      "/node_modules/"
+    "projects": [
+      {
+        "displayName": "app",
+        "preset": "jest-expo",
+        "roots": [
+          "<rootDir>/tests"
+        ],
+        "testPathIgnorePatterns": [
+          "/node_modules/",
+          "<rootDir>/tests/architecture/blocking.test.ts",
+          "<rootDir>/tests/infrastructure/film-shader.test.ts"
+        ]
+      },
+      {
+        "displayName": "node",
+        "testEnvironment": "node",
+        "roots": [
+          "<rootDir>/tests"
+        ],
+        "testMatch": [
+          "<rootDir>/tests/architecture/blocking.test.ts",
+          "<rootDir>/tests/infrastructure/film-shader.test.ts"
+        ],
+        "transform": {
+          "\\.[jt]sx?$": [
+            "babel-jest",
+            {
+              "presets": [
+                "babel-preset-expo"
+              ]
+            }
+          ]
+        }
+      }
     ]
   }
 }

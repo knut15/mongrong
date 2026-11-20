@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/cloud-jest-node-env.md",
+    "sha256": "7783956af2891278f9574d4d5bf497daf91f38ed9099f911b952353002250827",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "jest 설정을 app·node 프로젝트로 나누기",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "node 프로젝트에서 두 파일 23개 통과, Expo 지연 전역 없음",
+        "pnpm check·pnpm test:ci 통과, 228개(바꾸기 전과 같음)",
+        "클라우드에서 두 파일 통과"
+      ],
+      "verification": [
+        "jest --selectProjects node",
+        "pnpm check, pnpm test:ci",
+        "진단용 1회 예약 작업"
+      ],
+      "checks": [
+        {
+          "label": "node-project",
+          "command": "pnpm exec jest --ci --selectProjects node",
+          "require_output": "Tests:\\s+23 passed, 23 total",
+          "timeout": 900
+        },
+        {
+          "label": "check-all",
+          "command": "pnpm check"
+        },
+        {
+          "label": "test-all",
+          "command": "pnpm test:ci",
+          "require_output": "Tests:\\s+228 passed, 228 total",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}
