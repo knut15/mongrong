@@ -1,5 +1,4 @@
-import type { FrameStyle } from './frame';
-import { DEFAULT_ADJUSTMENTS, deltaFor, type Adjustments, type AdjustmentKey, type EditSettings } from './film-params';
+import { DEFAULT_ADJUSTMENTS, DEFAULT_LENS, DEFAULT_MACRO, deltaFor, type Adjustments, type AdjustmentKey, type EditSettings } from './film-params';
 import { findPreset, type PresetId } from './preset';
 
 // 레시피(recipes REQ-001): 베이스 필터 + [편집]에 보이는 최종값 7개.
@@ -92,6 +91,18 @@ export const RECIPES: readonly Recipe[] = [
   r('sea-glass', '바다 유리', '바닷물과 유리의 투명한 느낌', 'sea', [16, -12, 18, -14, 10, 2, 25]),
   r('wave-sound', '파도 소리', '선명한 파란 바다', 'sea', [6, 16, 24, -28, 2, 10, 30]),
   r('cloudy-sea', '흐린 바다', '회색빛 차분한 바다', 'sea', [-6, -14, -28, -20, 30, 12, 50]),
+  // 토이 컬러
+  r('toy-plastic', '플라스틱 렌즈', '탁하고 진한 장난감 카메라의 기본 느낌', 'toyColor', [6, 60, -24, 18, 20, 100, 83]),
+  r('toy-flea', '벼룩시장', '따뜻하게 바랜 주말 풍경', 'toyColor', [14, 30, -34, 34, 40, 80, 70]),
+  r('toy-tunnel', '터널 끝', '가장자리가 깊게 어두운 거리', 'toyColor', [-12, 84, -10, 6, 8, 100, 90]),
+  // 토이 흑백
+  r('toy-newsprint', '신문 사진', '거칠고 진한 흑백 거리', 'toyMono', [-6, 90, -100, 0, 10, 100, 90]),
+  r('toy-fog', '안개 낀 아침', '부드럽게 뜬 회색 흑백', 'toyMono', [16, 40, -100, 0, 45, 70, 75]),
+  r('toy-shadow', '그림자놀이', '어둡고 깊은 흑백 그림자', 'toyMono', [-20, 70, -100, 0, 4, 100, 83]),
+  // 토이 크로스
+  r('toy-lime', '라임 소다', '청록과 노랑이 진한 크로스 현상', 'toyCross', [10, 80, 60, -16, 6, 90, 60]),
+  r('toy-arcade', '오락실', '어둡고 색이 튀는 밤의 불빛', 'toyCross', [-12, 90, 80, -30, 2, 100, 80]),
+  r('toy-poolside', '낡은 수영장', '밝고 바랜 청록빛 물가', 'toyCross', [18, 50, 20, -24, 30, 70, 50]),
 ];
 
 /** 그 필름의 레시피(화면은 고른 필름의 레시피만 보여 준다. recipes-per-film REQ-002) */
@@ -102,15 +113,23 @@ export function recipesFor(presetId: PresetId): readonly Recipe[] {
 const KEYS = Object.keys(DEFAULT_ADJUSTMENTS) as AdjustmentKey[];
 
 /** 레시피를 적용한 설정: 베이스 필터, 강도 100, 효과 3개 모두 끔(effects-off), [편집]에 레시피 값이 보이도록 델타 계산.
- *  레시피의 그레인 값은 사용자가 [이펙트]에서 그레인을 켜면 보인다. 프레임은 레시피가 아니라 지금 고른 값을 넘겨받는다(edit-info-frames REQ-003) */
-export function applyRecipe(recipe: Recipe, frame: FrameStyle = 'none'): EditSettings {
+ *  레시피의 그레인 값은 사용자가 [이펙트]에서 그레인을 켜면 보인다.
+ *  프레임·와이드 위치·접사·렌즈 필터는 레시피가 아니라 지금 고른 값(keep)을 유지한다(edit-info-frames REQ-003, toy-macro-lens-wide) */
+export type KeptSettings = Partial<Pick<EditSettings, 'frame' | 'wideOffset' | 'macro' | 'lens'>>;
+export function applyRecipe(recipe: Recipe, keep: KeptSettings = {}): EditSettings {
   const params = findPreset(recipe.presetId).params;
   const adjust = { ...DEFAULT_ADJUSTMENTS };
   for (const key of KEYS) adjust[key] = deltaFor(params, 100, key, recipe.values[key]);
-  return { presetId: recipe.presetId, intensity: 100, effects: { grain: false, lightLeak: false, dateStamp: false }, adjust, frame };
+  return { presetId: recipe.presetId, intensity: 100, effects: { grain: false, lightLeak: false, dateStamp: false },
+    adjust,
+    frame: keep.frame ?? 'none',
+    wideOffset: keep.wideOffset ?? 0,
+    macro: keep.macro ?? DEFAULT_MACRO,
+    lens: keep.lens ?? DEFAULT_LENS,
+  };
 }
 
-/** 지금 설정이 그 레시피를 적용한 그대로인지(선택 표시용). 프레임은 보지 않는다 */
+/** 지금 설정이 그 레시피를 적용한 그대로인지(선택 표시용). 프레임·와이드 위치·접사·렌즈 필터는 보지 않는다 */
 export function matchesRecipe(settings: EditSettings, recipe: Recipe): boolean {
   const applied = applyRecipe(recipe);
   return (

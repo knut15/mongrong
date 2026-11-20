@@ -4,6 +4,7 @@ import {
   FilterMode,
   ImageFormat,
   MipmapMode,
+  PaintStyle,
   Skia,
   TileMode,
   matchFont,
@@ -15,7 +16,7 @@ import {
 import { File, Paths } from 'expo-file-system';
 
 import type { PhotoRenderer, RenderRequest } from '../../application';
-import { EXPORT_JPEG_QUALITY, ORIGINAL_SETTINGS, captionPlacement, frameCaption, frameLayout, previewSize, type EditSettings, type FrameCaption, type FrameLayout } from '../../domain';
+import { EXPORT_JPEG_QUALITY, ORIGINAL_SETTINGS, blurShare, captionPlacement, frameCaption, frameLayout, previewSize, type EditSettings, type FrameCaption, type FrameLayout } from '../../domain';
 import { STAMP_COLOR, dateStampRects } from './date-stamp-geometry';
 import { filmShaderSource } from './film-shader';
 import { FRAME_FONT_FAMILY, FRAME_INK, FRAME_INK_MUTED, FRAME_PAPER, FRAME_WEIGHT } from './frame-style';
@@ -39,17 +40,22 @@ export type FilmDrawing = {
   readonly rect: Rect;
   /** 원본 전체가 놓일 자리. 없으면 rect. rect보다 크면 바깥이 잘린다(와이드 프레임) */
   readonly imageRect?: Rect;
+  /** 흐리게 만들어 둔 같은 사진(makeBlurred). 흐림이 없으면 null이고 원본을 대신 넘긴다 */
+  readonly blurred?: SkImage | null;
 };
 
 export function drawFilm(canvas: SkCanvas, d: FilmDrawing): void {
   const { rect, image } = d;
   const place = d.imageRect ?? rect;
-  const m = Skia.Matrix();
-  m.translate(place.x, place.y);
-  m.scale(place.width / image.width(), place.height / image.height());
-  const child = image.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, FilterMode.Linear, MipmapMode.None, m);
+  // 원본과 흐린 이미지(크기가 다를 수 있다)를 같은 자리에 놓는다
+  const placed = (img: SkImage) => {
+    const m = Skia.Matrix();
+    m.translate(place.x, place.y);
+    m.scale(place.width / img.width(), place.height / img.height());
+    return img.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, FilterMode.Linear, MipmapMode.None, m);
+  };
   const paint = Skia.Paint();
-  paint.setShader(filmEffect().makeShaderWithChildren(flattenUniforms(filmUniforms(d.settings, d.grainSeed, rect)), [child]));
+  paint.setShader(filmEffect().makeShaderWithChildren(flattenUniforms(filmUniforms(d.settings, d.grainSeed, rect)), [placed(image), placed(d.blurred ?? image)]));
   canvas.drawRect(Skia.XYWHRect(rect.x, rect.y, rect.width, rect.height), paint);
 
   if (d.stamp) {
@@ -70,7 +76,12 @@ export type FramedDrawing = Omit<FilmDrawing, 'rect' | 'imageRect'> & {
   /** 결과 안에서 프레임 전체의 왼쪽 위 */
   readonly origin: { readonly x: number; readonly y: number };
   readonly caption: FrameCaption | null;
+  /** 와이드 위치를 끄는 동안의 안내선 색. 잘려 나갈 부분을 옅게 보여 주고 남는 자리에 테두리를 그린다. 저장에는 쓰지 않는다 */
+  readonly cropGuide?: string | null;
 };
+
+const GUIDE_GHOST_ALPHA = 0.35;
+const GUIDE_LINE = 1.5;
 
 const shift = (r: Rect, o: { x: number; y: number }): Rect => ({ x: r.x + o.x, y: r.y + o.y, width: r.width, height: r.height });
 
@@ -83,7 +94,23 @@ export function drawFramed(canvas: SkCanvas, d: FramedDrawing): void {
     paper.setColor(Skia.Color(FRAME_PAPER));
     canvas.drawRect(Skia.XYWHRect(origin.x, origin.y, layout.size.width, layout.size.height), paper);
   }
-  drawFilm(canvas, { ...d, rect: shift(layout.photo, origin), imageRect: shift(layout.image, origin) });
+  const photo = shift(layout.photo, origin);
+  const whole = shift(layout.image, origin);
+  if (d.cropGuide) {
+    const ghost = Skia.Paint();
+    ghost.setAlphaf(GUIDE_GHOST_ALPHA);
+    canvas.saveLayer(ghost);
+    drawFilm(canvas, { ...d, stamp: null, rect: whole, imageRect: whole });
+    canvas.restore();
+  }
+  drawFilm(canvas, { ...d, rect: photo, imageRect: whole });
+  if (d.cropGuide) {
+    const line = Skia.Paint();
+    line.setColor(Skia.Color(d.cropGuide));
+    line.setStyle(PaintStyle.Stroke);
+    line.setStrokeWidth(GUIDE_LINE);
+    canvas.drawRect(Skia.XYWHRect(photo.x, photo.y, photo.width, photo.height), line);
+  }
   if (layout.caption && d.caption) drawCaption(canvas, shift(layout.caption, origin), d.caption);
 }
 
@@ -115,7 +142,7 @@ function drawCaption(canvas: SkCanvas, box: Rect, caption: FrameCaption): void {
 
 /** 사진의 프레임 배치와 글자. 카메라 프레임이 아니면 글자는 null */
 export function framePlan(settings: EditSettings, photo: { camera: Parameters<typeof frameCaption>[0]; exifDate: string | null }, size: { width: number; height: number }) {
-  const layout = frameLayout(settings.frame, size);
+  const layout = frameLayout(settings.frame, size, settings.wideOffset);
   return { layout, caption: layout.caption ? frameCaption(photo.camera, photo.exifDate) : null };
 }
 
@@ -156,6 +183,26 @@ export async function loadPreviewImage(uri: string): Promise<SkImage> {
   return small;
 }
 
+/**
+ * 흐린 사진(toy-macro-lens-wide). share는 사진 긴 변 대비 흐림 시그마(도메인 blurShare)이고 0이면 만들지 않는다.
+ * 미리보기 크기(긴 변 1600 이하)로 줄여서 흐리게 한다. 흐린 그림에는 고해상도 정보가 없어 저장에도 이 크기를 쓴다.
+ */
+export function makeBlurred(image: SkImage, share: number): SkImage | null {
+  if (!(share > 0)) return null;
+  const size = previewSize({ width: image.width(), height: image.height() });
+  const surface = Skia.Surface.MakeOffscreen(size.width, size.height) ?? Skia.Surface.Make(size.width, size.height);
+  if (!surface) return null;
+  const sigma = share * Math.max(size.width, size.height);
+  const soft = Skia.Paint();
+  soft.setImageFilter(Skia.ImageFilter.MakeBlur(sigma, sigma, TileMode.Clamp, null));
+  const canvas = surface.getCanvas();
+  canvas.saveLayer(soft);
+  canvas.drawImageRect(image, Skia.XYWHRect(0, 0, image.width(), image.height()), Skia.XYWHRect(0, 0, size.width, size.height), Skia.Paint());
+  canvas.restore();
+  surface.flush();
+  return surface.makeImageSnapshot().makeNonTextureImage();
+}
+
 export class SkiaPhotoRenderer implements PhotoRenderer {
   async render(request: RenderRequest): Promise<{ uri: string }> {
     // request.size는 사진 부분 크기다. 프레임이 있으면 결과는 그보다 크다(edit-info-frames REQ-006)
@@ -169,6 +216,7 @@ export class SkiaPhotoRenderer implements PhotoRenderer {
       settings: request.settings,
       grainSeed: request.grainSeed,
       stamp: request.stamp,
+      blurred: makeBlurred(image, blurShare(request.settings)),
       layout,
       origin: { x: 0, y: 0 },
       caption,

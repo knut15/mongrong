@@ -1,5 +1,5 @@
 // 디자인 토큰 원본(docs/design-contract.md). 화면·컴포넌트는 literal 대신 이 값을 쓴다.
-// 방향: 어두운 필름 카메라 바디 위에 사진이 놓인 느낌. 강조색은 날짜 각인의 주황.
+// 방향: 어두운 필름 카메라 바디 위에 사진이 놓인 느낌. 강조색은 라벤더(밝은 보라, 2026-11-20 주황에서 변경).
 // 색은 테마마다 다르다: palettes.ts
 
 import { MONGRONG_PALETTE } from './palettes';

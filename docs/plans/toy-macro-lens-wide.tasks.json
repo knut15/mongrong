@@ -1,0 +1,325 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/toy-macro-lens-wide.md",
+    "sha256": "45c0bf5392a8dbc9037137ba946f35d502b71d9792a0c5b10f397ad64b54e198",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-004",
+        "AC-005"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "acceptance_criteria": [
+        "AC-006",
+        "AC-007",
+        "AC-008"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "acceptance_criteria": [
+        "AC-009",
+        "AC-010",
+        "AC-011"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "acceptance_criteria": [
+        "AC-012"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "acceptance_criteria": [
+        "AC-013",
+        "AC-014"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "설정·배치·필름·레시피 계산(도메인)",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-004"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "EditSettings에 wideOffset·macro·lens가 있고 기본·원본 값은 꺼짐",
+        "frameLayout이 와이드 위치만큼 사진 자리를 옮기고 범위 밖 값은 끝으로 자름",
+        "필름 19개와 필름마다 레시피 3개",
+        "applyRecipe가 와이드 위치·접사·렌즈 필터를 유지"
+      ],
+      "verification": [
+        "tests/domain 전체 통과: 와이드 위치, 필름 19개, 레시피, blurShare"
+      ],
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "core-types",
+          "command": "pnpm typecheck:core"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "셰이더와 그리기: 렌즈 필터·흐림·토이·안내선(렌더)",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004"
+      ],
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-005",
+        "AC-008",
+        "AC-009",
+        "AC-010",
+        "AC-011"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "렌즈 필터와 흐림이 모두 꺼지면 입력과 픽셀 차 1/255 이하",
+        "접사 초점 자리는 선명하고 먼 자리는 흐림",
+        "저장 경로가 흐린 이미지를 둘째 자식으로 넘기고 와이드 위치대로 그림"
+      ],
+      "verification": [
+        "tests/infrastructure/film-shader.test.ts가 CanvasKit으로 실제 SkSL을 그려 픽셀 확인",
+        "tests/infrastructure/skia-renderer.test.ts가 저장 경로의 그리기 호출 확인"
+      ],
+      "checks": [
+        {
+          "label": "infra-tests",
+          "command": "pnpm exec jest --ci tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "app-tests",
+          "command": "pnpm exec jest --ci tests/application",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "와이드 끌기·위치 눈금과 토이 필름 칩(화면)",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "와이드일 때 사진 영역 끌기와 위치 눈금이 설정을 바꿈",
+        "끄는 동안만 안내선 색을 미리보기에 넘김",
+        "토이 3종 칩에 새 표시"
+      ],
+      "verification": [
+        "tests/presentation/screens.test.tsx의 와이드 위치·필름 19개 테스트 통과",
+        "디자인 케이스 preset-chip 새 상태 통과"
+      ],
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ]
+    },
+    {
+      "id": "TASK-004",
+      "title": "접사 패드와 흐림 정도 게이지(화면)",
+      "requirements": [
+        "REQ-003",
+        "REQ-006"
+      ],
+      "acceptance_criteria": [
+        "AC-006",
+        "AC-007",
+        "AC-013"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "FocusPad·StepGauge 공통 컴포넌트와 디자인 케이스",
+        "접사를 켜고 이펙트 탭일 때만 패드가 보임",
+        "끌기·누르기·스크린리더 동작이 초점 위치를 바꿈"
+      ],
+      "verification": [
+        "tests/presentation/screens.test.tsx의 접사 테스트 통과",
+        "디자인 케이스 focus-pad·step-gauge 통과"
+      ],
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ]
+    },
+    {
+      "id": "TASK-005",
+      "title": "렌즈 필터 조작과 편집 내역 표시(화면)",
+      "requirements": [
+        "REQ-004",
+        "REQ-005"
+      ],
+      "acceptance_criteria": [
+        "AC-011",
+        "AC-012"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "ND·CPL·UV 토글과 ND 단계·CPL 회전 조작이 설정을 바꿈",
+        "편집 내역에 켠 접사·렌즈 필터가 보임",
+        "원본 보기는 접사·렌즈 필터 없는 설정"
+      ],
+      "verification": [
+        "tests/presentation/screens.test.tsx의 렌즈 필터·편집 내역 테스트 통과"
+      ],
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ]
+    },
+    {
+      "id": "TASK-006",
+      "title": "시뮬레이터 확인과 전체 검사",
+      "requirements": [
+        "REQ-006"
+      ],
+      "acceptance_criteria": [
+        "AC-013",
+        "AC-014"
+      ],
+      "depends_on": [
+        "TASK-003",
+        "TASK-004",
+        "TASK-005"
+      ],
+      "completion_criteria": [
+        "pnpm verify 통과",
+        "시뮬레이터 캡처를 docs/verify에 두고 직접 확인",
+        "CLAUDE.md의 CI 기록 갱신"
+      ],
+      "verification": [
+        "pnpm verify 통과 출력",
+        "iPhone 18 Pro 시뮬레이터 캡처를 열어 시안과 대조하고 실행 기록에 적음"
+      ],
+      "checks": [
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

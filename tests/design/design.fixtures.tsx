@@ -1,11 +1,11 @@
-import { fireEvent, type RenderResult } from '@testing-library/react-native';
+import { act, fireEvent, type RenderResult } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
 import { color, font, space, touch } from '../../src/presentation/theme/tokens';
 import { MAP_CREDIT } from '../../src/presentation/components/DotMap';
-import { Button, ChoiceGroup, DotMap, HoldToCompare, IconButton, PageDots, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton } from '../../src/presentation/components';
+import { Button, ChoiceGroup, DotMap, FocusPad, FOCUS_PAD_REST_MS, HoldToCompare, IconButton, PageDots, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton, StepGauge, ShareButton } from '../../src/presentation/components';
 import { themeById } from '../../src/presentation/theme';
 
 // design.config.cjs의 케이스·상태별 렌더와 실제 동작 확인(design-states.test.tsx가 실행한다).
@@ -14,7 +14,7 @@ const onPress = jest.fn();
 const onChange = jest.fn();
 const PAGES = [{ key: 'photo', label: '사진 보기' }, { key: 'map', label: '정보 보기' }] as const;
 const FRAMES = [{ key: 'none', label: '없음' }, { key: 'camera', label: '카메라' }, { key: 'wide', label: '와이드' }] as const;
-const TABS = [{ key: 'filter', label: '필터' }, { key: 'effect', label: '이펙트' }, { key: 'edit', label: '편집' }] as const;
+const TABS = [{ key: 'filter', label: 'Filter' }, { key: 'effect', label: 'Effect' }, { key: 'edit', label: 'Edit' }] as const;
 
 export const fixtures: Record<string, Record<string, Fixture>> = {
   button: {
@@ -82,10 +82,24 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
       render: () => <IntensitySlider value={0} onChange={onChange} />,
       expect: (s) => expect(s.getByTestId('intensity-value')).toHaveTextContent('0'),
     },
+    accessory: {
+      // 편집 도구 카드: 이름 글자 없이 값만, 오른쪽 위에 되돌리기
+      render: () => <IntensitySlider label="대비" accessibilityLabel="대비 값" min={-100} max={100} value={-21} onChange={onChange} accessory={<IconButton icon="arrow.counterclockwise" label="되돌리기" onPress={onPress} />} />,
+      expect: async (s) => {
+        expect(s.getByTestId('intensity-value')).toHaveTextContent('-21');
+        expect(s.queryByText('대비')).toBeNull();
+        expect(s.getByLabelText('대비 값').props.accessibilityValue).toMatchObject({ min: -100, max: 100, now: -21 });
+        onPress.mockClear();
+        await fireEvent.press(s.getByRole('button', { name: '되돌리기' }));
+        expect(onPress).toHaveBeenCalledTimes(1);
+      },
+    },
     mid: {
       render: () => <IntensitySlider value={50} onChange={onChange} />,
       expect: async (s) => {
         expect(s.getByTestId('intensity-value')).toHaveTextContent('50');
+        // 이름 글자는 화면에 두지 않는다(tab-polish REQ-002)
+        expect(s.queryByText('강도')).toBeNull();
         const slider = s.getByLabelText('강도');
         expect(slider.props.accessibilityValue).toMatchObject({ min: 0, max: 100, now: 50 });
         onChange.mockClear();
@@ -102,6 +116,13 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
     },
   },
   'preset-chip': {
+    new: {
+      render: () => <PresetChip name="토이 컬러" selected={false} isNew onPress={onPress} />,
+      expect: (s) => {
+        expect(s.getByText('새')).toHaveStyle({ color: color.onAccent });
+        expect(s.getByRole('button', { name: '토이 컬러 필름' }).props.accessibilityHint).toBe('새로 추가된 필름');
+      },
+    },
     recipe: {
       render: () => <PresetChip name="노을 편지" kind="레시피" hint="주황빛 노을을 선명하게" selected onPress={onPress} />,
       expect: (s) => {
@@ -126,6 +147,100 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         onPress.mockClear();
         await fireEvent.press(c);
         expect(onPress).toHaveBeenCalledTimes(1);
+      },
+    },
+  },
+  'focus-pad': {
+    active: {
+      render: () => <FocusPad x={0.5} y={0.5} onChange={onChange} />,
+      expect: async (s) => {
+        const pad = s.getByRole('adjustable', { name: '초점 위치' });
+        await fireEvent(pad, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 200 } } });
+        expect(pad.props.accessibilityValue).toEqual({ text: '가로 50%, 세로 50%' });
+        // 사용자 지정 불투명도: 흰 점 0.4, 둘레 링 0.2
+        expect(s.getByTestId('focus-pad-dot')).toHaveStyle({ opacity: 0.4, backgroundColor: color.onScrim });
+        expect(s.getByTestId('focus-pad-ring')).toHaveStyle({ opacity: 0.2, borderColor: color.onScrim });
+        // 누른 자리가 초점이 되고, 끌면 손가락을 따라간다
+        onChange.mockClear();
+        await fireEvent(pad, 'responderGrant', { nativeEvent: { locationX: 75, locationY: 150, pageX: 100, pageY: 400 } });
+        expect(onChange).toHaveBeenLastCalledWith(0.25, 0.75);
+        await fireEvent(pad, 'responderMove', { nativeEvent: { pageX: 250, pageY: 350 } });
+        expect(onChange).toHaveBeenLastCalledWith(0.75, 0.5);
+        await fireEvent(pad, 'responderMove', { nativeEvent: { pageX: 900, pageY: -900 } });
+        expect(onChange).toHaveBeenLastCalledWith(1, 0);
+        // 스크린리더 동작
+        onChange.mockClear();
+        for (const actionName of ['increment', 'decrement', 'up', 'down']) await fireEvent(pad, 'accessibilityAction', { nativeEvent: { actionName } });
+        expect(onChange.mock.calls.map(([x, y]) => [Math.round(x * 100), Math.round(y * 100)])).toEqual([[55, 50], [45, 50], [50, 45], [50, 55]]);
+      },
+    },
+    resting: {
+      render: () => <FocusPad x={0.2} y={0.8} onChange={onChange} />,
+      expect: async (s) => {
+        jest.useFakeTimers();
+        try {
+          const pad = s.getByTestId('focus-pad');
+          await fireEvent(pad, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 200 } } });
+          await fireEvent(pad, 'responderGrant', { nativeEvent: { locationX: 10, locationY: 10, pageX: 10, pageY: 10 } });
+          await fireEvent(pad, 'responderRelease', { nativeEvent: {} });
+          expect(pad).not.toHaveStyle({ opacity: 0.35 });
+          await act(async () => { jest.advanceTimersByTime(FOCUS_PAD_REST_MS); });
+          expect(pad).toHaveStyle({ opacity: 0.35 });
+          // 다시 누르면 또렷해진다
+          await fireEvent(pad, 'responderGrant', { nativeEvent: { locationX: 10, locationY: 10, pageX: 10, pageY: 10 } });
+          expect(pad).not.toHaveStyle({ opacity: 0.35 });
+        } finally {
+          jest.useRealTimers();
+        }
+      },
+    },
+  },
+  'step-gauge': {
+    min: {
+      render: () => <StepGauge label="흐림 정도" value={1} onChange={onChange} />,
+      expect: async (s) => {
+        expect(s.getByRole('button', { name: '흐림 정도 줄이기' })).toBeDisabled();
+        expect(s.getAllByTestId('step-on')).toHaveLength(1);
+        onChange.mockClear();
+        await fireEvent.press(s.getByRole('button', { name: '흐림 정도 늘리기' }));
+        expect(onChange).toHaveBeenCalledWith(2);
+      },
+    },
+    mid: {
+      render: () => <StepGauge label="흐림 정도" value={6} onChange={onChange} />,
+      expect: async (s) => {
+        const gauge = s.getByRole('adjustable', { name: '흐림 정도' });
+        expect(gauge.props.accessibilityValue).toEqual({ min: 1, max: 10, now: 6, text: '6단계' });
+        expect(s.getAllByTestId('step-on')).toHaveLength(6);
+        // 이름 글자 없이 단계 숫자만 가운데에(tab-polish REQ-002)
+        expect(s.getByTestId('step-value')).toHaveTextContent('6');
+        expect(s.queryByText('흐림 정도')).toBeNull();
+        expect(s.getAllByTestId('step-off')).toHaveLength(4);
+        onChange.mockClear();
+        await fireEvent(gauge, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+        await fireEvent(gauge, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+        await fireEvent.press(s.getByRole('button', { name: '흐림 정도 줄이기' }));
+        expect(onChange.mock.calls.map((c) => c[0])).toEqual([7, 5, 5]);
+        for (const name of ['흐림 정도 줄이기', '흐림 정도 늘리기']) expect(s.getByRole('button', { name })).toHaveStyle({ width: touch.min, height: touch.min });
+        // 눈금을 누르면 그 자리의 단계, 좌우로 끌면 손가락을 따라가고 끝에서 멈춘다
+        await fireEvent(gauge, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 270, height: 44 } } });
+        onChange.mockClear();
+        await fireEvent(gauge, 'responderGrant', { nativeEvent: { locationX: 0, pageX: 60 } });
+        await fireEvent(gauge, 'responderMove', { nativeEvent: { pageX: 60 + 90 } });
+        await fireEvent(gauge, 'responderMove', { nativeEvent: { pageX: 60 + 270 } });
+        await fireEvent(gauge, 'responderMove', { nativeEvent: { pageX: 900 } });
+        // 값이 6으로 고정된 렌더라 같은 단계(6)는 알리지 않는다: 1, 4, 10, 10
+        expect(onChange.mock.calls.map((c) => c[0])).toEqual([1, 4, 10, 10]);
+      },
+    },
+    max: {
+      render: () => <StepGauge label="흐림 정도" value={10} onChange={onChange} />,
+      expect: async (s) => {
+        expect(s.getByRole('button', { name: '흐림 정도 늘리기' })).toBeDisabled();
+        expect(s.queryAllByTestId('step-off')).toHaveLength(0);
+        onChange.mockClear();
+        await fireEvent(s.getByRole('adjustable', { name: '흐림 정도' }), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+        expect(onChange).not.toHaveBeenCalled();
       },
     },
   },
@@ -158,20 +273,67 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
       render: () => <TabBar tabs={TABS} selected="filter" onSelect={onChange} />,
       expect: async (s) => {
         // 탭 막대는 접근성 요소로 묶지 않는다(묶으면 안의 탭을 하나씩 고를 수 없다). iOS에서 탭으로 읽히는 tabbar 역할을 부모에서 확인한다
-        expect(s.getByRole('tab', { name: '필터' }).parent?.props.accessibilityRole).toBe('tabbar');
-        expect(s.getByRole('tab', { name: '필터' })).toBeSelected();
-        expect(s.getByRole('tab', { name: '편집' })).not.toBeSelected();
-        // 선택된 탭 칸은 강조색을 아주 옅게 깐다
-        expect(s.getByRole('tab', { name: '필터' })).toHaveStyle({ backgroundColor: color.selectedTint });
-        expect(s.getByRole('tab', { name: '편집' })).not.toHaveStyle({ backgroundColor: color.selectedTint });
+        expect(s.getByRole('tab', { name: 'Filter' }).parent?.props.accessibilityRole).toBe('tabbar');
+        expect(s.getByRole('tab', { name: 'Filter' })).toBeSelected();
+        expect(s.getByRole('tab', { name: 'Edit' })).not.toBeSelected();
+        // 선택된 탭 칸만 밝은 바탕으로 띄운다(tab-polish REQ-001)
+        expect(s.getByRole('tab', { name: 'Filter' })).toHaveStyle({ backgroundColor: color.surfaceRaised });
+        expect(s.getByRole('tab', { name: 'Edit' })).not.toHaveStyle({ backgroundColor: color.surfaceRaised });
         onChange.mockClear();
-        await fireEvent.press(s.getByRole('tab', { name: '편집' }));
+        await fireEvent.press(s.getByRole('tab', { name: 'Edit' }));
         expect(onChange).toHaveBeenCalledWith('edit');
       },
     },
     last: {
       render: () => <TabBar tabs={TABS} selected="edit" onSelect={onChange} />,
-      expect: (s) => expect(s.getByRole('tab', { name: '편집' })).toBeSelected(),
+      expect: (s) => expect(s.getByRole('tab', { name: 'Edit' })).toBeSelected(),
+    },
+    small: {
+      // 필름·레시피 전환: 내용 폭만 차지하고, 낮은 칸은 hitSlop으로 44pt를 채운다
+      render: () => <TabBar size="small" tabs={[{ key: 'presets', label: '필름' }, { key: 'recipes', label: '레시피' }]} selected="presets" onSelect={onChange} />,
+      expect: async (s) => {
+        const film = s.getByRole('tab', { name: '필름' });
+        expect(film).toBeSelected();
+        const { minHeight } = StyleSheet.flatten(film.props.style) as { minHeight: number };
+        const slop = film.props.hitSlop as { top: number; bottom: number };
+        expect(minHeight + slop.top + slop.bottom).toBeGreaterThanOrEqual(touch.min);
+        onChange.mockClear();
+        await fireEvent.press(s.getByRole('tab', { name: '레시피' }));
+        expect(onChange).toHaveBeenCalledWith('recipes');
+      },
+    },
+  },
+  'share-button': {
+    enabled: {
+      render: () => <ShareButton label="공유" onPress={onPress} />,
+      expect: async (s) => {
+        const b = s.getByRole('button', { name: '공유' });
+        const { width, height } = StyleSheet.flatten(b.props.style) as { width: number; height: number };
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(touch.min);
+        onPress.mockClear();
+        await fireEvent.press(b);
+        expect(onPress).toHaveBeenCalledTimes(1);
+      },
+    },
+    loading: {
+      render: () => <ShareButton label="공유" loading onPress={onPress} />,
+      expect: async (s) => {
+        const b = s.getByRole('button', { name: '공유' });
+        expect(b).toBeBusy();
+        onPress.mockClear();
+        await fireEvent.press(b);
+        expect(onPress).not.toHaveBeenCalled();
+      },
+    },
+    disabled: {
+      render: () => <ShareButton label="공유" disabled onPress={onPress} />,
+      expect: async (s) => {
+        const b = s.getByRole('button', { name: '공유' });
+        expect(b).toBeDisabled();
+        onPress.mockClear();
+        await fireEvent.press(b);
+        expect(onPress).not.toHaveBeenCalled();
+      },
     },
   },
   'tool-button': {
@@ -191,7 +353,30 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
     },
     changed: {
       render: () => <ToolButton label="채도" icon="drop" selected={false} changed onPress={onPress} />,
-      expect: (s) => expect(s.getByRole('button', { name: '채도, 조정됨' })).toBeTruthy(),
+      expect: (s) => {
+        expect(s.getByRole('button', { name: '채도, 조정됨' })).toBeTruthy();
+        expect(s.getByTestId('tile-dot-on')).toHaveStyle({ backgroundColor: color.accent });
+      },
+    },
+    'switch-on': {
+      // 이펙트 타일: 켠 상태는 checked와 점으로, 이름에 "조정됨"을 붙이지 않는다
+      render: () => <ToolButton kind="switch" label="접사" icon="camera.macro" selected changed onPress={onPress} />,
+      expect: async (s) => {
+        const t = s.getByRole('switch', { name: '접사' });
+        expect(t).toBeChecked();
+        expect(t).toBeSelected();
+        expect(s.getByTestId('tile-dot-on')).toBeTruthy();
+        onPress.mockClear();
+        await fireEvent.press(t);
+        expect(onPress).toHaveBeenCalledTimes(1);
+      },
+    },
+    'switch-off': {
+      render: () => <ToolButton kind="switch" label="그레인" icon="aqi.medium" selected={false} changed={false} onPress={onPress} />,
+      expect: (s) => {
+        expect(s.getByRole('switch', { name: '그레인' })).not.toBeChecked();
+        expect(s.queryByTestId('tile-dot-on')).toBeNull();
+      },
     },
   },
   'hold-to-compare': {

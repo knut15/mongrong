@@ -1,12 +1,20 @@
 import type { SFSymbol } from 'expo-symbols';
 import { useCallback, useMemo, useRef, useState, type ComponentType } from 'react';
-import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, type GestureResponderEvent, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Atlas, Clock, ErrorReporter, ExportOutcome, Photo, PhotoExporter, PickOutcome } from '../../application';
 import {
   ADJUSTMENT_RANGES,
+  CPL_FIRST,
+  CPL_MAX,
   DEFAULT_ADJUSTMENTS,
+  MACRO_LEVELS,
+  ND_FIRST,
+  NEW_PRESETS,
+  clampWideOffset,
+  fitFrame,
+  wideSlack,
   DEFAULT_INTENSITY,
   DEFAULT_SETTINGS,
   deltaFor,
@@ -28,10 +36,11 @@ import {
   type Effects,
   type FrameStyle,
   type GeoPoint,
+  type NdStops,
 } from '../../domain';
-import { Button, ChoiceGroup, DotMap, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
-import { space, touch } from '../theme/tokens';
-import { useThemedStyles, type Palette } from '../theme';
+import { Button, ChoiceGroup, DotMap, FocusPad, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, ShareButton, StepGauge, TabBar, Toast, ToolButton } from '../components';
+import { font, line, radius, space, touch } from '../theme/tokens';
+import { usePalette, useThemedStyles, type Palette } from '../theme';
 import { EditSummary } from './EditSummary';
 import { CAMERA_UNAVAILABLE_MESSAGE, problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
 
@@ -46,6 +55,8 @@ export type PreviewProps = {
   onError?: (error: unknown) => void;
   /** 흐림 반경. 편집 내역 페이지 배경(edit-info-frames REQ-002) */
   blur?: number;
+  /** 와이드 위치를 끄는 동안의 안내선 색(toy-macro-lens-wide REQ-001) */
+  cropGuide?: string | null;
 };
 
 export type EditorScreenProps = {
@@ -81,6 +92,17 @@ const FRAMES: { key: FrameStyle; label: string }[] = [
   { key: 'wide', label: '와이드' },
 ];
 
+/** ND 단계(toy-macro-lens-wide REQ-004). key는 어둡게 하는 스톱 수 */
+const ND_STEPS: { key: '1' | '2' | '3'; label: string }[] = [
+  { key: '1', label: 'ND2' },
+  { key: '2', label: 'ND4' },
+  { key: '3', label: 'ND8' },
+];
+/** 와이드 위치 끌기: 이만큼(pt) 움직여야 끌기로 본다 */
+const PAN_START = 4;
+/** 접사 패드와 사진 가장자리 사이 */
+const PAD_INSET = space.sm + line.focus;
+
 type Tab = 'filter' | 'effect' | 'edit';
 /** [필터] 탭 안에서 필터 줄과 레시피 줄 바꾸기(recipes REQ-002) */
 type FilterView = 'presets' | 'recipes';
@@ -88,11 +110,25 @@ const FILTER_VIEWS: { key: FilterView; label: string }[] = [
   { key: 'presets', label: '필름' },
   { key: 'recipes', label: '레시피' },
 ];
-const TABS = [
-  { key: 'filter', label: '필터' },
-  { key: 'effect', label: '이펙트' },
-  { key: 'edit', label: '편집' },
-] as const;
+/** 아래 탭 이름은 영어로 쓴다(tab-polish REQ-001) */
+const TABS: { key: Tab; label: string; icon: SFSymbol }[] = [
+  { key: 'filter', label: 'Filter', icon: 'film' },
+  { key: 'effect', label: 'Effect', icon: 'sparkles' },
+  { key: 'edit', label: 'Edit', icon: 'slider.horizontal.3' },
+];
+
+/** 이펙트 탭의 타일(tab-polish REQ-004). 켜고 끄기만 하는 것과 조작 카드가 있는 것이 섞여 있다 */
+type EffectTile = keyof Effects | 'macro' | 'frame' | 'nd' | 'cpl' | 'uv';
+const EFFECT_TILES: { key: EffectTile; label: string; icon: SFSymbol }[] = [
+  { key: 'grain', label: '그레인', icon: 'aqi.medium' },
+  { key: 'lightLeak', label: '빛샘', icon: 'rays' },
+  { key: 'dateStamp', label: '날짜', icon: 'calendar' },
+  { key: 'macro', label: '접사', icon: 'camera.macro' },
+  { key: 'frame', label: '프레임', icon: 'photo.artframe' },
+  { key: 'nd', label: 'ND', icon: 'circle.righthalf.filled' },
+  { key: 'cpl', label: 'CPL', icon: 'camera.filters' },
+  { key: 'uv', label: 'UV', icon: 'sun.max' },
+];
 
 /** 편집 도구(editor-tabs REQ-002). 아이콘은 SF Symbol */
 const TOOLS: { key: AdjustmentKey; label: string; icon: SFSymbol }[] = [
@@ -119,6 +155,7 @@ type Busy = Action | 'pick' | 'capture';
 /** 편집 화면(F-1~F-4) */
 export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange, exporter, clock, reporter, Preview, onOpenSettings, onOpenThemes, atlas }: EditorScreenProps) {
   const styles = useThemedStyles(makeStyles);
+  const palette = usePalette();
   const [photo, setPhoto] = useState<Photo>(initialPhoto);
   const [settings, setSettings] = useState<EditSettings>(DEFAULT_SETTINGS);
   const [running, setRunning] = useState<Busy | null>(null);
@@ -131,6 +168,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   const [tab, setTab] = useState<Tab>('filter');
   const [filterView, setFilterView] = useState<FilterView>('presets');
   const [tool, setTool] = useState<AdjustmentKey>('brightness');
+  // 이펙트 탭에서 조작 카드를 보여 줄 타일(없으면 카드 없음)
+  const [effectTile, setEffectTile] = useState<EffectTile | null>(null);
   // 사진을 누르고 있는 동안 원본(hold-original). 미리보기에만 원본 설정을 넘기고 설정·저장은 그대로다
   const [showingOriginal, setShowingOriginal] = useState(false);
   const [page, setPage] = useState<Page>('photo');
@@ -214,6 +253,9 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
     setRunning(null);
     if (outcome.kind === 'picked') {
       setPhoto(outcome.photo);
+      // 사진마다 다른 값: 와이드 위치와 접사 초점은 가운데로 돌린다
+      setSettings((s) => ({ ...s, wideOffset: 0, macro: { ...s.macro, x: 0.5, y: 0.5 } }));
+      setPanHintSeen(false);
       setResult(null);
       setToast(null);
       setPreviewFailed(false);
@@ -227,6 +269,54 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
     }
   };
 
+  // 와이드 프레임의 사진 위치 맞추기(toy-macro-lens-wide REQ-001). 사진이 잘리는 방향으로만 끌 수 있다
+  const slack = settings.frame === 'wide' ? wideSlack(photo.size) : null;
+  // 접사 패드는 접사가 켜져 있고 [Effect] 탭에서 접사 타일을 보고 있을 때만 사진 위에 뜬다(REQ-003).
+  // 프레임 같은 다른 타일을 고르면 패드가 내려가 사진을 끌어 위치를 맞출 수 있다(2026-11-20 사용자 요청). 접사 효과는 켜진 채다
+  const padShown = settings.macro.on && tab === 'effect' && effectTile === 'macro';
+  const fitted = pageSize.width && pageSize.height ? fitFrame(settings.frame, photo.size, pageSize, settings.wideOffset) : null;
+  const swipeLocked = padShown && page === 'photo';
+  const [panning, setPanning] = useState(false);
+  const [panHintSeen, setPanHintSeen] = useState(false);
+  const pan = useRef({ x: 0, y: 0, from: 0 });
+  const along = (e: GestureResponderEvent) => {
+    const dx = e.nativeEvent.pageX - pan.current.x;
+    const dy = e.nativeEvent.pageY - pan.current.y;
+    return slack?.axis === 'horizontal' ? { main: dx, cross: dy } : { main: dy, cross: dx };
+  };
+  // 미리보기에서 사진이 움직일 수 있는 길이(pt). 이 절반이 위치 100에 해당한다
+  const slackPt = fitted && slack ? (slack.axis === 'vertical' ? fitted.layout.image.height - fitted.layout.photo.height : fitted.layout.image.width - fitted.layout.photo.width) : 0;
+  const canPan = slack !== null && slackPt > 0 && !padShown && page === 'photo';
+  const panHandlers = {
+    onStartShouldSetResponderCapture: (e: GestureResponderEvent) => {
+      pan.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, from: settings.wideOffset };
+      return false;
+    },
+    onMoveShouldSetResponderCapture: (e: GestureResponderEvent) => {
+      if (!canPan) return false;
+      const { main, cross } = along(e);
+      return Math.abs(main) > PAN_START && Math.abs(main) > Math.abs(cross);
+    },
+    // true를 돌려주면 사진 쪽 가로 넘김(스크롤)이 이 손가락을 가져가지 않는다
+    onResponderGrant: () => {
+      setPanning(true);
+      setPanHintSeen(true);
+      setShowingOriginal(false);
+      return true;
+    },
+    // 손가락을 아래·오른쪽으로 끌면 사진이 따라 움직여 위·왼쪽 부분이 보인다(위치 값은 줄어든다)
+    onResponderMove: (e: GestureResponderEvent) => update({ wideOffset: clampWideOffset(pan.current.from - (along(e).main / (slackPt / 2)) * 100) }),
+    onResponderRelease: () => setPanning(false),
+    onResponderTerminate: () => setPanning(false),
+    onResponderTerminationRequest: () => false,
+  };
+  // 패드 자리 = 사진이 보이는 자리에서 안쪽으로 PAD_INSET. 패드 안 위치(0..1)와 초점(사진이 보이는 자리 기준 0..1)을 서로 바꾼다
+  const padBox = fitted
+    ? { left: fitted.origin.x + fitted.layout.photo.x + PAD_INSET, top: fitted.origin.y + fitted.layout.photo.y + PAD_INSET, width: fitted.layout.photo.width - PAD_INSET * 2, height: fitted.layout.photo.height - PAD_INSET * 2 }
+    : null;
+  const padAt = (focus: number, length: number, full: number) => (length > 0 ? (focus * full - PAD_INSET) / length : 0.5);
+  const focusAt = (t: number, length: number, full: number) => (full > 0 ? (PAD_INSET + t * length) / full : 0.5);
+
   const preset = findPreset(settings.presetId);
   // [편집]은 고른 필터의 값(강도 반영)을 보여 주고, 저장하는 것은 거기서 직접 바꾼 양이다(preset-edit-values)
   const shownTools = toolValues(preset.params, settings.intensity, settings.adjust);
@@ -234,16 +324,101 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   const range = ADJUSTMENT_RANGES[tool];
   const toolLabel = TOOLS.find((t) => t.key === tool)!.label;
 
+  const effectOn = (key: EffectTile): boolean => {
+    switch (key) {
+      case 'macro':
+        return settings.macro.on;
+      case 'frame':
+        return settings.frame !== 'none';
+      case 'nd':
+        return settings.lens.nd > 0;
+      case 'cpl':
+        return settings.lens.cpl !== null;
+      case 'uv':
+        return settings.lens.uv;
+      default:
+        return settings.effects[key];
+    }
+  };
+  const setEffect = (key: Exclude<EffectTile, 'frame'>, on: boolean) => {
+    switch (key) {
+      case 'macro':
+        return update({ macro: { ...settings.macro, on } });
+      case 'nd':
+        return update({ lens: { ...settings.lens, nd: on ? ND_FIRST : 0 } });
+      case 'cpl':
+        return update({ lens: { ...settings.lens, cpl: on ? CPL_FIRST : null } });
+      case 'uv':
+        return update({ lens: { ...settings.lens, uv: on } });
+      default:
+        return update({ effects: { ...settings.effects, [key]: on } });
+    }
+  };
+  const pressEffect = (key: EffectTile) => {
+    // 프레임은 켜고 끄는 것이 아니라 고르는 것이라 선택만 한다
+    if (key === 'frame') return setEffectTile('frame');
+    // 조작이 없는 효과는 누를 때마다 켜고 끈다
+    if (key !== 'macro' && key !== 'nd' && key !== 'cpl') return setEffect(key, !effectOn(key));
+    // 조작이 있는 효과: 꺼져 있으면 켜면서 선택, 켜져 있고 다른 타일을 보고 있으면 선택만, 보고 있는 타일이면 끈다
+    if (!effectOn(key)) {
+      setEffect(key, true);
+      setEffectTile(key);
+    } else if (effectTile !== key) {
+      setEffectTile(key);
+    } else {
+      setEffect(key, false);
+      setEffectTile(null);
+    }
+  };
+  const effectCard = () => {
+    if (effectTile === 'macro' && settings.macro.on) {
+      return <StepGauge label="흐림 정도" min={1} max={MACRO_LEVELS} value={settings.macro.level} onChange={(level) => update({ macro: { ...settings.macro, level } })} />;
+    }
+    if (effectTile === 'frame') {
+      return (
+        <>
+          <ChoiceGroup label="프레임" options={FRAMES} selected={settings.frame} onSelect={(frame) => update({ frame })} />
+          {slack ? <IntensitySlider label="와이드 위치" min={-100} max={100} value={settings.wideOffset} onChange={(wideOffset) => update({ wideOffset })} /> : null}
+        </>
+      );
+    }
+    if (effectTile === 'nd' && settings.lens.nd > 0) {
+      return <ChoiceGroup label="ND 단계" options={ND_STEPS} selected={String(settings.lens.nd) as '1' | '2' | '3'} onSelect={(k) => update({ lens: { ...settings.lens, nd: Number(k) as NdStops } })} />;
+    }
+    if (effectTile === 'cpl' && settings.lens.cpl !== null) {
+      return <IntensitySlider label="CPL 회전 각도" min={0} max={CPL_MAX} value={settings.lens.cpl} onChange={(cpl) => update({ lens: { ...settings.lens, cpl } })} />;
+    }
+    return null;
+  };
+  const card = tab === 'effect' ? effectCard() : null;
+
   const photoPage = () => (
-    <HoldToCompare showingOriginal={showingOriginal} onChange={setShowingOriginal} accessibilityLabel={`${preset.name} 필름을 입힌 사진`}>
-      <Preview
-        photo={photo}
-        settings={showingOriginal ? ORIGINAL_SETTINGS : settings}
-        stamp={showingOriginal ? null : stamp}
-        accessibilityLabel={showingOriginal ? '원본 사진' : `${preset.name} 필름을 입힌 사진 미리보기`}
-        onError={onPreviewError}
-      />
-    </HoldToCompare>
+    <View testID="photo-pan" style={styles.fill} {...panHandlers}>
+      <HoldToCompare showingOriginal={showingOriginal} onChange={setShowingOriginal} accessibilityLabel={`${preset.name} 필름을 입힌 사진`}>
+        <Preview
+          photo={photo}
+          settings={showingOriginal ? ORIGINAL_SETTINGS : settings}
+          stamp={showingOriginal ? null : stamp}
+          accessibilityLabel={showingOriginal ? '원본 사진' : `${preset.name} 필름을 입힌 사진 미리보기`}
+          onError={onPreviewError}
+          cropGuide={panning ? palette.accent : null}
+        />
+      </HoldToCompare>
+      {canPan && !panHintSeen && !showingOriginal ? (
+        <View pointerEvents="none" style={styles.panHintWrap}>
+          <Text style={styles.panHint}>{slack.axis === 'vertical' ? '위아래로 끌어 보이는 부분 맞추기' : '좌우로 끌어 보이는 부분 맞추기'}</Text>
+        </View>
+      ) : null}
+      {padShown && padBox && padBox.width > 0 && padBox.height > 0 ? (
+        <View style={[styles.padBox, padBox]}>
+          <FocusPad
+            x={padAt(settings.macro.x, padBox.width, padBox.width + PAD_INSET * 2)}
+            y={padAt(settings.macro.y, padBox.height, padBox.height + PAD_INSET * 2)}
+            onChange={(x, y) => update({ macro: { ...settings.macro, x: focusAt(x, padBox.width, padBox.width + PAD_INSET * 2), y: focusAt(y, padBox.height, padBox.height + PAD_INSET * 2) } })}
+          />
+        </View>
+      ) : null}
+    </View>
   );
 
   return (
@@ -264,6 +439,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           horizontal
           decelerationRate="fast"
           showsHorizontalScrollIndicator={false}
+          // 접사 패드를 만지거나 와이드 위치를 끄는 동안에는 가로 넘김이 손가락을 가져가지 않게 한다(페이지 점으로는 넘길 수 있다)
+          scrollEnabled={!panning && !swipeLocked}
           onScrollBeginDrag={(e) => {
             setBackdrop(true);
             dragFrom.current = e.nativeEvent.contentOffset.x;
@@ -282,7 +459,14 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           ) : null}
         </ScrollView>
       </View>
-      <PageDots pages={pages} selected={page} onSelect={(p) => goTo(p)} />
+      {/* 접사 패드가 떠 있으면 사진을 넘길 수 없다. 페이지 점 대신 그 이유를 알린다(2026-11-20 사용자 요청) */}
+      {swipeLocked ? (
+        <View style={styles.swipeNote}>
+          <Text style={styles.swipeNoteText}>접사 편집 중에는 사진을 넘길 수 없어요</Text>
+        </View>
+      ) : (
+        <PageDots pages={pages} selected={page} onSelect={(p) => goTo(p)} />
+      )}
       <View style={styles.notices}>
         {previewFailed ? (
           <Notice tone="error" message="사진을 표시하지 못했어요. 다른 사진을 골라 주세요." actionLabel="다른 사진 고르기" onAction={() => repick('library')} />
@@ -293,7 +477,10 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
 
       {tab === 'filter' ? (
         <View>
-          <TabBar tabs={FILTER_VIEWS} selected={filterView} onSelect={setFilterView} />
+          <View style={styles.filterHead}>
+            <TabBar tabs={FILTER_VIEWS} selected={filterView} onSelect={setFilterView} size="small" />
+            <Text style={styles.count}>{filterView === 'presets' ? FILM_PRESETS.length : recipesFor(settings.presetId).length}개</Text>
+          </View>
           {filterView === 'presets' ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.rowContent}>
               {FILM_PRESETS.map((p) => (
@@ -301,8 +488,9 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
                   key={p.id}
                   name={p.name}
                   selected={p.id === settings.presetId}
+                  isNew={NEW_PRESETS.includes(p.id)}
                   onPress={() => update({ presetId: p.id, intensity: DEFAULT_INTENSITY, adjust: DEFAULT_ADJUSTMENTS })}
-                  preview={<Preview photo={photo} settings={{ ...settings, presetId: p.id, effects: { ...settings.effects, dateStamp: false } }} stamp={null} fit="cover" onError={onPreviewError} />}
+                  preview={<Preview photo={photo} settings={{ ...settings, presetId: p.id, effects: { ...settings.effects, dateStamp: false }, macro: { ...settings.macro, on: false } }} stamp={null} fit="cover" onError={onPreviewError} />}
                 />
               ))}
             </ScrollView>
@@ -317,8 +505,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
                   kind="레시피"
                   hint={r.note}
                   selected={matchesRecipe(settings, r)}
-                  onPress={() => update(applyRecipe(r, settings.frame))}
-                  preview={<Preview photo={photo} settings={applyRecipe(r, settings.frame)} stamp={null} fit="cover" onError={onPreviewError} />}
+                  onPress={() => update(applyRecipe(r, settings))}
+                  preview={<Preview photo={photo} settings={applyRecipe(r, { ...settings, macro: { ...settings.macro, on: false } })} stamp={null} fit="cover" onError={onPreviewError} />}
                 />
               ))}
               </ScrollView>
@@ -331,13 +519,17 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
       ) : null}
 
       {tab === 'effect' ? (
-        <View style={styles.effectPanel}>
-          <View style={styles.toggles}>
-            {EFFECTS.map((e) => (
-              <Toggle key={e.key} label={e.label} value={settings.effects[e.key]} onChange={(v) => update({ effects: { ...settings.effects, [e.key]: v } })} />
-            ))}
-          </View>
-          <ChoiceGroup label="프레임" options={FRAMES} selected={settings.frame} onSelect={(frame) => update({ frame })} />
+        <View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.rowContent}>
+            {EFFECT_TILES.map((t) =>
+              t.key === 'frame' ? (
+                <ToolButton key={t.key} label={t.label} icon={t.icon} selected={effectTile === 'frame'} changed={effectOn('frame')} onPress={() => pressEffect('frame')} />
+              ) : (
+                <ToolButton key={t.key} kind="switch" label={t.label} icon={t.icon} selected={effectTile === t.key} changed={effectOn(t.key)} onPress={() => pressEffect(t.key)} />
+              ),
+            )}
+          </ScrollView>
+          {card ? <View style={[styles.panel, styles.cards]}>{card}</View> : null}
         </View>
       ) : null}
 
@@ -348,26 +540,33 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
               <ToolButton key={t.key} label={t.label} icon={t.icon} selected={t.key === tool} changed={settings.adjust[t.key] !== 0} onPress={() => setTool(t.key)} />
             ))}
           </ScrollView>
-          <View style={[styles.panel, styles.toolRow]}>
-            <View style={styles.toolSlider}>
-              <IntensitySlider label={toolLabel} accessibilityLabel={`${toolLabel} 값`} min={range.min} max={range.max} value={shownTools[tool]} onChange={(v) => setDelta(tool, deltaFor(preset.params, settings.intensity, tool, v))} />
-            </View>
-            <IconButton
-              icon="arrow.counterclockwise"
-              label="되돌리기"
-              onPress={() => setDelta(tool, 0)}
-              disabled={settings.adjust[tool] === 0}
-              accessibilityHint={`${toolLabel}을 ${preset.name} 필터 값으로 돌립니다`}
+          <View style={styles.panel}>
+            <IntensitySlider
+              label={toolLabel}
+              accessibilityLabel={`${toolLabel} 값`}
+              min={range.min}
+              max={range.max}
+              value={shownTools[tool]}
+              onChange={(v) => setDelta(tool, deltaFor(preset.params, settings.intensity, tool, v))}
+              accessory={
+                <IconButton
+                  icon="arrow.counterclockwise"
+                  label="되돌리기"
+                  onPress={() => setDelta(tool, 0)}
+                  disabled={settings.adjust[tool] === 0}
+                  accessibilityHint={`${toolLabel}을 ${preset.name} 필터 값으로 돌립니다`}
+                />
+              }
             />
           </View>
         </View>
       ) : null}
 
-      <TabBar tabs={TABS} selected={tab} onSelect={setTab} />
+      <View style={styles.tabs}>
+        <TabBar tabs={TABS} selected={tab} onSelect={setTab} />
+      </View>
       <View style={styles.actions}>
-        <View style={styles.action}>
-          <Button label="공유" variant="ghost" onPress={() => run('share')} loading={running === 'share'} disabled={running !== null && running !== 'share'} />
-        </View>
+        <ShareButton label="공유" onPress={() => run('share')} loading={running === 'share'} disabled={running !== null && running !== 'share'} />
         <View style={styles.action}>
           <Button label="저장" onPress={() => run('save')} loading={running === 'save'} disabled={running !== null && running !== 'save'} />
         </View>
@@ -420,12 +619,29 @@ const makeStyles = (color: Palette) =>
   notices: { paddingHorizontal: space.lg, gap: space.sm, paddingTop: space.sm },
   // 가로 목록이 남는 세로 공간을 차지하지 않게 한다(리뷰 R-4)
   row: { flexGrow: 0 },
-  rowContent: { gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
-  panel: { paddingHorizontal: space.lg, paddingBottom: space.sm },
-  effectPanel: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.sm, gap: space.md },
-  toggles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  toolRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  toolSlider: { flex: 1 },
-  actions: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.sm },
+  rowContent: { gap: space.md, paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.md },
+  // 조작 카드와 아래 탭 줄 사이 간격은 세 탭이 같다(tab-polish REQ-002)
+  panel: { paddingHorizontal: space.lg, paddingBottom: space.md },
+  cards: { gap: space.sm },
+  filterHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingBottom: space.md },
+  count: { color: color.textMuted, fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
+  tabs: { paddingHorizontal: space.lg },
+  // 페이지 점과 같은 높이를 차지해 접사를 켜고 끌 때 화면이 흔들리지 않게 한다
+  swipeNote: { minHeight: touch.min, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  swipeNoteText: { color: color.textMuted, fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
+  fill: { flex: 1 },
+  padBox: { position: 'absolute' },
+  panHintWrap: { position: 'absolute', left: 0, right: 0, bottom: space.xl, alignItems: 'center' },
+  panHint: {
+    overflow: 'hidden',
+    color: color.onScrim,
+    backgroundColor: color.scrim,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    fontSize: font.size.caption,
+    lineHeight: font.lineHeight.caption,
+  },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.md },
   action: { flex: 1 },
 });

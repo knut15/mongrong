@@ -29,14 +29,15 @@ function close(a: Record<string, unknown>, b: Record<string, unknown>) {
 }
 
 describe('프리셋(REQ-002)', () => {
-  test('16개가 시간 → 계절 → 장면 → 고전 순서이고 첫 번째가 기본 선택이다(more-presets AC-001)', () => {
+  test('19개가 시간 → 계절 → 장면 → 고전 → 토이 순서이고 첫 번째가 기본 선택이다(more-presets AC-001)', () => {
     expect(FILM_PRESETS.map((p) => p.name)).toEqual([
       '몽롱', '새벽', '아침', '오후', '석양', '밤',
       '봄', '여름', '가을', '겨울',
       '카페', '음식', '일본', '바다',
       '흑백', '바랜',
+      '토이 컬러', '토이 흑백', '토이 크로스',
     ]);
-    expect(new Set(FILM_PRESETS.map((p) => p.id)).size).toBe(16);
+    expect(new Set(FILM_PRESETS.map((p) => p.id)).size).toBe(19);
     expect(DEFAULT_SETTINGS.presetId).toBe(FILM_PRESETS[0].id);
   });
   test('프리셋마다 원본과 다른 보정 값을 가진다', () => {
@@ -179,8 +180,8 @@ describe('편집 도구에 필터 값(preset-edit-values)', () => {
 describe('필터별 그레인(preset-grain)', () => {
   const g = (id: Parameters<typeof findPreset>[0]) => findPreset(id).params;
   test('굵은 묶음 > 중간 > 고운 묶음: 세기는 크고 입자 칸은 적다(AC-001)', () => {
-    const coarse = ['mono', 'night', 'faded'] as const;
-    const medium = ['mongrong', 'dawn', 'autumn', 'cafe', 'sunset'] as const;
+    const coarse = ['mono', 'night', 'faded', 'toyColor', 'toyMono'] as const;
+    const medium = ['mongrong', 'dawn', 'autumn', 'cafe', 'sunset', 'toyCross'] as const;
     const fine = ['morning', 'spring', 'japan', 'food', 'summer', 'sea', 'winter', 'afternoon'] as const;
     expect(coarse.length + medium.length + fine.length).toBe(FILM_PRESETS.length);
     const minOf = (ids: readonly string[], k: 'grain' | 'grainCells') => Math.min(...ids.map((id) => g(id as never)[k]));

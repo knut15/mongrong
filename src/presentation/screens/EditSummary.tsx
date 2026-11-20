@@ -3,7 +3,7 @@ import type { ComponentType } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { Photo } from '../../application';
-import { ADJUSTMENT_RANGES, DEFAULT_ADJUSTMENTS, findPreset, toolValues, type AdjustmentKey, type EditSettings, type Effects, type FrameStyle } from '../../domain';
+import { ADJUSTMENT_RANGES, DEFAULT_ADJUSTMENTS, findPreset, lensLabels, toolValues, type AdjustmentKey, type EditSettings, type Effects, type FrameStyle } from '../../domain';
 import { font, line, radius, space, touch } from '../theme/tokens';
 import { useThemedStyles, usePalette, type Palette } from '../theme';
 
@@ -52,6 +52,8 @@ export function EditSummary({ photo, settings, tools, effects, frames, Preview, 
   const base = toolValues(preset.params, settings.intensity, DEFAULT_ADJUSTMENTS);
   const onEffects = effects.filter((e) => settings.effects[e.key]);
   const frame = settings.frame === 'none' ? null : frames.find((f) => f.key === settings.frame)!.label;
+  // 접사와 렌즈 필터도 켠 것만(toy-macro-lens-wide REQ-005)
+  const extras = [...(settings.macro.on ? ['접사'] : []), ...lensLabels(settings.lens)];
 
   return (
     <View style={styles.page}>
@@ -68,11 +70,16 @@ export function EditSummary({ photo, settings, tools, effects, frames, Preview, 
         {tools.map((t) => (
           <ToolDial key={t.key} tool={t} tools={tools} value={Math.round(shown[t.key])} base={Math.round(base[t.key])} />
         ))}
-        {onEffects.length || frame ? (
+        {onEffects.length || frame || extras.length ? (
           <View style={styles.chips}>
             {onEffects.map((e) => (
               <Text key={e.key} style={styles.chip}>
                 {e.label}
+              </Text>
+            ))}
+            {extras.map((label) => (
+              <Text key={label} style={styles.chip}>
+                {label}
               </Text>
             ))}
             {frame ? <Text style={styles.chip}>프레임 {frame}</Text> : null}

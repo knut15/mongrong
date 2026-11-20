@@ -1,0 +1,183 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/tab-polish.md",
+    "sha256": "a355439c5a27ed8e203a0c863ace9aa77756e29745e7b2727863222144df886f",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-003"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "acceptance_criteria": [
+        "AC-004"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "acceptance_criteria": [
+        "AC-005",
+        "AC-006",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "acceptance_criteria": [
+        "AC-008"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "acceptance_criteria": [
+        "AC-009",
+        "AC-010"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "공통 컴포넌트를 시안 모양으로 다듬기",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-009"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "TabBar 둥근 묶음과 아이콘·작은 크기",
+        "ToolButton 타일 모양과 켠 점",
+        "PresetChip 세로 썸네일에 이름 겹침",
+        "IntensitySlider·StepGauge 카드에 값 가운데, 이름 글자 없음",
+        "ShareButton 추가와 디자인 케이스"
+      ],
+      "verification": [
+        "디자인 케이스 전체 통과(tab-bar·tool-button·preset-chip·intensity-slider·step-gauge·share-button)"
+      ],
+      "checks": [
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "편집 화면 세 탭을 타일 한 줄과 조작 카드로 재구성",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-004",
+        "AC-005",
+        "AC-006",
+        "AC-007",
+        "AC-008"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "탭 이름 Filter·Effect·Edit",
+        "이펙트 탭 타일 8개와 선택된 타일의 카드",
+        "편집 탭 카드의 되돌리기",
+        "조작 카드 아래 간격이 세 탭에서 같은 값"
+      ],
+      "verification": [
+        "tests/presentation 전체 통과: 탭 이름, 이펙트 타일 켜고 끄기와 선택, 프레임 카드, 편집 카드"
+      ],
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "시뮬레이터 확인과 전체 검사",
+      "requirements": [
+        "REQ-006"
+      ],
+      "acceptance_criteria": [
+        "AC-009",
+        "AC-010"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "pnpm verify 통과",
+        "세 탭 캡처를 docs/verify에 두고 직접 확인"
+      ],
+      "verification": [
+        "pnpm verify 통과 출력",
+        "iPhone 18 Pro 시뮬레이터 캡처를 열어 시안과 대조하고 실행 기록에 적음"
+      ],
+      "checks": [
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 1800
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json"
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

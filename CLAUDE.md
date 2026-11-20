@@ -13,7 +13,7 @@
 
 - ponytail: 사용 — 프로젝트 범위 플러그인(`.claude/settings.json`), 2026-11-20 설치
 - typescript-any: 차단 — lint 오류(`eslint.no-any.mjs`), tsconfig strict
-- ci: GitHub Actions — `.github/workflows/verify.yml`(`pnpm verify`, release push·모든 PR). 필수 check 아님. 원격 실행은 아직 확인 안 함
+- ci: GitHub Actions — `.github/workflows/verify.yml`(`pnpm verify`, release push·모든 PR). 필수 check 아님. 원격 실행 확인함(2026-11-20, PR #2)
 - commit-msg: 강제 — `.githooks/commit-msg`(`타입: 변경 내용`, 타입 feat·fix·docs·style·refactor·test·chore, scope 없음). `pnpm install`의 `prepare`가 훅 경로를 켠다
 - 브랜치: `release`가 배포 브랜치다. 작업은 `release`에서 브랜치를 따서 하고 PR로 합친다. merge는 사용자가 한다
 

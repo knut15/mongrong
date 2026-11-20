@@ -12,12 +12,12 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-test('테마 6개, 기본은 몽롱이고 몽롱 색은 기존 토큰 그대로(AC-001)', () => {
+test('테마 6개, 기본은 몽롱이고 몽롱은 어두운 바탕에 라벤더 강조색(AC-001, 2026-11-20 주황에서 변경)', () => {
   expect(THEMES.map((t) => t.name)).toEqual(['몽롱', '화이트 블루', '네이비 코랄', '암실 레드', '세이지 그린', '필름 옐로']);
   expect(new Set(THEMES.map((t) => t.id)).size).toBe(6);
   expect(DEFAULT_THEME_ID).toBe('mongrong');
   expect(color).toBe(MONGRONG_PALETTE);
-  expect(MONGRONG_PALETTE).toMatchObject({ bg: '#0E0D0B', text: '#F3EEE6', textMuted: '#A79F92', accent: '#F08A24', onAccent: '#1A1206' });
+  expect(MONGRONG_PALETTE).toMatchObject({ bg: '#0E0D0B', text: '#F3EEE6', textMuted: '#A79F92', accent: '#B9A5F7', onAccent: '#1B1530' });
 });
 
 test('모르는 값·빈 값이면 몽롱(AC-005의 화면 쪽)', () => {

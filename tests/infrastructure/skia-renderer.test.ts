@@ -1,8 +1,8 @@
 // SkiaPhotoRenderer가 결과 파일을 다 쓴 뒤에만 주소를 돌려주는지(리뷰 R-1, REQ-007·REQ-008).
 // Skia·파일 시스템은 네이티브 모듈이라 흉내 낸다. 셰이더 픽셀은 film-shader.test.ts가 실제 Skia로 본다.
 import { latestCache } from '../../src/infrastructure/render/latest-cache';
-import { SkiaPhotoRenderer, drawFilmSplit, loadPreviewImage } from '../../src/infrastructure/render/skia-renderer';
-import { DEFAULT_SETTINGS, ORIGINAL_SETTINGS, frameLayout } from '../../src/domain';
+import { SkiaPhotoRenderer, drawFilmSplit, drawFramed, loadPreviewImage } from '../../src/infrastructure/render/skia-renderer';
+import { DEFAULT_MACRO, DEFAULT_SETTINGS, ORIGINAL_SETTINGS, blurShare, frameLayout } from '../../src/domain';
 import { filmUniforms, flattenUniforms } from '../../src/infrastructure/render/uniforms';
 
 const mockWrites: { uri: string; bytes: Uint8Array; done: boolean }[] = [];
@@ -14,6 +14,9 @@ const mockUniforms: number[][] = [];
 const mockSurfaces: { w: number; h: number }[] = [];
 const mockRects: { x: number; y: number; width: number; height: number; color: unknown }[] = [];
 const mockTexts: { text: string; x: number; y: number }[] = [];
+const mockChildren: { blurred: boolean; at: [number, number] }[][] = [];
+const mockBlurs: number[] = [];
+const mockOps: string[] = [];
 
 jest.mock('expo-file-system', () => ({
   Paths: { cache: 'file:///cache' },
@@ -37,8 +40,12 @@ jest.mock('expo-file-system', () => ({
 
 jest.mock('@shopify/react-native-skia', () => {
   const makePaint = () => {
-    const p: { color: unknown; setShader(): void; setColor(c: unknown): void; setMaskFilter(): void; copy(): unknown } = {
+    const p: { color: unknown; setShader(): void; setColor(c: unknown): void; setMaskFilter(): void; setImageFilter(): void; setAlphaf(): void; setStyle(): void; setStrokeWidth(): void; copy(): unknown } = {
       color: null,
+      setImageFilter() {},
+      setAlphaf() {},
+      setStyle() {},
+      setStrokeWidth() {},
       setShader() {},
       setColor(c: unknown) {
         p.color = c;
@@ -56,6 +63,7 @@ jest.mock('@shopify/react-native-skia', () => {
     FilterMode: { Linear: 1 },
     ImageFormat: { JPEG: 3 },
     MipmapMode: { None: 0 },
+    PaintStyle: { Stroke: 1 },
     TileMode: { Clamp: 0 },
     // 글자 하나 폭 = 크기의 절반. 실제 Skia처럼 measureText는 끝의 띄어쓰기를 빼고 잰다
     matchFont: ({ fontSize }: { fontSize: number }) => ({
@@ -68,26 +76,32 @@ jest.mock('@shopify/react-native-skia', () => {
       Image: {
         MakeImageFromEncoded: () => {
           const [width, height] = mockDecodeSize;
-          const image = { width: () => width, height: () => height, makeShaderOptions: () => ({}), dispose: () => mockDisposed.push(image) };
+          const image = { width: () => width, height: () => height, makeShaderOptions: (...a: unknown[]) => ({ blurred: false, at: (a[4] as { at: [number, number] }).at }), dispose: () => mockDisposed.push(image) };
           return image;
         },
       },
-      RuntimeEffect: { Make: () => ({ makeShaderWithChildren: (u: number[]) => (mockUniforms.push(u), {}) }) },
+      RuntimeEffect: { Make: () => ({ makeShaderWithChildren: (u: number[], children: { blurred: boolean; at: [number, number] }[]) => (mockUniforms.push(u), mockChildren.push(children), {}) }) },
+      ImageFilter: { MakeBlur: (sigma: number) => (mockBlurs.push(sigma), {}) },
       Surface: {
         MakeOffscreen: (w: number, h: number) => (mockSurfaces.push({ w, h }), {
           getCanvas: () => ({
             drawRect: (r: { x: number; y: number; width: number; height: number }, p: { color: unknown }) => mockRects.push({ ...r, color: p.color }),
             drawText: (text: string, x: number, y: number) => mockTexts.push({ text, x, y }),
             drawImageRect: (_i: unknown, _s: unknown, dst: unknown) => mockScaled.push({ w, h, dst }),
+            saveLayer: () => mockOps.push('saveLayer'),
+            restore: () => mockOps.push('restore'),
           }),
           flush() {},
           makeImageSnapshot: () => ({
             encodeToBytes: () => new Uint8Array([0xff, 0xd8, 0xff]),
-            makeNonTextureImage: () => ({ width: () => w, height: () => h, small: true }),
+            makeNonTextureImage: () => ({ width: () => w, height: () => h, small: true, makeShaderOptions: (...a: unknown[]) => ({ blurred: true, at: (a[4] as { at: [number, number] }).at }) }),
           }),
         }),
       },
-      Matrix: () => ({ translate() {}, scale() {} }),
+      Matrix: () => {
+        const m = { at: [0, 0] as [number, number], translate(x: number, y: number) { m.at = [x, y]; }, scale() {} };
+        return m;
+      },
       Paint: () => makePaint(),
       XYWHRect: (x: number, y: number, width: number, height: number) => ({ x, y, width, height }),
       Color: (c: string) => c,
@@ -244,5 +258,82 @@ describe('프레임 저장(edit-info-frames AC-008)', () => {
     expect(mockSurfaces).toEqual([{ w: 4000, h: 3000 }]);
     expect(mockRects).toHaveLength(1);
     expect(mockRects[0]).toMatchObject({ x: 0, y: 0, width: 4000, height: 3000 });
+  });
+});
+
+describe('와이드 위치·흐림·안내선(toy-macro-lens-wide AC-003, AC-008)', () => {
+  const finish = async (pending: Promise<unknown>) => {
+    for (let i = 0; i < 10 && !mockFinishWrite; i++) await Promise.resolve();
+    mockFinishWrite!();
+    await pending;
+  };
+  beforeEach(() => {
+    mockSurfaces.length = 0;
+    mockRects.length = 0;
+    mockChildren.length = 0;
+    mockBlurs.length = 0;
+    mockScaled.length = 0;
+    mockOps.length = 0;
+    mockFinishWrite = null;
+    mockDecodeSize = [3000, 4000];
+  });
+  const size = { width: 3000, height: 4000 };
+
+  test('저장은 고른 와이드 위치대로 원본을 놓는다', async () => {
+    for (const wideOffset of [-100, 0, 100]) {
+      mockChildren.length = 0;
+      mockFinishWrite = null;
+      await finish(new SkiaPhotoRenderer().render({ photo, settings: { ...DEFAULT_SETTINGS, frame: 'wide', wideOffset }, size, stamp: null, grainSeed: 0.5 }));
+      const layout = frameLayout('wide', size, wideOffset);
+      expect(mockChildren[0][0].at).toEqual([layout.image.x, layout.image.y]);
+    }
+    expect(frameLayout('wide', size, -100).image.y).not.toBe(frameLayout('wide', size, 100).image.y);
+  });
+
+  test('흐림이 없으면 흐린 이미지를 만들지 않고 원본을 둘째 자식으로 넘긴다', async () => {
+    await finish(new SkiaPhotoRenderer().render({ photo, settings: DEFAULT_SETTINGS, size, stamp: null, grainSeed: 0.5 }));
+    expect(mockSurfaces).toHaveLength(1);
+    expect(mockBlurs).toEqual([]);
+    expect(mockChildren[0].map((c) => c.blurred)).toEqual([false, false]);
+  });
+
+  test.each([
+    ['접사', { ...DEFAULT_SETTINGS, macro: { ...DEFAULT_MACRO, on: true, level: 8 } }],
+    ['토이 필름', { ...DEFAULT_SETTINGS, presetId: 'toyMono' as const }],
+  ])('%s: 긴 변 1600으로 줄여 흐리게 만든 이미지를 둘째 자식으로 넘긴다', async (_, settings) => {
+    await finish(new SkiaPhotoRenderer().render({ photo, settings, size, stamp: null, grainSeed: 0.5 }));
+    // 결과 표면과 흐린 이미지 표면
+    expect(mockSurfaces).toEqual(expect.arrayContaining([{ w: 3000, h: 4000 }, { w: 1200, h: 1600 }]));
+    expect(mockBlurs).toEqual([blurShare(settings) * 1600]);
+    expect(mockScaled).toEqual([{ w: 1200, h: 1600, dst: { x: 0, y: 0, width: 1200, height: 1600 } }]);
+    expect(mockChildren[0].map((c) => c.blurred)).toEqual([false, true]);
+    // 두 자식은 같은 자리에 놓인다
+    expect(mockChildren[0][1].at).toEqual(mockChildren[0][0].at);
+  });
+
+  test('안내선: 잘려 나갈 부분을 옅은 레이어로 먼저 그리고, 사진 자리에 테두리를 그린다. 색이 없으면 그리지 않는다', () => {
+    const draw = (cropGuide: string | null) => {
+      const calls: string[] = [];
+      const canvas = {
+        drawRect: (r: { x: number; y: number; width: number; height: number }, p: { color: unknown }) => calls.push(`rect ${Math.round(r.y)},${Math.round(r.height)} ${p.color ?? ''}`.trim()),
+        saveLayer: () => calls.push('saveLayer'),
+        restore: () => calls.push('restore'),
+      };
+      const image = { width: () => 300, height: () => 400, makeShaderOptions: () => ({}) };
+      const layout = frameLayout('wide', { width: 300, height: 400 }, 0);
+      drawFramed(canvas as never, { image: image as never, settings: { ...DEFAULT_SETTINGS, frame: 'wide' }, grainSeed: 0, stamp: null, layout, origin: { x: 0, y: 0 }, caption: null, cropGuide });
+      return { calls, layout };
+    };
+    const { calls, layout } = draw('#F08A24');
+    const photo = `rect ${layout.photo.y},${layout.photo.height}`;
+    expect(calls).toEqual([
+      `rect 0,${layout.size.height} #FFFFFF`,
+      'saveLayer',
+      `rect ${Math.round(layout.image.y)},${Math.round(layout.image.height)}`,
+      'restore',
+      photo,
+      `${photo} #F08A24`,
+    ]);
+    expect(draw(null).calls).toEqual([`rect 0,${layout.size.height} #FFFFFF`, photo]);
   });
 });
