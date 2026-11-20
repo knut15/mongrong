@@ -6,7 +6,7 @@ import { ThemeProvider, themeById } from '../../src/presentation/theme';
 // 컴포넌트가 고정 색이 아니라 고른 테마의 색을 쓴다(themes REQ-002)
 test('Provider 없이는 몽롱, 네이비 코랄 안에서는 코랄 버튼', async () => {
   await render(<Button label="저장" onPress={jest.fn()} />);
-  expect(screen.getByRole('button', { name: '저장' })).toHaveStyle({ backgroundColor: '#F08A24' });
+  expect(screen.getByRole('button', { name: '저장' })).toHaveStyle({ backgroundColor: '#B9A5F7' });
   await render(
     <ThemeProvider theme={themeById('navyCoral')}>
       <Button label="저장" onPress={jest.fn()} />

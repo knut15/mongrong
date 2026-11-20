@@ -42,7 +42,9 @@ const soft = (hex: string) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt
 
 const photoOverlay = { scrim: 'rgba(14, 13, 11, 0.72)', onScrim: '#F3EEE6', divider: 'rgba(243, 238, 230, 0.55)', transparent: 'transparent' } as const;
 
-/** 기본 테마: 지금까지의 앱 색(어두운 필름 카메라 바디, 날짜 각인의 주황). 고정 기본값 */
+/** 기본 테마: 어두운 필름 카메라 바디에 라벤더(밝은 보라) 강조색. 고정 기본값.
+ *  강조색은 처음에 날짜 각인의 주황(#F08A24)이었고 2026-11-20 사용자 요청으로 라벤더로 바꿨다. 사진에 찍히는 날짜 각인은 주황 그대로다 */
+const LAVENDER = '#B9A5F7';
 export const MONGRONG_PALETTE: Palette = {
   bg: '#0E0D0B',
   surface: '#1B1916',
@@ -50,11 +52,11 @@ export const MONGRONG_PALETTE: Palette = {
   border: '#3A352E',
   text: '#F3EEE6',
   textMuted: '#A79F92',
-  accent: '#F08A24',
-  selectedTint: soft('#F08A24'),
-  accentText: '#F08A24',
-  accentFill: '#F08A24',
-  onAccent: '#1A1206',
+  accent: LAVENDER,
+  selectedTint: soft(LAVENDER),
+  accentText: LAVENDER,
+  accentFill: LAVENDER,
+  onAccent: '#1B1530',
   danger: '#FF6B5E',
   ...photoOverlay,
 };
