@@ -353,6 +353,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           horizontal
           decelerationRate="fast"
           showsHorizontalScrollIndicator={false}
+          // 접사 패드를 만지거나 와이드 위치를 끄는 동안에는 가로 넘김이 손가락을 가져가지 않게 한다(페이지 점으로는 넘길 수 있다)
+          scrollEnabled={!panning && !(padShown && page === 'photo')}
           onScrollBeginDrag={(e) => {
             setBackdrop(true);
             dragFrom.current = e.nativeEvent.contentOffset.x;
