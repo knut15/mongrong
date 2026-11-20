@@ -10,7 +10,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
-import { font, line, radius, space, touch } from '../theme/tokens';
+import { font, line, radius, space } from '../theme/tokens';
 import { useThemedStyles, type Palette } from '../theme';
 
 export type IntensitySliderProps = {
@@ -29,6 +29,8 @@ export type IntensitySliderProps = {
 /** 눈금 한 칸(값 1)의 폭 */
 export const GAUGE_UNIT = space.sm;
 const MAJOR_EVERY = 10;
+/** 눈금 줄 높이. 카드 전체(값 + 눈금)가 조절 요소라 터치 영역은 44pt를 넘는다 */
+const RULER = space.xl + space.sm;
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
@@ -105,16 +107,17 @@ export function IntensitySlider({ value, onChange, label = '강도', accessibili
 
 const makeStyles = (color: Palette) =>
   StyleSheet.create({
-  wrap: { gap: space.xs, paddingTop: space.sm, paddingHorizontal: space.md, borderRadius: radius.lg - line.focus, borderWidth: line.hairline, borderColor: color.border, backgroundColor: color.surface },
-  header: { minHeight: font.lineHeight.title, alignItems: 'center', justifyContent: 'center' },
+  // 카드는 낮게, 숫자는 작게(2026-11-20 "게이지 영역을 작게 … 높이를 줄이고 텍스트도 작게")
+  wrap: { paddingTop: space.xs + line.focus, paddingHorizontal: space.md, borderRadius: radius.lg - line.focus, borderWidth: line.hairline, borderColor: color.border, backgroundColor: color.surface },
+  header: { minHeight: font.lineHeight.body, alignItems: 'center', justifyContent: 'center' },
   accessory: { position: 'absolute', right: 0, top: 0 },
-  value: { color: color.text, fontSize: font.size.title - line.focus, lineHeight: font.lineHeight.title, fontWeight: font.weight.bold, fontVariant: ['tabular-nums'] },
-  ruler: { height: touch.min, justifyContent: 'center' },
-  ticks: { alignItems: 'flex-end', height: touch.min, paddingBottom: space.sm },
+  value: { color: color.text, fontSize: font.size.body, lineHeight: font.lineHeight.body, fontWeight: font.weight.bold, fontVariant: ['tabular-nums'] },
+  ruler: { height: RULER, justifyContent: 'center' },
+  ticks: { alignItems: 'flex-end', height: RULER, paddingBottom: space.xs + line.focus },
   cell: { width: GAUGE_UNIT, alignItems: 'flex-start' },
   tick: { width: line.hairline, backgroundColor: color.textMuted },
   minor: { height: space.sm },
-  major: { height: space.lg, backgroundColor: color.text },
+  major: { height: space.md + line.focus, backgroundColor: color.text },
   zero: { backgroundColor: color.accent, width: line.focus },
   indicator: { position: 'absolute', top: space.xs, bottom: space.xs, width: line.focus, borderRadius: line.focus, backgroundColor: color.accent },
 });

@@ -78,9 +78,10 @@ export function StepGauge({ label, value, onChange, min = 1, max = 10 }: StepGau
 
 const makeStyles = (color: Palette) =>
   StyleSheet.create({
-    wrap: { paddingTop: space.sm, paddingHorizontal: space.sm, borderRadius: radius.lg - line.focus, borderWidth: line.hairline, borderColor: color.border, backgroundColor: color.surface },
-    value: { color: color.text, fontSize: font.size.title - line.focus, lineHeight: font.lineHeight.title, fontWeight: font.weight.bold, textAlign: 'center', fontVariant: ['tabular-nums'] },
-    row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+    wrap: { paddingTop: space.xs + line.focus, paddingHorizontal: space.sm, borderRadius: radius.lg - line.focus, borderWidth: line.hairline, borderColor: color.border, backgroundColor: color.surface },
+    value: { color: color.text, fontSize: font.size.body, lineHeight: font.lineHeight.body, fontWeight: font.weight.bold, textAlign: 'center', fontVariant: ['tabular-nums'] },
+    // 버튼은 44pt를 지키고, 숫자와 겹치지 않는 만큼만 위로 당겨 카드를 낮춘다
+    row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: -space.sm },
     end: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },
     pressed: { opacity: 0.6 },
     sign: { color: color.text, fontSize: font.size.title, lineHeight: font.lineHeight.title },
