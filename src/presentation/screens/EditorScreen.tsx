@@ -146,6 +146,15 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
     if (next !== 'photo') setShowingOriginal(false);
     pager.current?.scrollTo({ x: pages.findIndex((p) => p.key === next) * pageSize.width, animated });
   };
+  // 짧게 밀어도 넘어간다(2026-11-20 "슬라이드가 좀더 작은 영역에서도"): 손을 뗄 때 폭의 15% 이상 밀었으면 그 방향 쪽으로
+  const dragFrom = useRef(0);
+  const onReleased = (x: number) => {
+    if (!pageSize.width) return;
+    const from = Math.round(dragFrom.current / pageSize.width);
+    const moved = (x - dragFrom.current) / pageSize.width;
+    const step = moved >= SWIPE_SHARE ? 1 : moved <= -SWIPE_SHARE ? -1 : 0;
+    goTo(pages[Math.min(pages.length - 1, Math.max(0, from + step))].key);
+  };
   const onPaged = (x: number) => {
     const at = pageSize.width ? Math.round(x / pageSize.width) : 0;
     const next = pages[Math.min(pages.length - 1, Math.max(0, at))].key;
@@ -253,9 +262,13 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           ref={pager}
           testID="photo-pages"
           horizontal
-          pagingEnabled
+          decelerationRate="fast"
           showsHorizontalScrollIndicator={false}
-          onScrollBeginDrag={() => setBackdrop(true)}
+          onScrollBeginDrag={(e) => {
+            setBackdrop(true);
+            dragFrom.current = e.nativeEvent.contentOffset.x;
+          }}
+          onScrollEndDrag={(e) => onReleased(e.nativeEvent.contentOffset.x)}
           onMomentumScrollEnd={(e) => onPaged(e.nativeEvent.contentOffset.x)}
         >
           <View style={pageSize}>{photoPage()}</View>
@@ -365,6 +378,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
 }
 
 const SAVED_MESSAGE = '사진 보관함에 저장했어요.';
+/** 손을 뗄 때 이만큼(폭 대비) 밀었으면 다음·이전 쪽으로 넘긴다 */
+const SWIPE_SHARE = 0.15;
 /** 아래 탭과 공유·저장 버튼 위 */
 const TOAST_BOTTOM = touch.min * 3 + space.xl * 2;
 

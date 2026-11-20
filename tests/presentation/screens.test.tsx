@@ -700,6 +700,23 @@ describe('밀어서 점 지도(photo-map)', () => {
     expect(screen.queryByRole('img')).toBeNull();
   });
 
+  test('폭의 15% 이상만 밀어도 그 방향 쪽으로 넘어가고, 그보다 짧으면 제자리(edit-info-frames TASK-007)', async () => {
+    await open();
+    const pages = screen.getByTestId('photo-pages');
+    const drag = async (from: number, to: number) => {
+      await fireEvent(pages, 'scrollBeginDrag', { nativeEvent: { contentOffset: { x: from, y: 0 } } });
+      await fireEvent(pages, 'scrollEndDrag', { nativeEvent: { contentOffset: { x: to, y: 0 } } });
+    };
+    await drag(0, 30); // 10%
+    expect(screen.getByRole('button', { name: '사진 보기' })).toBeSelected();
+    await drag(0, 50); // 약 17%
+    expect(screen.getByRole('button', { name: '편집 내역 보기' })).toBeSelected();
+    await drag(300, 360);
+    expect(screen.getByRole('button', { name: '정보 보기' })).toBeSelected();
+    await drag(600, 540);
+    expect(screen.getByRole('button', { name: '편집 내역 보기' })).toBeSelected();
+  });
+
   test('지도 데이터가 없으면 사진·편집 내역 2쪽(edit-info-frames AC-002)', async () => {
     await editor();
     expect(screen.queryByRole('button', { name: '정보 보기' })).toBeNull();

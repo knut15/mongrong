@@ -304,6 +304,52 @@
           "command": "pnpm typecheck"
         }
       ]
+    },
+    {
+      "id": "TASK-007",
+      "title": "다이얼 빨간 표시를 이어진 선으로, 짧게 밀어도 넘어가기",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-003"
+      ],
+      "depends_on": [
+        "TASK-006"
+      ],
+      "completion_criteria": [
+        "다이얼의 값 표시가 흰 테두리와 같은 자리·두께의 이어진 빨간 호",
+        "사진 영역을 폭의 15% 이상 밀면 다음·이전 쪽으로 넘어감",
+        "시뮬레이터 캡처로 확인"
+      ],
+      "verification": [
+        "화면 테스트",
+        "디자인 케이스",
+        "시뮬레이터 캡처"
+      ],
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        }
+      ]
     }
   ],
   "blockers": []

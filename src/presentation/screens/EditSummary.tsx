@@ -34,8 +34,6 @@ export type EditSummaryProps = {
   visible: boolean;
 };
 
-/** 다이얼 둘레의 점 개수(점으로 그린 호) */
-const DIAL_DOTS = 36;
 /** 다이얼 줄 크기 배율(2026-11-20 "사이즈를 1/5 정도 줄여") */
 const SCALE = 0.8;
 const DIAL = Math.round((touch.min + space.sm) * SCALE);
@@ -92,13 +90,7 @@ function ToolDial({ tool, tools, value, base }: { tool: SummaryTool; tools: read
   const at = tools.findIndex((t) => t.key === tool.key);
   const near = (offset: number) => tools[(at + offset + tools.length) % tools.length];
   const reach = Math.max(Math.abs(min), Math.abs(max));
-  const lit = Math.round((Math.abs(value) / reach) * DIAL_DOTS);
-  // 위(12시)에서 시작해 양수는 시계 방향, 음수는 반시계 방향으로 점을 켠다
-  const dots = Array.from({ length: lit }, (_, i) => {
-    const angle = ((value >= 0 ? i : -i) / DIAL_DOTS) * Math.PI * 2 - Math.PI / 2;
-    const r = DIAL / 2 - line.focus;
-    return { left: DIAL / 2 + r * Math.cos(angle) - line.focus, top: DIAL / 2 + r * Math.sin(angle) - line.focus };
-  });
+  const sweep = Math.min(360, (Math.abs(value) / reach) * 360);
   const pos = (v: number) => `${((v - min) / (max - min)) * 100}%` as const;
 
   return (
@@ -111,9 +103,7 @@ function ToolDial({ tool, tools, value, base }: { tool: SummaryTool; tools: read
           </View>
         ))}
         <View style={styles.dial}>
-          {dots.map((d, i) => (
-            <View key={i} style={[styles.arcDot, d]} />
-          ))}
+          <ValueArc sweep={sweep} counterClockwise={value < 0} />
           <Text style={[styles.value, value === base ? null : styles.valueChanged]}>{signed(value)}</Text>
         </View>
         {[near(1), near(2)].map((t, i) => (
@@ -129,6 +119,30 @@ function ToolDial({ tool, tools, value, base }: { tool: SummaryTool; tools: read
         <View style={[styles.baseDot, { left: pos(base) }]} />
         <View style={[styles.marker, { left: pos(value) }]} />
       </View>
+    </View>
+  );
+}
+
+/**
+ * 다이얼 테두리 위의 값 호. 흰 테두리와 같은 지름·두께의 빨간 선이 12시에서 시작해
+ * 양수는 시계 방향, 음수는 반시계 방향으로 sweep도만큼 이어진다.
+ * 오른쪽·왼쪽 반을 각각 잘라 보이는 상자 안에서, 반원 테두리(위·오른쪽 변만 칠한 원)를 돌려 그린다.
+ */
+function ValueArc({ sweep, counterClockwise }: { sweep: number; counterClockwise: boolean }) {
+  const styles = useThemedStyles(makeStyles);
+  if (sweep <= 0) return null;
+  // 반원 테두리는 회전 45도일 때 0~180도(오른쪽 반)를 덮는다. a도까지 보이려면 a-180도만큼 더 돌린다
+  const turn = (a: number) => ({ transform: [{ rotate: `${45 + a - 180}deg` }] });
+  return (
+    <View pointerEvents="none" style={[styles.arc, counterClockwise ? styles.mirror : null]}>
+      <View style={[styles.arcClip, styles.arcRight]}>
+        <View style={[styles.halfRing, styles.halfRingInRight, turn(Math.min(sweep, 180))]} />
+      </View>
+      {sweep > 180 ? (
+        <View style={[styles.arcClip, styles.arcLeft]}>
+          <View style={[styles.halfRing, styles.halfRingInLeft, turn(sweep)]} />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -177,13 +191,31 @@ const makeStyles = (color: Palette) =>
       width: DIAL,
       height: DIAL,
       borderRadius: radius.pill,
-      borderWidth: line.hairline,
+      borderWidth: line.focus,
       borderColor: color.onScrim,
       backgroundColor: color.scrim,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    arcDot: { position: 'absolute', width: line.focus * 2, height: line.focus * 2, borderRadius: radius.pill, backgroundColor: color.accent },
+    // 다이얼 테두리 바깥쪽 끝에 맞춰 겹친다(다이얼 테두리 두께만큼 바깥으로)
+    arc: { position: 'absolute', top: -line.focus, left: -line.focus, width: DIAL, height: DIAL },
+    mirror: { transform: [{ scaleX: -1 }] },
+    arcClip: { position: 'absolute', top: 0, width: DIAL / 2, height: DIAL, overflow: 'hidden' },
+    arcRight: { left: DIAL / 2 },
+    arcLeft: { left: 0 },
+    halfRing: {
+      position: 'absolute',
+      top: 0,
+      width: DIAL,
+      height: DIAL,
+      borderRadius: DIAL / 2,
+      borderWidth: line.focus,
+      borderColor: color.transparent,
+      borderTopColor: color.accent,
+      borderRightColor: color.accent,
+    },
+    halfRingInRight: { left: -DIAL / 2 },
+    halfRingInLeft: { left: 0 },
     value: { color: color.onScrim, fontSize: font.size.caption, fontWeight: font.weight.medium },
     valueChanged: { color: color.accent },
     ruler: { width: '64%', height: space.md * SCALE, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },

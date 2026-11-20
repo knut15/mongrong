@@ -43,6 +43,12 @@
 - 대상: `src/presentation/screens/EditSummary.tsx`(다이얼·아이콘 원·숫자·눈금 크기 0.8배, 도구 사이 간격 확대), `EditorScreen.tsx`(사용자 "슬라이드시 블러처리된 이미지가 늦게뜬다": 흐린 배경을 밀기 시작할 때부터 그리고 남김).
 - 검증: checks `screen-tests`, `design-cases`, `lint`, `types`. 시뮬레이터 캡처는 실행 기록에 적는다.
 
+### TASK-007 — 다이얼 빨간 표시를 이어진 선으로, 짧게 밀어도 넘어가기
+- REQ/AC: REQ-001, REQ-002, AC-001, AC-003. 선행: TASK-006.
+- 근거: 사용자 요청(2026-11-20) "원의 빨간표시가 작은 원으로 이루져 있다. 작은 원이 아니라 흰색 라인을 자연스럽게 빨간 라인으로 수정해. 어긋나지 않도록", "슬라이드가 좀더 작은 영역에서도 이뤄지도록 수정".
+- 대상: `EditSummary.tsx`(점 대신 반원 테두리 두 개를 잘라 돌리는 방식의 이어진 호, 흰 테두리와 같은 지름·두께), `EditorScreen.tsx`(손을 뗄 때 밀린 거리가 폭의 15% 이상이면 그 방향 쪽으로 넘김), `tests/presentation/screens.test.tsx`.
+- 검증: checks `screen-tests`, `design-cases`, `lint`, `types`. 시뮬레이터 캡처는 실행 기록에 적는다.
+
 ## 검토
 
 - REQ-001~006, AC-001~010이 TASK-001~005에 모두 연결된다. 렌더 픽셀은 시뮬레이터 캡처(TASK-005)로 보고, 자동 검사는 배치 계산(도메인)과 렌더 호출(흉내 낸 Skia)로 본다.
