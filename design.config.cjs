@@ -28,7 +28,7 @@ module.exports = {
       { id: 'button', states: ['primary', 'ghost', 'disabled', 'loading'] },
       { id: 'toggle', states: ['on', 'off'] },
       { id: 'intensity-slider', states: ['min', 'mid', 'max'] },
-      { id: 'preset-chip', states: ['selected', 'unselected', 'recipe'] },
+      { id: 'preset-chip', states: ['selected', 'unselected', 'recipe', 'new'] },
       { id: 'notice', states: ['info', 'error', 'permission'] },
       { id: 'tab-bar', states: ['first', 'last'] },
       { id: 'tool-button', states: ['idle', 'selected', 'changed'] },
@@ -39,6 +39,8 @@ module.exports = {
       { id: 'page-dots', states: ['first', 'last'] },
       { id: 'dot-map', states: ['located', 'no-location'] },
       { id: 'choice-group', states: ['first', 'last'] },
+      { id: 'focus-pad', states: ['active', 'resting'] },
+      { id: 'step-gauge', states: ['min', 'mid', 'max'] },
     ],
   },
 };

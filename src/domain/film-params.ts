@@ -71,6 +71,11 @@ export function cplAmount(lens: Lens): number {
   return lens.cpl === null || !Number.isFinite(lens.cpl) ? 0 : Math.min(CPL_MAX, Math.max(0, lens.cpl)) / CPL_MAX;
 }
 
+/** 켠 렌즈 필터의 이름. 예: ["ND4", "CPL", "UV"] (편집 내역 표시) */
+export function lensLabels(lens: Lens): string[] {
+  return [lens.nd > 0 ? `ND${2 ** lens.nd}` : null, lens.cpl !== null ? 'CPL' : null, lens.uv ? 'UV' : null].filter((v): v is string => v !== null);
+}
+
 /** 와이드 프레임에서 보이는 부분의 위치(REQ-001). −100은 위·왼쪽 끝, 0은 가운데, 100은 아래·오른쪽 끝 */
 export function clampWideOffset(value: number): number {
   return Number.isFinite(value) ? Math.min(100, Math.max(-100, Math.round(value))) : 0;

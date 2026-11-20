@@ -1,11 +1,11 @@
-import { fireEvent, type RenderResult } from '@testing-library/react-native';
+import { act, fireEvent, type RenderResult } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
 import { color, font, space, touch } from '../../src/presentation/theme/tokens';
 import { MAP_CREDIT } from '../../src/presentation/components/DotMap';
-import { Button, ChoiceGroup, DotMap, HoldToCompare, IconButton, PageDots, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton } from '../../src/presentation/components';
+import { Button, ChoiceGroup, DotMap, FocusPad, FOCUS_PAD_REST_MS, HoldToCompare, IconButton, PageDots, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton, StepGauge } from '../../src/presentation/components';
 import { themeById } from '../../src/presentation/theme';
 
 // design.config.cjs의 케이스·상태별 렌더와 실제 동작 확인(design-states.test.tsx가 실행한다).
@@ -102,6 +102,13 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
     },
   },
   'preset-chip': {
+    new: {
+      render: () => <PresetChip name="토이 컬러" selected={false} isNew onPress={onPress} />,
+      expect: (s) => {
+        expect(s.getByText('새')).toHaveStyle({ color: color.onAccent });
+        expect(s.getByRole('button', { name: '토이 컬러 필름' }).props.accessibilityHint).toBe('새로 추가된 필름');
+      },
+    },
     recipe: {
       render: () => <PresetChip name="노을 편지" kind="레시피" hint="주황빛 노을을 선명하게" selected onPress={onPress} />,
       expect: (s) => {
@@ -126,6 +133,88 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         onPress.mockClear();
         await fireEvent.press(c);
         expect(onPress).toHaveBeenCalledTimes(1);
+      },
+    },
+  },
+  'focus-pad': {
+    active: {
+      render: () => <FocusPad x={0.5} y={0.5} onChange={onChange} />,
+      expect: async (s) => {
+        const pad = s.getByRole('adjustable', { name: '초점 위치' });
+        await fireEvent(pad, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 200 } } });
+        expect(pad.props.accessibilityValue).toEqual({ text: '가로 50%, 세로 50%' });
+        // 사용자 지정 불투명도: 흰 점 0.4, 둘레 링 0.2
+        expect(s.getByTestId('focus-pad-dot')).toHaveStyle({ opacity: 0.4, backgroundColor: color.onScrim });
+        expect(s.getByTestId('focus-pad-ring')).toHaveStyle({ opacity: 0.2, borderColor: color.onScrim });
+        // 누른 자리가 초점이 되고, 끌면 손가락을 따라간다
+        onChange.mockClear();
+        await fireEvent(pad, 'responderGrant', { nativeEvent: { locationX: 75, locationY: 150, pageX: 100, pageY: 400 } });
+        expect(onChange).toHaveBeenLastCalledWith(0.25, 0.75);
+        await fireEvent(pad, 'responderMove', { nativeEvent: { pageX: 250, pageY: 350 } });
+        expect(onChange).toHaveBeenLastCalledWith(0.75, 0.5);
+        await fireEvent(pad, 'responderMove', { nativeEvent: { pageX: 900, pageY: -900 } });
+        expect(onChange).toHaveBeenLastCalledWith(1, 0);
+        // 스크린리더 동작
+        onChange.mockClear();
+        for (const actionName of ['increment', 'decrement', 'up', 'down']) await fireEvent(pad, 'accessibilityAction', { nativeEvent: { actionName } });
+        expect(onChange.mock.calls.map(([x, y]) => [Math.round(x * 100), Math.round(y * 100)])).toEqual([[55, 50], [45, 50], [50, 45], [50, 55]]);
+      },
+    },
+    resting: {
+      render: () => <FocusPad x={0.2} y={0.8} onChange={onChange} />,
+      expect: async (s) => {
+        jest.useFakeTimers();
+        try {
+          const pad = s.getByTestId('focus-pad');
+          await fireEvent(pad, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 200 } } });
+          await fireEvent(pad, 'responderGrant', { nativeEvent: { locationX: 10, locationY: 10, pageX: 10, pageY: 10 } });
+          await fireEvent(pad, 'responderRelease', { nativeEvent: {} });
+          expect(pad).not.toHaveStyle({ opacity: 0.35 });
+          await act(async () => { jest.advanceTimersByTime(FOCUS_PAD_REST_MS); });
+          expect(pad).toHaveStyle({ opacity: 0.35 });
+          // 다시 누르면 또렷해진다
+          await fireEvent(pad, 'responderGrant', { nativeEvent: { locationX: 10, locationY: 10, pageX: 10, pageY: 10 } });
+          expect(pad).not.toHaveStyle({ opacity: 0.35 });
+        } finally {
+          jest.useRealTimers();
+        }
+      },
+    },
+  },
+  'step-gauge': {
+    min: {
+      render: () => <StepGauge label="흐림 정도" value={1} onChange={onChange} />,
+      expect: async (s) => {
+        expect(s.getByRole('button', { name: '흐림 정도 줄이기' })).toBeDisabled();
+        expect(s.getAllByTestId('step-on')).toHaveLength(1);
+        onChange.mockClear();
+        await fireEvent.press(s.getByRole('button', { name: '흐림 정도 늘리기' }));
+        expect(onChange).toHaveBeenCalledWith(2);
+      },
+    },
+    mid: {
+      render: () => <StepGauge label="흐림 정도" value={6} onChange={onChange} />,
+      expect: async (s) => {
+        const gauge = s.getByRole('adjustable', { name: '흐림 정도' });
+        expect(gauge.props.accessibilityValue).toEqual({ min: 1, max: 10, now: 6, text: '6단계' });
+        expect(s.getAllByTestId('step-on')).toHaveLength(6);
+        expect(s.getAllByTestId('step-off')).toHaveLength(4);
+        onChange.mockClear();
+        await fireEvent(gauge, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+        await fireEvent(gauge, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+        await fireEvent.press(s.getByRole('button', { name: '흐림 정도 줄이기' }));
+        expect(onChange.mock.calls.map((c) => c[0])).toEqual([7, 5, 5]);
+        for (const name of ['흐림 정도 줄이기', '흐림 정도 늘리기']) expect(s.getByRole('button', { name })).toHaveStyle({ width: touch.min, height: touch.min });
+      },
+    },
+    max: {
+      render: () => <StepGauge label="흐림 정도" value={10} onChange={onChange} />,
+      expect: async (s) => {
+        expect(s.getByRole('button', { name: '흐림 정도 늘리기' })).toBeDisabled();
+        expect(s.queryAllByTestId('step-off')).toHaveLength(0);
+        onChange.mockClear();
+        await fireEvent(s.getByRole('adjustable', { name: '흐림 정도' }), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+        expect(onChange).not.toHaveBeenCalled();
       },
     },
   },

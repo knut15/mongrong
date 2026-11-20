@@ -86,10 +86,10 @@ const captureFn = async (): Promise<PickOutcome> => ({ kind: 'cancelled' });
 const preview = () => screen.getByTestId('preview').props.children as string;
 
 describe('편집 화면', () => {
-  test('프리셋 16개가 보이고 첫 번째가 선택되어 있다(AC-004, more-presets AC-001)', async () => {
+  test('프리셋 19개가 보이고 첫 번째가 선택되어 있다(AC-004, more-presets AC-001)', async () => {
     await editor();
     const chips = FILM_PRESETS.map((p) => screen.getByRole('button', { name: `${p.name} 필름` }));
-    expect(chips).toHaveLength(16);
+    expect(chips).toHaveLength(19);
     expect(chips[0]).toBeSelected();
     for (const c of chips.slice(1)) expect(c).not.toBeSelected();
     expect(preview()).toBe("mongrong|70|--|none"); // default-intensity AC-001

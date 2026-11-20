@@ -72,7 +72,7 @@
       "updated_at": "2026-11-20T12:32:15+00:00"
     },
     "TASK-003": {
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [
         "TASK-001",
         "TASK-002"
@@ -99,10 +99,10 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-20T12:24:36+00:00"
+      "updated_at": "2026-11-20T12:36:34+00:00"
     },
     "TASK-004": {
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [
         "TASK-001",
         "TASK-002"
@@ -129,10 +129,10 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-20T12:24:36+00:00"
+      "updated_at": "2026-11-20T12:36:46+00:00"
     },
     "TASK-005": {
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [
         "TASK-001",
         "TASK-002"
@@ -159,7 +159,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-20T12:24:36+00:00"
+      "updated_at": "2026-11-20T12:36:56+00:00"
     },
     "TASK-006": {
       "status": "pending",
@@ -366,6 +366,222 @@
       "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
       "task_definition": "0ff36036841a1e2e6146a56fd7df71dbbf8029184af7b38e3dbe31eb32c2cee6",
       "check_policy": "061a3afbc86c88d2a4621b62a8d42c4882d5bf9956f3d39ddf23df98f1fa96d6"
+    },
+    {
+      "id": 11,
+      "task": "TASK-003",
+      "label": "screen-tests",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:36:34+00:00",
+      "finished_at": "2026-11-20T12:36:39+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0011-TASK-003.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "eb4f7f6ccede6f692d4f3a3b5b26401d08e119f6896c5133055c61d26a48816a",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 12,
+      "task": "TASK-003",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:36:39+00:00",
+      "finished_at": "2026-11-20T12:36:41+00:00",
+      "exit_code": 1,
+      "timed_out": false,
+      "require_output": null,
+      "passed": false,
+      "result": "exit 1",
+      "log": "toy-macro-lens-wide.execution.logs/0012-TASK-003.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "eb4f7f6ccede6f692d4f3a3b5b26401d08e119f6896c5133055c61d26a48816a",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 13,
+      "task": "TASK-003",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:36:41+00:00",
+      "finished_at": "2026-11-20T12:36:43+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0013-TASK-003.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "eb4f7f6ccede6f692d4f3a3b5b26401d08e119f6896c5133055c61d26a48816a",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 14,
+      "task": "TASK-003",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:36:43+00:00",
+      "finished_at": "2026-11-20T12:36:46+00:00",
+      "exit_code": 1,
+      "timed_out": false,
+      "require_output": null,
+      "passed": false,
+      "result": "exit 1",
+      "log": "toy-macro-lens-wide.execution.logs/0014-TASK-003.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "eb4f7f6ccede6f692d4f3a3b5b26401d08e119f6896c5133055c61d26a48816a",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 15,
+      "task": "TASK-004",
+      "label": "screen-tests",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:36:46+00:00",
+      "finished_at": "2026-11-20T12:36:50+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0015-TASK-004.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "a6a8b786b45e3b16c9a87356e1cdbb636366c78d46b51522be3523fe525aca4f",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 16,
+      "task": "TASK-004",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:36:50+00:00",
+      "finished_at": "2026-11-20T12:36:51+00:00",
+      "exit_code": 1,
+      "timed_out": false,
+      "require_output": null,
+      "passed": false,
+      "result": "exit 1",
+      "log": "toy-macro-lens-wide.execution.logs/0016-TASK-004.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "a6a8b786b45e3b16c9a87356e1cdbb636366c78d46b51522be3523fe525aca4f",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 17,
+      "task": "TASK-004",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:36:51+00:00",
+      "finished_at": "2026-11-20T12:36:53+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0017-TASK-004.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "a6a8b786b45e3b16c9a87356e1cdbb636366c78d46b51522be3523fe525aca4f",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 18,
+      "task": "TASK-004",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:36:53+00:00",
+      "finished_at": "2026-11-20T12:36:56+00:00",
+      "exit_code": 1,
+      "timed_out": false,
+      "require_output": null,
+      "passed": false,
+      "result": "exit 1",
+      "log": "toy-macro-lens-wide.execution.logs/0018-TASK-004.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "a6a8b786b45e3b16c9a87356e1cdbb636366c78d46b51522be3523fe525aca4f",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 19,
+      "task": "TASK-005",
+      "label": "screen-tests",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:36:56+00:00",
+      "finished_at": "2026-11-20T12:37:00+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0019-TASK-005.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "f6e4fde663b04cf1ad4f6aa703046d462d9ac3f812a3791318abe360e0336b5c",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 20,
+      "task": "TASK-005",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:37:00+00:00",
+      "finished_at": "2026-11-20T12:37:01+00:00",
+      "exit_code": 1,
+      "timed_out": false,
+      "require_output": null,
+      "passed": false,
+      "result": "exit 1",
+      "log": "toy-macro-lens-wide.execution.logs/0020-TASK-005.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "f6e4fde663b04cf1ad4f6aa703046d462d9ac3f812a3791318abe360e0336b5c",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 21,
+      "task": "TASK-005",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:37:01+00:00",
+      "finished_at": "2026-11-20T12:37:03+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "toy-macro-lens-wide.execution.logs/0021-TASK-005.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "f6e4fde663b04cf1ad4f6aa703046d462d9ac3f812a3791318abe360e0336b5c",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 22,
+      "task": "TASK-005",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong/docs/plans",
+      "started_at": "2026-11-20T12:37:03+00:00",
+      "finished_at": "2026-11-20T12:37:06+00:00",
+      "exit_code": 1,
+      "timed_out": false,
+      "require_output": null,
+      "passed": false,
+      "result": "exit 1",
+      "log": "toy-macro-lens-wide.execution.logs/0022-TASK-005.log",
+      "fingerprint": "git:522483d7f6252a3a80c504be8a4c9e04989c91b95f5a138c5216559c983bc0b7",
+      "task_definition": "f6e4fde663b04cf1ad4f6aa703046d462d9ac3f812a3791318abe360e0336b5c",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
     }
   ]
 }

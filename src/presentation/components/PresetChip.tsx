@@ -14,16 +14,18 @@ export type PresetChipProps = {
   kind?: '필름' | '레시피';
   /** 스크린리더 힌트(레시피 설명) */
   hint?: string;
+  /** 새로 들어온 필름이면 '새' 표시를 붙인다(toy-macro-lens-wide REQ-002) */
+  isNew?: boolean;
 };
 
 /** 필름 프리셋 하나(REQ-002). 선택 상태를 selected로 알린다 */
-export function PresetChip({ name, selected, onPress, preview, kind = '필름', hint }: PresetChipProps) {
+export function PresetChip({ name, selected, onPress, preview, kind = '필름', hint, isNew = false }: PresetChipProps) {
   const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       role="button"
       accessibilityLabel={`${name} ${kind}`}
-      accessibilityHint={hint}
+      accessibilityHint={hint ?? (isNew ? '새로 추가된 필름' : undefined)}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => [styles.base, pressed && styles.pressed]}
@@ -32,6 +34,11 @@ export function PresetChip({ name, selected, onPress, preview, kind = '필름', 
       <Text numberOfLines={1} style={[styles.name, selected ? styles.nameSelected : styles.nameIdle]}>
         {name}
       </Text>
+      {isNew ? (
+        <View pointerEvents="none" style={styles.badge}>
+          <Text style={styles.badgeText}>새</Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -49,4 +56,6 @@ const makeStyles = (color: Palette) =>
   name: { fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
   nameSelected: { color: color.accentText, fontWeight: font.weight.bold },
   nameIdle: { color: color.textMuted, fontWeight: font.weight.regular },
+  badge: { position: 'absolute', top: 0, right: -space.xs, borderRadius: radius.pill, backgroundColor: color.accentFill, paddingHorizontal: space.xs + line.hairline },
+  badgeText: { color: color.onAccent, fontSize: font.size.caption, lineHeight: font.lineHeight.caption, fontWeight: font.weight.bold },
 });

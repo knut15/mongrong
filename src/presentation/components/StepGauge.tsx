@@ -1,0 +1,73 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { font, line, radius, space, touch } from '../theme/tokens';
+import { useThemedStyles, type Palette } from '../theme';
+
+export type StepGaugeProps = {
+  /** 무엇의 단계인지. 스크린리더 이름이고 화면에도 보인다. 예: "흐림 정도" */
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+};
+
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+const BAR = line.focus + line.hairline;
+const BAR_MIN = space.md + line.focus;
+const BAR_MAX = space.xl;
+
+/**
+ * 몇 단계 중 하나를 − / + 로 고르는 게이지(toy-macro-lens-wide REQ-003, 접사 흐림 정도).
+ * 켜진 칸은 강조색이고 뒤로 갈수록 길다. 스크린리더에는 조절 요소로 한 단계씩 바뀐다.
+ */
+export function StepGauge({ label, value, onChange, min = 1, max = 10 }: StepGaugeProps) {
+  const styles = useThemedStyles(makeStyles);
+  const now = clamp(Math.round(value), min, max);
+  const set = (next: number) => {
+    const v = clamp(next, min, max);
+    if (v !== now) onChange(v);
+  };
+  const steps = Array.from({ length: max - min + 1 }, (_, i) => min + i);
+  return (
+    <View style={styles.wrap}>
+      <Text style={styles.caption}>{label}</Text>
+      <View style={styles.row}>
+        <Pressable role="button" accessibilityLabel={`${label} 줄이기`} accessibilityState={{ disabled: now <= min }} disabled={now <= min} onPress={() => set(now - 1)} style={({ pressed }) => [styles.end, pressed && styles.pressed]}>
+          <Text style={[styles.sign, now <= min ? styles.signOff : null]}>−</Text>
+        </Pressable>
+        <View
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={label}
+          accessibilityValue={{ min, max, now, text: `${now}단계` }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(e) => set(now + (e.nativeEvent.actionName === 'increment' ? 1 : -1))}
+          style={styles.bars}
+        >
+          {steps.map((s, i) => (
+            <View key={s} testID={s <= now ? 'step-on' : 'step-off'} style={[styles.bar, s <= now ? [styles.on, { height: BAR_MIN + ((BAR_MAX - BAR_MIN) * i) / Math.max(1, steps.length - 1) }] : styles.off]} />
+          ))}
+        </View>
+        <Pressable role="button" accessibilityLabel={`${label} 늘리기`} accessibilityState={{ disabled: now >= max }} disabled={now >= max} onPress={() => set(now + 1)} style={({ pressed }) => [styles.end, pressed && styles.pressed]}>
+          <Text style={[styles.sign, now >= max ? styles.signOff : null]}>+</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const makeStyles = (color: Palette) =>
+  StyleSheet.create({
+    wrap: { gap: space.xs },
+    caption: { color: color.textMuted, fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
+    row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+    end: { width: touch.min, height: touch.min, alignItems: 'center', justifyContent: 'center' },
+    pressed: { opacity: 0.6 },
+    sign: { color: color.text, fontSize: font.size.title, lineHeight: font.lineHeight.title },
+    signOff: { color: color.border },
+    bars: { flex: 1, height: touch.min, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingVertical: space.sm },
+    bar: { width: BAR, borderRadius: radius.sm },
+    on: { backgroundColor: color.accent },
+    off: { height: BAR_MIN, backgroundColor: color.border },
+  });
