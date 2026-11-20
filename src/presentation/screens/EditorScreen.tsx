@@ -42,6 +42,8 @@ export type PreviewProps = {
   /** 좌우 원본 비교 위치(0..1). 없으면 비교하지 않는다 */
   split?: number | null;
   onError?: (error: unknown) => void;
+  /** 흐림 반경. 편집 내역 페이지 배경(edit-info-frames REQ-002) */
+  blur?: number;
 };
 
 export type EditorScreenProps = {
