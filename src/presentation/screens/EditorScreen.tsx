@@ -134,12 +134,15 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   // 사진을 누르고 있는 동안 원본(hold-original). 미리보기에만 원본 설정을 넘기고 설정·저장은 그대로다
   const [showingOriginal, setShowingOriginal] = useState(false);
   const [page, setPage] = useState<Page>('photo');
+  // 편집 내역의 흐린 배경은 밀기 시작할 때부터 그려 두고 남긴다(멈춘 뒤 그리면 늦게 뜬다, 2026-11-20)
+  const [backdrop, setBackdrop] = useState(false);
   const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
   const pager = useRef<ScrollViewInstance>(null);
   // 지도 데이터가 없으면 사진·편집 내역 2쪽
   const pages = atlas ? ALL_PAGES : ALL_PAGES.filter((p) => p.key !== 'map');
   const goTo = (next: Page, animated = true) => {
     setPage(next);
+    if (next !== 'photo') setBackdrop(true);
     if (next !== 'photo') setShowingOriginal(false);
     pager.current?.scrollTo({ x: pages.findIndex((p) => p.key === next) * pageSize.width, animated });
   };
@@ -252,11 +255,12 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
+          onScrollBeginDrag={() => setBackdrop(true)}
           onMomentumScrollEnd={(e) => onPaged(e.nativeEvent.contentOffset.x)}
         >
           <View style={pageSize}>{photoPage()}</View>
           <View style={pageSize}>
-            <EditSummary photo={photo} settings={settings} tools={TOOLS} effects={EFFECTS} frames={FRAMES} Preview={Preview} onPreviewError={onPreviewError} visible={page === 'edits'} />
+            <EditSummary photo={photo} settings={settings} tools={TOOLS} effects={EFFECTS} frames={FRAMES} Preview={Preview} onPreviewError={onPreviewError} visible={backdrop || page === 'edits'} />
           </View>
           {atlas ? (
             <View style={pageSize}>

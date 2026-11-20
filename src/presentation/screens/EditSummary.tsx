@@ -36,7 +36,11 @@ export type EditSummaryProps = {
 
 /** 다이얼 둘레의 점 개수(점으로 그린 호) */
 const DIAL_DOTS = 36;
-const DIAL = touch.min + space.sm;
+/** 다이얼 줄 크기 배율(2026-11-20 "사이즈를 1/5 정도 줄여") */
+const SCALE = 0.8;
+const DIAL = Math.round((touch.min + space.sm) * SCALE);
+const SIDE = Math.round((touch.min - space.xs) * SCALE);
+const ICON = Math.round((touch.icon - space.xs) * SCALE);
 /** 눈금 개수(가운데가 0) */
 const TICKS = 31;
 const BACKDROP_BLUR = space.xl;
@@ -103,7 +107,7 @@ function ToolDial({ tool, tools, value, base }: { tool: SummaryTool; tools: read
       <View style={styles.dialRow}>
         {[near(-2), near(-1)].map((t, i) => (
           <View key={`${t.key}-l`} style={[styles.side, i === 0 ? styles.far : null]}>
-            <SymbolView name={t.icon} size={touch.icon - space.xs} tintColor={color.onScrim} />
+            <SymbolView name={t.icon} size={ICON} tintColor={color.onScrim} />
           </View>
         ))}
         <View style={styles.dial}>
@@ -114,7 +118,7 @@ function ToolDial({ tool, tools, value, base }: { tool: SummaryTool; tools: read
         </View>
         {[near(1), near(2)].map((t, i) => (
           <View key={`${t.key}-r`} style={[styles.side, i === 1 ? styles.far : null]}>
-            <SymbolView name={t.icon} size={touch.icon - space.xs} tintColor={color.onScrim} />
+            <SymbolView name={t.icon} size={ICON} tintColor={color.onScrim} />
           </View>
         ))}
       </View>
@@ -133,7 +137,8 @@ const makeStyles = (color: Palette) =>
   StyleSheet.create({
     page: { flex: 1, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surface },
     dim: { backgroundColor: color.scrim, opacity: 0.45 },
-    content: { alignItems: 'center', gap: space.lg, paddingVertical: space.lg, paddingHorizontal: space.md },
+    // 도구 줄 사이를 넓힌다(2026-11-20 "간격을 좀더 넓히고")
+    content: { alignItems: 'center', gap: space.xxl, paddingVertical: space.lg, paddingHorizontal: space.md },
     header: {
       color: color.onScrim,
       fontSize: font.size.caption,
@@ -156,10 +161,10 @@ const makeStyles = (color: Palette) =>
       paddingHorizontal: space.sm,
       overflow: 'hidden',
     },
-    dialRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+    dialRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm + space.xs / 2 },
     side: {
-      width: touch.min - space.xs,
-      height: touch.min - space.xs,
+      width: SIDE,
+      height: SIDE,
       borderRadius: radius.pill,
       borderWidth: line.hairline,
       borderColor: color.divider,
@@ -179,13 +184,13 @@ const makeStyles = (color: Palette) =>
       justifyContent: 'center',
     },
     arcDot: { position: 'absolute', width: line.focus * 2, height: line.focus * 2, borderRadius: radius.pill, backgroundColor: color.accent },
-    value: { color: color.onScrim, fontSize: font.size.body, fontWeight: font.weight.medium },
+    value: { color: color.onScrim, fontSize: font.size.caption, fontWeight: font.weight.medium },
     valueChanged: { color: color.accent },
-    ruler: { width: '80%', height: space.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-    tick: { width: line.hairline, height: space.sm, backgroundColor: color.divider },
-    tickMajor: { height: space.md, backgroundColor: color.onScrim },
+    ruler: { width: '64%', height: space.md * SCALE, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+    tick: { width: line.hairline, height: space.sm * SCALE, backgroundColor: color.divider },
+    tickMajor: { height: space.md * SCALE, backgroundColor: color.onScrim },
     baseDot: { position: 'absolute', top: -space.sm, width: space.xs, height: space.xs, marginLeft: -space.xs / 2, borderRadius: radius.pill, backgroundColor: color.onScrim },
-    marker: { position: 'absolute', bottom: 0, width: line.focus, height: space.lg + space.xs, marginLeft: -line.focus / 2, backgroundColor: color.accent },
+    marker: { position: 'absolute', bottom: 0, width: line.focus, height: (space.lg + space.xs) * SCALE, marginLeft: -line.focus / 2, backgroundColor: color.accent },
     chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm },
     chip: {
       color: color.onScrim,
