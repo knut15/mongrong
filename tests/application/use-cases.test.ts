@@ -41,6 +41,15 @@ describe('저장(REQ-007)', () => {
     await s.exporter.save(photo, DEFAULT_SETTINGS);
     expect(s.renderer.requests.map((r) => r.stamp)).toEqual(["'24 03 05", null]);
   });
+  test('촬영일(EXIF)이 없는 사진도 날짜 각인을 켜면 오늘 날짜로 저장·공유된다(Sentry MONGRONG-5)', async () => {
+    const s = setup();
+    const noDate = { ...photo, exifDate: null };
+    const on = { ...DEFAULT_SETTINGS, effects: { ...DEFAULT_SETTINGS.effects, dateStamp: true } };
+    await expect(s.exporter.save(noDate, on)).resolves.toBe('saved');
+    await expect(s.exporter.share(noDate, on)).resolves.toBe('shared');
+    expect(s.reporter.reports).toHaveLength(0);
+    expect(s.renderer.requests[0].stamp).not.toBeNull();
+  });
   test('저장 중 다시 누르면 렌더·저장이 한 번만 일어난다(AC-014)', async () => {
     const s = setup();
     s.renderer.hold = true;
