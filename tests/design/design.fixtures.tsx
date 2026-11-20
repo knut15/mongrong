@@ -205,6 +205,15 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         await fireEvent.press(s.getByRole('button', { name: '흐림 정도 줄이기' }));
         expect(onChange.mock.calls.map((c) => c[0])).toEqual([7, 5, 5]);
         for (const name of ['흐림 정도 줄이기', '흐림 정도 늘리기']) expect(s.getByRole('button', { name })).toHaveStyle({ width: touch.min, height: touch.min });
+        // 눈금을 누르면 그 자리의 단계, 좌우로 끌면 손가락을 따라가고 끝에서 멈춘다
+        await fireEvent(gauge, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 270, height: 44 } } });
+        onChange.mockClear();
+        await fireEvent(gauge, 'responderGrant', { nativeEvent: { locationX: 0, pageX: 60 } });
+        await fireEvent(gauge, 'responderMove', { nativeEvent: { pageX: 60 + 90 } });
+        await fireEvent(gauge, 'responderMove', { nativeEvent: { pageX: 60 + 270 } });
+        await fireEvent(gauge, 'responderMove', { nativeEvent: { pageX: 900 } });
+        // 값이 6으로 고정된 렌더라 같은 단계(6)는 알리지 않는다: 1, 4, 10, 10
+        expect(onChange.mock.calls.map((c) => c[0])).toEqual([1, 4, 10, 10]);
       },
     },
     max: {
