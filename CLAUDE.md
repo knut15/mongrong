@@ -11,6 +11,12 @@
 - Sentry DSN 은 `.env.local`(gitignore)의 `EXPO_PUBLIC_SENTRY_DSN` 에 둔다. 비우면 Sentry 가 꺼진다. 소스맵 업로드 토큰은 `.env.local` 이나 셸 환경 변수에만 둔다.
 - `app.json` 의 권한 문구 같은 네이티브 설정을 바꾸면 `ios/` 를 지우고 `pnpm exec expo prebuild --platform ios` 로 다시 만든 뒤 빌드한다. `expo config` 출력만 보고 반영됐다고 판단하지 않는다.
 
+- ponytail: 사용 — 프로젝트 범위 플러그인(`.claude/settings.json`), 2026-11-20 설치
+- typescript-any: 차단 — lint 오류(`eslint.no-any.mjs`), tsconfig strict
+- ci: GitHub Actions — `.github/workflows/verify.yml`(`pnpm verify`, release push·모든 PR). 필수 check 아님. 원격 실행은 아직 확인 안 함
+- commit-msg: 강제 — `.githooks/commit-msg`(`타입: 변경 내용`, 타입 feat·fix·docs·style·refactor·test·chore, scope 없음). `pnpm install`의 `prepare`가 훅 경로를 켠다
+- 브랜치: `release`가 배포 브랜치다. 작업은 `release`에서 브랜치를 따서 하고 PR로 합친다. merge는 사용자가 한다
+
 ### 명령
 
 | 목적 | 명령 |
@@ -20,6 +26,7 @@
 | lint | `pnpm lint` (경고 0개) |
 | 타입 검사 | `pnpm typecheck`, 코어 계층만 `pnpm typecheck:core` |
 | 위 네 가지 한 번에 | `pnpm check` |
+| check + 전체 테스트(CI와 같음) | `pnpm verify` |
 | 전체 테스트 | `pnpm test:ci` |
 | 계층별 테스트 | `pnpm exec jest --ci tests/domain` (application·infrastructure·presentation 도 같은 형식) |
 | 디자인 케이스 | `pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json` |

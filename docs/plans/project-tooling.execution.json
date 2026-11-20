@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "project-tooling.tasks.json",
+    "sha256": "6971b6946c6295af3c29bad191789b1be9780899ede90d93b8eae1e53d1afe5a"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/project-tooling.execution.json",
+      "docs/plans/project-tooling.execution.json.tmp",
+      "docs/plans/project-tooling.execution.logs",
+      "docs/plans/project-tooling.tasks.json",
+      "docs/plans/project-tooling.execution.md",
+      "docs/plans/project-tooling.review.md",
+      "docs/plans/project-tooling.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "d36ec1ac3851af37da48887ac8af546d5e89bb763ddf9155957dd83fab106e59",
+      "checks": [
+        {
+          "label": "no-any",
+          "command": "! (echo 'export const x: any = 1;' | pnpm exec eslint --stdin --stdin-filename src/domain/x.ts)",
+          "require_output": "no-any/no-explicit-any"
+        },
+        {
+          "label": "commit-msg",
+          "command": "t=$(mktemp) && printf 'update code\\n' > $t && ! .githooks/commit-msg $t && printf 'feat: 로그인 기능 추가\\n' > $t && .githooks/commit-msg $t && rm $t && echo hook-ok",
+          "require_output": "hook-ok"
+        },
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+228 passed, 228 total",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T08:27:44+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "no-any",
+      "command": "! (echo 'export const x: any = 1;' | pnpm exec eslint --stdin --stdin-filename src/domain/x.ts)",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T08:25:52+00:00",
+      "finished_at": "2026-11-20T08:25:53+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "no-any/no-explicit-any",
+      "passed": true,
+      "result": "exit 0",
+      "log": "project-tooling.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:557530d6f336cdb9daa4b563a2d99b24403098ff9fc920491967910f57582a28",
+      "task_definition": "d36ec1ac3851af37da48887ac8af546d5e89bb763ddf9155957dd83fab106e59",
+      "check_policy": "07a5f8e7aa369181051597b3c092d003e35750d1ecaa6c12addc8396411d12f0"
+    },
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "commit-msg",
+      "command": "t=$(mktemp) && printf 'update code\\n' > $t && ! .githooks/commit-msg $t && printf 'feat: 로그인 기능 추가\\n' > $t && .githooks/commit-msg $t && rm $t && echo hook-ok",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T08:25:53+00:00",
+      "finished_at": "2026-11-20T08:25:53+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "hook-ok",
+      "passed": true,
+      "result": "exit 0",
+      "log": "project-tooling.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:557530d6f336cdb9daa4b563a2d99b24403098ff9fc920491967910f57582a28",
+      "task_definition": "d36ec1ac3851af37da48887ac8af546d5e89bb763ddf9155957dd83fab106e59",
+      "check_policy": "07a5f8e7aa369181051597b3c092d003e35750d1ecaa6c12addc8396411d12f0"
+    },
+    {
+      "id": 3,
+      "task": "TASK-001",
+      "label": "verify",
+      "command": "pnpm verify",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T08:25:53+00:00",
+      "finished_at": "2026-11-20T08:27:25+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+228 passed, 228 total",
+      "passed": true,
+      "result": "exit 0",
+      "log": "project-tooling.execution.logs/0003-TASK-001.log",
+      "fingerprint": "git:557530d6f336cdb9daa4b563a2d99b24403098ff9fc920491967910f57582a28",
+      "task_definition": "d36ec1ac3851af37da48887ac8af546d5e89bb763ddf9155957dd83fab106e59",
+      "check_policy": "07a5f8e7aa369181051597b3c092d003e35750d1ecaa6c12addc8396411d12f0"
+    }
+  ]
+}

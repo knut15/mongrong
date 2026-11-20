@@ -1,4 +1,4 @@
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, type RenderResult } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
@@ -9,7 +9,7 @@ import { Button, DotMap, HoldToCompare, IconButton, PageDots, IntensitySlider, N
 import { themeById } from '../../src/presentation/theme';
 
 // design.config.cjs의 케이스·상태별 렌더와 실제 동작 확인(design-states.test.tsx가 실행한다).
-type Fixture = { render: () => ReactElement; expect?: (screen: any) => void | Promise<void> };
+type Fixture = { render: () => ReactElement; expect?: (screen: RenderResult) => void | Promise<void> };
 const onPress = jest.fn();
 const onChange = jest.fn();
 const PAGES = [{ key: 'photo', label: '사진 보기' }, { key: 'map', label: '정보 보기' }] as const;
@@ -316,13 +316,14 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         expect(dots.children).toHaveLength(20 * 45 + 2);
         expect(s.getByTestId('dot-map-marker')).toHaveStyle({ backgroundColor: color.accent });
         // 찍은 위치에서 멀수록 작은 점, 찍은 위치 점이 가장 크다(photo-info AC-008). 행마다 육지 점 20개
-        const size = (k: number) => StyleSheet.flatten(dots.children[k].props.style).width as number;
+        const dot = (k: number) => { const c = dots.children[k]; if (typeof c === 'string') throw new Error('점이 아닌 글자 노드'); return c; };
+        const size = (k: number) => StyleSheet.flatten(dot(k).props.style).width as number;
         const corner = size(0);
         const besideMarker = size(22 * 20 + 19);
         const marker = StyleSheet.flatten(s.getByTestId('dot-map-marker').props.style).width as number;
         expect(besideMarker).toBeGreaterThan(corner * 2);
         // 멀수록 흐려진다
-        const alpha = (k: number) => StyleSheet.flatten(dots.children[k].props.style).opacity as number;
+        const alpha = (k: number) => StyleSheet.flatten(dot(k).props.style).opacity as number;
         expect(alpha(22 * 20 + 19)).toBeGreaterThan(alpha(0) * 3);
         expect(marker).toBeGreaterThan(besideMarker);
         // 정보는 지도 위에 겹친 반투명 레이어: 지도는 카드 전체(margin만), 레이어는 absolute·scrim(info-overlay AC-001)

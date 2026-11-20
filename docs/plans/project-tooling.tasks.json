@@ -1,0 +1,66 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/project-tooling.md",
+    "sha256": "56d8142f29e5118f1de6e71f6db3344934a99eff0ef8c2fc9ccb595498f56272",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "any 차단·커밋 훅·CI·ponytail 설정",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "any를 쓰면 lint 오류",
+        "나쁜 커밋 메시지 거부, 좋은 메시지 통과",
+        "pnpm verify 전체 통과"
+      ],
+      "verification": [
+        "eslint --stdin으로 any 코드 검사",
+        "훅을 임시 메시지 파일로 실행",
+        "pnpm verify"
+      ],
+      "checks": [
+        {
+          "label": "no-any",
+          "command": "! (echo 'export const x: any = 1;' | pnpm exec eslint --stdin --stdin-filename src/domain/x.ts)",
+          "require_output": "no-any/no-explicit-any"
+        },
+        {
+          "label": "commit-msg",
+          "command": "t=$(mktemp) && printf 'update code\\n' > $t && ! .githooks/commit-msg $t && printf 'feat: 로그인 기능 추가\\n' > $t && .githooks/commit-msg $t && rm $t && echo hook-ok",
+          "require_output": "hook-ok"
+        },
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+228 passed, 228 total",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}
