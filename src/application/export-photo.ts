@@ -28,7 +28,7 @@ export function createPhotoExporter(deps: ExportDeps): PhotoExporter {
       photo,
       settings,
       size: exportSize(photo.size),
-      stamp: settings.effects.dateStamp ? formatDateStamp(stampDate(photo.exifDate, deps.clock.today())) : null,
+      stamp: settings.effects.dateStamp ? formatDateStamp(stampDate((photo.exifDate as string).slice(0, 19), deps.clock.today())) : null,
       grainSeed: grainSeed(photo.id),
     });
 
