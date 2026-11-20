@@ -271,8 +271,9 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
 
   // 와이드 프레임의 사진 위치 맞추기(toy-macro-lens-wide REQ-001). 사진이 잘리는 방향으로만 끌 수 있다
   const slack = settings.frame === 'wide' ? wideSlack(photo.size) : null;
-  // 접사 패드는 켜져 있고 [이펙트] 탭일 때만 사진 위에 뜬다(REQ-003)
-  const padShown = settings.macro.on && tab === 'effect';
+  // 접사 패드는 접사가 켜져 있고 [Effect] 탭에서 접사 타일을 보고 있을 때만 사진 위에 뜬다(REQ-003).
+  // 프레임 같은 다른 타일을 고르면 패드가 내려가 사진을 끌어 위치를 맞출 수 있다(2026-11-20 사용자 요청). 접사 효과는 켜진 채다
+  const padShown = settings.macro.on && tab === 'effect' && effectTile === 'macro';
   const fitted = pageSize.width && pageSize.height ? fitFrame(settings.frame, photo.size, pageSize, settings.wideOffset) : null;
   const swipeLocked = padShown && page === 'photo';
   const [panning, setPanning] = useState(false);

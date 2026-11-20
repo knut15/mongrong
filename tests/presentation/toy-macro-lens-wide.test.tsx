@@ -190,8 +190,17 @@ describe('접사(AC-006, AC-007)', () => {
     await fireEvent(pad, 'responderMove', { nativeEvent: { pageX: 140, pageY: 190 } });
     expect(settings().macro.x).toBeCloseTo(0.5);
     expect(settings().macro.y).toBeCloseTo(0.5);
-    // 패드가 떠 있는 동안에는 와이드 끌기를 잡지 않는다
+    // 프레임 타일을 고르면 패드가 내려가고(접사 효과는 켜진 채) 페이지 점이 돌아와, 사진을 끌어 와이드 위치를 맞출 수 있다
     await pickFrame('와이드');
+    expect(screen.queryByTestId('focus-pad')).toBeNull();
+    expect(settings().macro.on).toBe(true);
+    expect(screen.getByRole('button', { name: '편집 내역 보기' })).toBeTruthy();
+    expect(await drag([150, 200], [150, 260])).toBe(true);
+    expect(settings().wideOffset).not.toBe(0);
+    // 접사 타일을 다시 고르면 패드가 다시 뜨고 끌기는 잡지 않는다
+    await fireEvent.press(screen.getByRole('switch', { name: '접사' }));
+    expect(settings().macro.on).toBe(true);
+    expect(screen.getByTestId('focus-pad')).toBeTruthy();
     expect(await drag([150, 200], [150, 260])).toBe(false);
   });
 
