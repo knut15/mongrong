@@ -11,6 +11,7 @@ import {
   frameCaption,
   frameLayout,
   matchesRecipe,
+  toCameraInfo,
   type CameraInfo,
 } from '../../src/domain';
 
@@ -61,6 +62,14 @@ describe('frameCaption(AC-007)', () => {
 
   test('모델이 있으면 Shot on + 모델, 둘째 줄은 촬영 설정', () => {
     expect(frameCaption(camera, '2026:11:20 10:00:00')).toEqual({ lead: 'Shot on ', strong: 'iPhone 18 Pro', detail: '100mm  f/2.8  1/506s  ISO 50' });
+  });
+  test('Model이 없으면 렌즈 이름 앞부분을 모델로 쓴다(frame-caption-exif AC-001)', () => {
+    const noModel = toCameraInfo({ LensModel: 'iPhone 15 Pro back triple camera 6.765mm f/1.78', FocalLenIn35mmFilm: 24, FNumber: 1.78, ExposureTime: 1 / 120, ISOSpeedRatings: [64] });
+    expect(frameCaption(noModel, '2026:11:20 10:00:00')).toEqual({ lead: 'Shot on ', strong: 'iPhone 15 Pro', detail: '24mm  f/1.8  1/120s  ISO 64' });
+  });
+  test('모델을 못 찾아도 노출 정보는 날짜 아래에 쓴다(frame-caption-exif AC-002)', () => {
+    const exposureOnly = toCameraInfo({ FNumber: 2.8, ExposureTime: 1 / 506, ISOSpeedRatings: [50] });
+    expect(frameCaption(exposureOnly, '2026:11:20 10:00:00')).toEqual({ lead: '2026.11.20', strong: null, detail: 'f/2.8  1/506s  ISO 50' });
   });
   test('모델이 없고 날짜가 있으면 날짜 한 줄', () => {
     expect(frameCaption(null, '2012:08:08 14:29:00')).toEqual({ lead: '2012.08.08', strong: null, detail: null });

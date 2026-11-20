@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "frame-caption-exif.tasks.json",
+    "sha256": "24b2b5ad6771db63561cc85c1118f48161906ec78449d15c6410e2b7dd76571f"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/frame-caption-exif.execution.json",
+      "docs/plans/frame-caption-exif.execution.json.tmp",
+      "docs/plans/frame-caption-exif.execution.logs",
+      "docs/plans/frame-caption-exif.tasks.json",
+      "docs/plans/frame-caption-exif.execution.md",
+      "docs/plans/frame-caption-exif.review.md",
+      "docs/plans/frame-caption-exif.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "d7f500d6d9221c8cae60b491aee6742ff7662136ca32fc191b159b12d265271e",
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "infra-tests",
+          "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+          "timeout": 1800
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-20T11:54:20+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "domain-tests",
+      "command": "pnpm exec jest --ci tests/domain",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T11:42:52+00:00",
+      "finished_at": "2026-11-20T11:42:53+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "frame-caption-exif.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:9a767b60a13527bd248b51a1e40ace6d3dfef69223e48a688273bafdd6607862",
+      "task_definition": "d7f500d6d9221c8cae60b491aee6742ff7662136ca32fc191b159b12d265271e",
+      "check_policy": "073d0b840bb012332da9ad818cea7cbf815c64a496918c69ec85e6ac57270b80"
+    },
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "infra-tests",
+      "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T11:42:53+00:00",
+      "finished_at": "2026-11-20T11:42:57+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "frame-caption-exif.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:9a767b60a13527bd248b51a1e40ace6d3dfef69223e48a688273bafdd6607862",
+      "task_definition": "d7f500d6d9221c8cae60b491aee6742ff7662136ca32fc191b159b12d265271e",
+      "check_policy": "073d0b840bb012332da9ad818cea7cbf815c64a496918c69ec85e6ac57270b80"
+    },
+    {
+      "id": 3,
+      "task": "TASK-001",
+      "label": "verify",
+      "command": "pnpm verify",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T11:42:57+00:00",
+      "finished_at": "2026-11-20T11:44:29+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+      "passed": true,
+      "result": "exit 0",
+      "log": "frame-caption-exif.execution.logs/0003-TASK-001.log",
+      "fingerprint": "git:9a767b60a13527bd248b51a1e40ace6d3dfef69223e48a688273bafdd6607862",
+      "task_definition": "d7f500d6d9221c8cae60b491aee6742ff7662136ca32fc191b159b12d265271e",
+      "check_policy": "073d0b840bb012332da9ad818cea7cbf815c64a496918c69ec85e6ac57270b80"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // 사진 프레임(edit-info-frames REQ-003~005). 미리보기와 저장이 같은 배치를 쓰도록 픽셀 배치를 여기서 계산한다.
 
-import { settingsLine, type CameraInfo } from './camera';
+import { modelName, settingsLine, type CameraInfo } from './camera';
 import type { Size } from './export-size';
 
 export type FrameStyle = 'none' | 'camera' | 'wide';
@@ -81,12 +81,17 @@ export type FrameCaption = {
   readonly detail: string | null;
 };
 
-/** 카메라 프레임 글자(REQ-004). 모델이 없으면 촬영 날짜만, 날짜도 없으면 null */
+/**
+ * 카메라 프레임 글자(REQ-004, frame-caption-exif REQ-001). 모델이 있으면 "Shot on 모델", 없으면 촬영 날짜를 첫 줄에 쓰고,
+ * 노출 정보(초점거리·조리개·셔터·ISO)는 있으면 둘째 줄에 쓴다. 첫 줄도 둘째 줄도 없으면 null
+ */
 export function frameCaption(camera: CameraInfo | null, exifDate: string | null): FrameCaption | null {
-  const model = camera?.model ?? camera?.make ?? null;
-  if (model) return { lead: 'Shot on ', strong: model, detail: settingsLine(camera!)?.split(' · ').join('  ') ?? null };
+  const model = camera ? modelName(camera) : null;
+  const detail = camera ? (settingsLine(camera)?.split(' · ').join('  ') ?? null) : null;
+  if (model) return { lead: 'Shot on ', strong: model, detail };
   const date = exifDate?.match(/^(\d{4}):(\d{2}):(\d{2})/);
-  return date ? { lead: `${date[1]}.${date[2]}.${date[3]}`, strong: null, detail: null } : null;
+  if (date) return { lead: `${date[1]}.${date[2]}.${date[3]}`, strong: null, detail };
+  return detail ? { lead: detail, strong: null, detail: null } : null;
 }
 
 export type CaptionPlacement = { readonly titleSize: number; readonly titleBaseline: number; readonly detailSize: number; readonly detailBaseline: number };

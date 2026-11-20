@@ -62,8 +62,19 @@ export class ExpoPhotoPicker implements PhotoPicker {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) return { kind: 'denied' };
     const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], exif: true, quality: 1 });
-    return toResult(result);
+    // 방금 이 기기로 찍은 사진이다. 카메라 EXIF에 Make·Model이 빠져 있으면 기기 값으로 채운다(frame-caption-exif REQ-001)
+    return withDeviceCamera(toResult(result));
   }
+}
+
+function withDeviceCamera(result: PickResult): PickResult {
+  if (result.kind !== 'picked') return result;
+  const camera = result.photo.camera;
+  const make = camera?.make ?? Device.manufacturer ?? null;
+  const model = camera?.model ?? Device.modelName ?? null;
+  if (!make && !model) return result;
+  const base: CameraInfo = camera ?? { make: null, model: null, lens: null, focalLength35: null, focalLength: null, fNumber: null, exposureTime: null, iso: null };
+  return { kind: 'picked', photo: { ...result.photo, camera: { ...base, make, model } } };
 }
 
 function toResult(result: ImagePicker.ImagePickerResult): PickResult {
