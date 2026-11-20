@@ -1,18 +1,19 @@
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, type RenderResult } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
 import { color, font, space, touch } from '../../src/presentation/theme/tokens';
 import { MAP_CREDIT } from '../../src/presentation/components/DotMap';
-import { Button, DotMap, HoldToCompare, IconButton, PageDots, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton } from '../../src/presentation/components';
+import { Button, ChoiceGroup, DotMap, HoldToCompare, IconButton, PageDots, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton } from '../../src/presentation/components';
 import { themeById } from '../../src/presentation/theme';
 
 // design.config.cjs의 케이스·상태별 렌더와 실제 동작 확인(design-states.test.tsx가 실행한다).
-type Fixture = { render: () => ReactElement; expect?: (screen: any) => void | Promise<void> };
+type Fixture = { render: () => ReactElement; expect?: (screen: RenderResult) => void | Promise<void> };
 const onPress = jest.fn();
 const onChange = jest.fn();
 const PAGES = [{ key: 'photo', label: '사진 보기' }, { key: 'map', label: '정보 보기' }] as const;
+const FRAMES = [{ key: 'none', label: '없음' }, { key: 'camera', label: '카메라' }, { key: 'wide', label: '와이드' }] as const;
 const TABS = [{ key: 'filter', label: '필터' }, { key: 'effect', label: '이펙트' }, { key: 'edit', label: '편집' }] as const;
 
 export const fixtures: Record<string, Record<string, Fixture>> = {
@@ -316,13 +317,14 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         expect(dots.children).toHaveLength(20 * 45 + 2);
         expect(s.getByTestId('dot-map-marker')).toHaveStyle({ backgroundColor: color.accent });
         // 찍은 위치에서 멀수록 작은 점, 찍은 위치 점이 가장 크다(photo-info AC-008). 행마다 육지 점 20개
-        const size = (k: number) => StyleSheet.flatten(dots.children[k].props.style).width as number;
+        const dot = (k: number) => { const c = dots.children[k]; if (typeof c === 'string') throw new Error('점이 아닌 글자 노드'); return c; };
+        const size = (k: number) => StyleSheet.flatten(dot(k).props.style).width as number;
         const corner = size(0);
         const besideMarker = size(22 * 20 + 19);
         const marker = StyleSheet.flatten(s.getByTestId('dot-map-marker').props.style).width as number;
         expect(besideMarker).toBeGreaterThan(corner * 2);
         // 멀수록 흐려진다
-        const alpha = (k: number) => StyleSheet.flatten(dots.children[k].props.style).opacity as number;
+        const alpha = (k: number) => StyleSheet.flatten(dot(k).props.style).opacity as number;
         expect(alpha(22 * 20 + 19)).toBeGreaterThan(alpha(0) * 3);
         expect(marker).toBeGreaterThan(besideMarker);
         // 정보는 지도 위에 겹친 반투명 레이어: 지도는 카드 전체(margin만), 레이어는 absolute·scrim(info-overlay AC-001)
@@ -344,6 +346,28 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         expect(s.getByText('2026.10.03 15:20 · ISO 64')).toBeTruthy();
         expect(s.getByText(MAP_CREDIT)).toBeTruthy();
         expect(s.queryByRole('img')).toBeNull();
+      },
+    },
+  },
+  'choice-group': {
+    first: {
+      render: () => <ChoiceGroup label="프레임" options={FRAMES} selected="none" onSelect={onChange} />,
+      expect: async (s) => {
+        expect(s.getByText('프레임')).toBeTruthy();
+        expect(s.getByRole('radio', { name: '없음' })).toBeChecked();
+        expect(s.getByRole('radio', { name: '와이드' })).not.toBeChecked();
+        expect(s.getByRole('radio', { name: '카메라' })).toHaveStyle({ minHeight: touch.min });
+        onChange.mockClear();
+        await fireEvent.press(s.getByRole('radio', { name: '와이드' }));
+        expect(onChange).toHaveBeenCalledWith('wide');
+      },
+    },
+    last: {
+      render: () => <ChoiceGroup label="프레임" options={FRAMES} selected="wide" onSelect={onChange} />,
+      expect: (s) => {
+        expect(s.getByRole('radio', { name: '와이드' })).toBeChecked();
+        expect(s.getByRole('radio', { name: '없음' })).not.toBeChecked();
+        expect(s.getByText('와이드')).toHaveStyle({ color: color.accentText, fontWeight: font.weight.bold });
       },
     },
   },

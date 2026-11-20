@@ -2,7 +2,7 @@
 // Skia·파일 시스템은 네이티브 모듈이라 흉내 낸다. 셰이더 픽셀은 film-shader.test.ts가 실제 Skia로 본다.
 import { latestCache } from '../../src/infrastructure/render/latest-cache';
 import { SkiaPhotoRenderer, drawFilmSplit, loadPreviewImage } from '../../src/infrastructure/render/skia-renderer';
-import { DEFAULT_SETTINGS, ORIGINAL_SETTINGS } from '../../src/domain';
+import { DEFAULT_SETTINGS, ORIGINAL_SETTINGS, frameLayout } from '../../src/domain';
 import { filmUniforms, flattenUniforms } from '../../src/infrastructure/render/uniforms';
 
 const mockWrites: { uri: string; bytes: Uint8Array; done: boolean }[] = [];
@@ -11,6 +11,9 @@ let mockDecodeSize: [number, number] = [30, 20];
 const mockScaled: { w: number; h: number; dst: unknown }[] = [];
 const mockDisposed: unknown[] = [];
 const mockUniforms: number[][] = [];
+const mockSurfaces: { w: number; h: number }[] = [];
+const mockRects: { x: number; y: number; width: number; height: number; color: unknown }[] = [];
+const mockTexts: { text: string; x: number; y: number }[] = [];
 
 jest.mock('expo-file-system', () => ({
   Paths: { cache: 'file:///cache' },
@@ -33,7 +36,20 @@ jest.mock('expo-file-system', () => ({
 }));
 
 jest.mock('@shopify/react-native-skia', () => {
-  const paint = { setShader() {}, setColor() {}, setMaskFilter() {}, copy() { return paint; } };
+  const makePaint = () => {
+    const p: { color: unknown; setShader(): void; setColor(c: unknown): void; setMaskFilter(): void; copy(): unknown } = {
+      color: null,
+      setShader() {},
+      setColor(c: unknown) {
+        p.color = c;
+      },
+      setMaskFilter() {},
+      copy() {
+        return makePaint();
+      },
+    };
+    return p;
+  };
   return {
     BlurStyle: { Normal: 0 },
     ClipOp: { Intersect: 1 },
@@ -41,6 +57,12 @@ jest.mock('@shopify/react-native-skia', () => {
     ImageFormat: { JPEG: 3 },
     MipmapMode: { None: 0 },
     TileMode: { Clamp: 0 },
+    // 글자 하나 폭 = 크기의 절반. 실제 Skia처럼 measureText는 끝의 띄어쓰기를 빼고 잰다
+    matchFont: ({ fontSize }: { fontSize: number }) => ({
+      measureText: (t: string) => ({ width: t.trimEnd().length * fontSize * 0.5 }),
+      getGlyphIDs: (t: string) => Array.from(t, () => 1),
+      getGlyphWidths: (ids: number[]) => ids.map(() => fontSize * 0.5),
+    }),
     Skia: {
       Data: { fromURI: async (uri: string) => ({ uri }) },
       Image: {
@@ -52,8 +74,12 @@ jest.mock('@shopify/react-native-skia', () => {
       },
       RuntimeEffect: { Make: () => ({ makeShaderWithChildren: (u: number[]) => (mockUniforms.push(u), {}) }) },
       Surface: {
-        MakeOffscreen: (w: number, h: number) => ({
-          getCanvas: () => ({ drawRect() {}, drawImageRect: (_i: unknown, _s: unknown, dst: unknown) => mockScaled.push({ w, h, dst }) }),
+        MakeOffscreen: (w: number, h: number) => (mockSurfaces.push({ w, h }), {
+          getCanvas: () => ({
+            drawRect: (r: { x: number; y: number; width: number; height: number }, p: { color: unknown }) => mockRects.push({ ...r, color: p.color }),
+            drawText: (text: string, x: number, y: number) => mockTexts.push({ text, x, y }),
+            drawImageRect: (_i: unknown, _s: unknown, dst: unknown) => mockScaled.push({ w, h, dst }),
+          }),
           flush() {},
           makeImageSnapshot: () => ({
             encodeToBytes: () => new Uint8Array([0xff, 0xd8, 0xff]),
@@ -62,7 +88,7 @@ jest.mock('@shopify/react-native-skia', () => {
         }),
       },
       Matrix: () => ({ translate() {}, scale() {} }),
-      Paint: () => paint,
+      Paint: () => makePaint(),
       XYWHRect: (x: number, y: number, width: number, height: number) => ({ x, y, width, height }),
       Color: (c: string) => c,
       MaskFilter: { MakeBlur: () => ({}) },
@@ -169,5 +195,54 @@ describe('좌우 원본 비교 그리기(compare-gauge AC-004)', () => {
     const image = { width: () => 10, height: () => 10, makeShaderOptions: () => ({}) };
     drawFilmSplit(canvas as never, { image: image as never, settings: DEFAULT_SETTINGS, grainSeed: 0, stamp: null, rect: { x: 0, y: 0, width: 10, height: 10 } }, 0, { width: 10, height: 10 });
     expect(calls).toEqual(['draw']);
+  });
+});
+
+describe('프레임 저장(edit-info-frames AC-008)', () => {
+  const finish = async (pending: Promise<unknown>) => {
+    for (let i = 0; i < 10 && !mockFinishWrite; i++) await Promise.resolve();
+    mockFinishWrite!();
+    await pending;
+  };
+  beforeEach(() => {
+    mockSurfaces.length = 0;
+    mockRects.length = 0;
+    mockTexts.length = 0;
+    mockFinishWrite = null;
+    mockDecodeSize = [4000, 3000];
+  });
+  const camera = { make: 'Apple', model: 'iPhone 18 Pro', lens: null, focalLength: null, focalLength35: 24, fNumber: 1.8, exposureTime: 1 / 120, iso: 64 };
+
+  test('카메라 프레임: 결과는 배치 계산의 크기, 흰 바탕 위 사진 자리에 그리고 아래에 글자 두 줄', async () => {
+    const size = { width: 4000, height: 3000 };
+    const settings = { ...DEFAULT_SETTINGS, frame: 'camera' as const };
+    await finish(new SkiaPhotoRenderer().render({ photo: { ...photo, camera }, settings, size, stamp: null, grainSeed: 0.5 }));
+    const layout = frameLayout('camera', size);
+    expect(mockSurfaces).toEqual([{ w: layout.size.width, h: layout.size.height }]);
+    expect(mockRects[0]).toEqual({ x: 0, y: 0, width: layout.size.width, height: layout.size.height, color: '#FFFFFF' });
+    expect(mockRects[1]).toMatchObject(layout.photo);
+    expect(mockTexts.map((t) => t.text)).toEqual(['Shot on ', 'iPhone 18 Pro', '24mm  f/1.8  1/120s  ISO 64']);
+    for (const t of mockTexts) expect(t.y).toBeGreaterThan(layout.photo.y + layout.photo.height);
+    // 모델 이름은 "Shot on "의 띄어쓰기 폭까지 지나서 시작한다(붙어 나오던 결함의 회귀)
+    const [lead, strong] = mockTexts;
+    expect(strong.x - lead.x).toBeCloseTo('Shot on '.length * ((layout.caption!.height * 0.2) / 2));
+  });
+
+  test('와이드 프레임: 16:9 사진 자리와 위아래 흰 여백, 글자 없음', async () => {
+    const size = { width: 3000, height: 4000 };
+    await finish(new SkiaPhotoRenderer().render({ photo: { ...photo, camera }, settings: { ...DEFAULT_SETTINGS, frame: 'wide' }, size, stamp: null, grainSeed: 0.5 }));
+    const layout = frameLayout('wide', size);
+    expect(mockSurfaces).toEqual([{ w: layout.size.width, h: layout.size.height }]);
+    expect(mockRects[0].color).toBe('#FFFFFF');
+    expect(mockRects[1]).toMatchObject(layout.photo);
+    expect(mockTexts).toEqual([]);
+  });
+
+  test('프레임 없음: 지금처럼 사진 크기 그대로, 흰 바탕 없음', async () => {
+    const size = { width: 4000, height: 3000 };
+    await finish(new SkiaPhotoRenderer().render({ photo, settings: DEFAULT_SETTINGS, size, stamp: null, grainSeed: 0.5 }));
+    expect(mockSurfaces).toEqual([{ w: 4000, h: 3000 }]);
+    expect(mockRects).toHaveLength(1);
+    expect(mockRects[0]).toMatchObject({ x: 0, y: 0, width: 4000, height: 3000 });
   });
 });

@@ -11,3 +11,4 @@ export { ThemeOption, type ThemeOptionProps } from './ThemeOption';
 export { Toast, TOAST_DURATION, type ToastProps } from './Toast';
 export { PageDots, type PageDotsProps } from './PageDots';
 export { DotMap, type DotMapProps } from './DotMap';
+export { ChoiceGroup, type ChoiceGroupProps } from './ChoiceGroup';

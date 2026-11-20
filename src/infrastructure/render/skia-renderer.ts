@@ -6,16 +6,19 @@ import {
   MipmapMode,
   Skia,
   TileMode,
+  matchFont,
   type SkCanvas,
+  type SkFont,
   type SkImage,
   type SkRuntimeEffect,
 } from '@shopify/react-native-skia';
 import { File, Paths } from 'expo-file-system';
 
 import type { PhotoRenderer, RenderRequest } from '../../application';
-import { EXPORT_JPEG_QUALITY, ORIGINAL_SETTINGS, previewSize, type EditSettings } from '../../domain';
+import { EXPORT_JPEG_QUALITY, ORIGINAL_SETTINGS, captionPlacement, frameCaption, frameLayout, previewSize, type EditSettings, type FrameCaption, type FrameLayout } from '../../domain';
 import { STAMP_COLOR, dateStampRects } from './date-stamp-geometry';
 import { filmShaderSource } from './film-shader';
+import { FRAME_FONT_FAMILY, FRAME_INK, FRAME_INK_MUTED, FRAME_PAPER, FRAME_WEIGHT } from './frame-style';
 import { filmUniforms, flattenUniforms, type Rect } from './uniforms';
 
 // 미리보기와 저장이 같은 drawFilm으로 그린다. 그래서 화면에서 본 결과와 저장 결과가 같다.
@@ -34,13 +37,16 @@ export type FilmDrawing = {
   readonly stamp: string | null;
   /** 사진을 그릴 자리 */
   readonly rect: Rect;
+  /** 원본 전체가 놓일 자리. 없으면 rect. rect보다 크면 바깥이 잘린다(와이드 프레임) */
+  readonly imageRect?: Rect;
 };
 
 export function drawFilm(canvas: SkCanvas, d: FilmDrawing): void {
   const { rect, image } = d;
+  const place = d.imageRect ?? rect;
   const m = Skia.Matrix();
-  m.translate(rect.x, rect.y);
-  m.scale(rect.width / image.width(), rect.height / image.height());
+  m.translate(place.x, place.y);
+  m.scale(place.width / image.width(), place.height / image.height());
   const child = image.makeShaderOptions(TileMode.Clamp, TileMode.Clamp, FilterMode.Linear, MipmapMode.None, m);
   const paint = Skia.Paint();
   paint.setShader(filmEffect().makeShaderWithChildren(flattenUniforms(filmUniforms(d.settings, d.grainSeed, rect)), [child]));
@@ -57,6 +63,60 @@ export function drawFilm(canvas: SkCanvas, d: FilmDrawing): void {
       canvas.drawRect(sk, stampPaint);
     }
   }
+}
+
+export type FramedDrawing = Omit<FilmDrawing, 'rect' | 'imageRect'> & {
+  readonly layout: FrameLayout;
+  /** 결과 안에서 프레임 전체의 왼쪽 위 */
+  readonly origin: { readonly x: number; readonly y: number };
+  readonly caption: FrameCaption | null;
+};
+
+const shift = (r: Rect, o: { x: number; y: number }): Rect => ({ x: r.x + o.x, y: r.y + o.y, width: r.width, height: r.height });
+
+/** 프레임까지 그린다(edit-info-frames REQ-006). 흰 바탕 → 사진(drawFilm) → 카메라 글자. 미리보기와 저장이 함께 쓴다 */
+export function drawFramed(canvas: SkCanvas, d: FramedDrawing): void {
+  const { layout, origin } = d;
+  const framed = layout.photo.width !== layout.size.width || layout.photo.height !== layout.size.height;
+  if (framed) {
+    const paper = Skia.Paint();
+    paper.setColor(Skia.Color(FRAME_PAPER));
+    canvas.drawRect(Skia.XYWHRect(origin.x, origin.y, layout.size.width, layout.size.height), paper);
+  }
+  drawFilm(canvas, { ...d, rect: shift(layout.photo, origin), imageRect: shift(layout.image, origin) });
+  if (layout.caption && d.caption) drawCaption(canvas, shift(layout.caption, origin), d.caption);
+}
+
+/** 글자가 차지하는 폭(advance). measureText는 글자 모양의 경계만 재서 끝의 띄어쓰기를 빼므로 쓰지 않는다 */
+function advance(font: SkFont, text: string): number {
+  return font.getGlyphWidths(font.getGlyphIDs(text)).reduce((sum, w) => sum + w, 0);
+}
+
+function drawCaption(canvas: SkCanvas, box: Rect, caption: FrameCaption): void {
+  const place = captionPlacement(box, caption.detail !== null);
+  const font = (fontSize: number, fontWeight: (typeof FRAME_WEIGHT)[keyof typeof FRAME_WEIGHT]) => matchFont({ fontFamily: FRAME_FONT_FAMILY, fontSize, fontWeight });
+  const ink = Skia.Paint();
+  ink.setColor(Skia.Color(FRAME_INK));
+  const lead = font(place.titleSize, FRAME_WEIGHT.lead);
+  const strong = font(place.titleSize, FRAME_WEIGHT.strong);
+  const leadWidth = advance(lead, caption.lead);
+  const strongWidth = caption.strong ? advance(strong, caption.strong) : 0;
+  let x = box.x + (box.width - leadWidth - strongWidth) / 2;
+  canvas.drawText(caption.lead, x, place.titleBaseline, ink, lead);
+  x += leadWidth;
+  if (caption.strong) canvas.drawText(caption.strong, x, place.titleBaseline, ink, strong);
+  if (caption.detail) {
+    const detail = font(place.detailSize, FRAME_WEIGHT.detail);
+    const muted = Skia.Paint();
+    muted.setColor(Skia.Color(FRAME_INK_MUTED));
+    canvas.drawText(caption.detail, box.x + (box.width - advance(detail, caption.detail)) / 2, place.detailBaseline, muted, detail);
+  }
+}
+
+/** 사진의 프레임 배치와 글자. 카메라 프레임이 아니면 글자는 null */
+export function framePlan(settings: EditSettings, photo: { camera: Parameters<typeof frameCaption>[0]; exifDate: string | null }, size: { width: number; height: number }) {
+  const layout = frameLayout(settings.frame, size);
+  return { layout, caption: layout.caption ? frameCaption(photo.camera, photo.exifDate) : null };
 }
 
 /**
@@ -98,16 +158,20 @@ export async function loadPreviewImage(uri: string): Promise<SkImage> {
 
 export class SkiaPhotoRenderer implements PhotoRenderer {
   async render(request: RenderRequest): Promise<{ uri: string }> {
-    const { width, height } = request.size;
+    // request.size는 사진 부분 크기다. 프레임이 있으면 결과는 그보다 크다(edit-info-frames REQ-006)
+    const { layout, caption } = framePlan(request.settings, request.photo, request.size);
+    const { width, height } = layout.size;
     const image = await loadImage(request.photo.uri);
     const surface = Skia.Surface.MakeOffscreen(width, height) ?? Skia.Surface.Make(width, height);
     if (!surface) throw new Error(`surface ${width}x${height} failed`);
-    drawFilm(surface.getCanvas(), {
+    drawFramed(surface.getCanvas(), {
       image,
       settings: request.settings,
       grainSeed: request.grainSeed,
       stamp: request.stamp,
-      rect: { x: 0, y: 0, width, height },
+      layout,
+      origin: { x: 0, y: 0 },
+      caption,
     });
     surface.flush();
     const bytes = surface.makeImageSnapshot().encodeToBytes(ImageFormat.JPEG, EXPORT_JPEG_QUALITY);

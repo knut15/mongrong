@@ -1,0 +1,356 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/edit-info-frames.md",
+    "sha256": "bd9a4517144da7f74c157ab85349bb0c93e8b65f366a0b5fac72d4672ed67ca8",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-004"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "acceptance_criteria": [
+        "AC-005"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "acceptance_criteria": [
+        "AC-006",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "acceptance_criteria": [
+        "AC-006"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "acceptance_criteria": [
+        "AC-008",
+        "AC-009",
+        "AC-010"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "프레임 설정과 배치·글자 계산(도메인)",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005"
+      ],
+      "acceptance_criteria": [
+        "AC-006",
+        "AC-007"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "EditSettings.frame 기본 none",
+        "frameLayout이 세 프레임·가로·세로 사진에서 비율대로 계산",
+        "frameCaption 세 경우"
+      ],
+      "verification": [
+        "tests/domain/frame.test.ts"
+      ],
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "core-types",
+          "command": "pnpm typecheck:core"
+        },
+        {
+          "label": "arch",
+          "command": "pnpm arch:check"
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "프레임 그리기와 흐린 미리보기(렌더)",
+      "requirements": [
+        "REQ-006"
+      ],
+      "acceptance_criteria": [
+        "AC-008"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "저장 표면 크기가 frameLayout 출력 크기",
+        "흰 바탕·사진 자리·글자를 그림",
+        "미리보기 blur 지원"
+      ],
+      "verification": [
+        "tests/infrastructure/skia-renderer.test.ts",
+        "tests/application"
+      ],
+      "checks": [
+        {
+          "label": "infra-tests",
+          "command": "pnpm exec jest --ci tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "app-tests",
+          "command": "pnpm exec jest --ci tests/application",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "이펙트 탭 프레임 선택",
+      "requirements": [
+        "REQ-003",
+        "REQ-006"
+      ],
+      "acceptance_criteria": [
+        "AC-005",
+        "AC-010"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "completion_criteria": [
+        "ChoiceGroup 컴포넌트와 디자인 케이스",
+        "필름·레시피를 바꿔도 프레임 유지"
+      ],
+      "verification": [
+        "화면 테스트",
+        "디자인 케이스"
+      ],
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        }
+      ]
+    },
+    {
+      "id": "TASK-004",
+      "title": "편집 내역 페이지와 3쪽 넘김",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "completion_criteria": [
+        "사진→편집 내역→지도, 점 3개(지도 없으면 2개)",
+        "지금 필름에 적용된 도구 7개 값([편집] 탭 숫자)·켠 효과·프레임 표시"
+      ],
+      "verification": [
+        "화면 테스트"
+      ],
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        }
+      ]
+    },
+    {
+      "id": "TASK-005",
+      "title": "시뮬레이터 확인과 전체 검사",
+      "requirements": [
+        "REQ-006"
+      ],
+      "acceptance_criteria": [
+        "AC-009",
+        "AC-010"
+      ],
+      "depends_on": [
+        "TASK-002",
+        "TASK-003",
+        "TASK-004"
+      ],
+      "completion_criteria": [
+        "세 쪽과 두 프레임 캡처를 직접 확인",
+        "verify·디자인 케이스 통과"
+      ],
+      "verification": [
+        "시뮬레이터 캡처",
+        "pnpm verify"
+      ],
+      "checks": [
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+          "timeout": 1800
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        }
+      ]
+    },
+    {
+      "id": "TASK-006",
+      "title": "편집 내역 다이얼 크기·간격 조정과 흐린 배경 미리 그리기",
+      "requirements": [
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-003"
+      ],
+      "depends_on": [
+        "TASK-004"
+      ],
+      "completion_criteria": [
+        "다이얼·아이콘 원·숫자·눈금을 약 4/5로 줄임",
+        "도구 사이 간격을 넓힘",
+        "밀기 시작할 때 흐린 배경을 그리기 시작하고 한 번 그린 뒤 남김",
+        "시뮬레이터 캡처로 확인"
+      ],
+      "verification": [
+        "화면 테스트",
+        "디자인 케이스",
+        "시뮬레이터 캡처"
+      ],
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        }
+      ]
+    },
+    {
+      "id": "TASK-007",
+      "title": "다이얼 빨간 표시를 이어진 선으로, 짧게 밀어도 넘어가기",
+      "requirements": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-003"
+      ],
+      "depends_on": [
+        "TASK-006"
+      ],
+      "completion_criteria": [
+        "다이얼의 값 표시가 흰 테두리와 같은 자리·두께의 이어진 빨간 호",
+        "사진 영역을 폭의 15% 이상 밀면 다음·이전 쪽으로 넘어감",
+        "시뮬레이터 캡처로 확인"
+      ],
+      "verification": [
+        "화면 테스트",
+        "디자인 케이스",
+        "시뮬레이터 캡처"
+      ],
+      "checks": [
+        {
+          "label": "screen-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "design-cases",
+          "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+          "timeout": 900
+        },
+        {
+          "label": "lint",
+          "command": "pnpm lint"
+        },
+        {
+          "label": "types",
+          "command": "pnpm typecheck"
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}

@@ -58,7 +58,9 @@
     "typecheck": "tsc --noEmit",
     "typecheck:core": "tsc -p tsconfig.core.json",
     "check": "pnpm arch:check && pnpm lint && pnpm typecheck && pnpm typecheck:core",
-    "test:ci": "jest --ci"
+    "test:ci": "jest --ci",
+    "prepare": "git config core.hooksPath .githooks",
+    "verify": "pnpm check && pnpm test:ci"
   },
   "private": true,
   "jest": {

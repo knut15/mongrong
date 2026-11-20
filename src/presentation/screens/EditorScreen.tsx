@@ -26,11 +26,13 @@ import {
   type AdjustmentKey,
   type EditSettings,
   type Effects,
+  type FrameStyle,
   type GeoPoint,
 } from '../../domain';
-import { Button, DotMap, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
+import { Button, ChoiceGroup, DotMap, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, TabBar, Toast, Toggle, ToolButton } from '../components';
 import { space, touch } from '../theme/tokens';
 import { useThemedStyles, type Palette } from '../theme';
+import { EditSummary } from './EditSummary';
 import { CAMERA_UNAVAILABLE_MESSAGE, problemOf, SourceProblemNotice, type PhotoSource, type SourceProblem } from './SourceProblemNotice';
 
 export type PreviewProps = {
@@ -42,6 +44,8 @@ export type PreviewProps = {
   /** 좌우 원본 비교 위치(0..1). 없으면 비교하지 않는다 */
   split?: number | null;
   onError?: (error: unknown) => void;
+  /** 흐림 반경. 편집 내역 페이지 배경(edit-info-frames REQ-002) */
+  blur?: number;
 };
 
 export type EditorScreenProps = {
@@ -70,6 +74,13 @@ const EFFECTS: { key: keyof Effects; label: string }[] = [
   { key: 'dateStamp', label: '날짜' },
 ];
 
+/** 사진 프레임(edit-info-frames REQ-003) */
+const FRAMES: { key: FrameStyle; label: string }[] = [
+  { key: 'none', label: '없음' },
+  { key: 'camera', label: '카메라' },
+  { key: 'wide', label: '와이드' },
+];
+
 type Tab = 'filter' | 'effect' | 'edit';
 /** [필터] 탭 안에서 필터 줄과 레시피 줄 바꾸기(recipes REQ-002) */
 type FilterView = 'presets' | 'recipes';
@@ -94,10 +105,11 @@ const TOOLS: { key: AdjustmentKey; label: string; icon: SFSymbol }[] = [
   { key: 'grain', label: '그레인', icon: 'aqi.medium' },
 ];
 
-/** 사진 영역을 왼쪽으로 밀면 지도(photo-map REQ-002) */
-type Page = 'photo' | 'map';
-const PAGES: { key: Page; label: string }[] = [
+/** 사진 영역을 왼쪽으로 밀면 편집 내역, 한 번 더 밀면 지도(edit-info-frames REQ-001, photo-map REQ-002) */
+type Page = 'photo' | 'edits' | 'map';
+const ALL_PAGES: { key: Page; label: string }[] = [
   { key: 'photo', label: '사진 보기' },
+  { key: 'edits', label: '편집 내역 보기' },
   { key: 'map', label: '정보 보기' },
 ];
 
@@ -122,12 +134,32 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   // 사진을 누르고 있는 동안 원본(hold-original). 미리보기에만 원본 설정을 넘기고 설정·저장은 그대로다
   const [showingOriginal, setShowingOriginal] = useState(false);
   const [page, setPage] = useState<Page>('photo');
+  // 편집 내역의 흐린 배경은 밀기 시작할 때부터 그려 두고 남긴다(멈춘 뒤 그리면 늦게 뜬다, 2026-11-20)
+  const [backdrop, setBackdrop] = useState(false);
   const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
   const pager = useRef<ScrollViewInstance>(null);
+  // 지도 데이터가 없으면 사진·편집 내역 2쪽
+  const pages = atlas ? ALL_PAGES : ALL_PAGES.filter((p) => p.key !== 'map');
   const goTo = (next: Page, animated = true) => {
     setPage(next);
-    if (next === 'map') setShowingOriginal(false);
-    pager.current?.scrollTo({ x: next === 'map' ? pageSize.width : 0, animated });
+    if (next !== 'photo') setBackdrop(true);
+    if (next !== 'photo') setShowingOriginal(false);
+    pager.current?.scrollTo({ x: pages.findIndex((p) => p.key === next) * pageSize.width, animated });
+  };
+  // 짧게 밀어도 넘어간다(2026-11-20 "슬라이드가 좀더 작은 영역에서도"): 손을 뗄 때 폭의 15% 이상 밀었으면 그 방향 쪽으로
+  const dragFrom = useRef(0);
+  const onReleased = (x: number) => {
+    if (!pageSize.width) return;
+    const from = Math.round(dragFrom.current / pageSize.width);
+    const moved = (x - dragFrom.current) / pageSize.width;
+    const step = moved >= SWIPE_SHARE ? 1 : moved <= -SWIPE_SHARE ? -1 : 0;
+    goTo(pages[Math.min(pages.length - 1, Math.max(0, from + step))].key);
+  };
+  const onPaged = (x: number) => {
+    const at = pageSize.width ? Math.round(x / pageSize.width) : 0;
+    const next = pages[Math.min(pages.length - 1, Math.max(0, at))].key;
+    setPage(next);
+    if (next !== 'photo') setShowingOriginal(false);
   };
   const isLand = useCallback((point: GeoPoint) => atlas?.isLand(point) ?? false, [atlas]);
   // 한국 안이면 행정동 경계로, 밖(해외·바다)이면 가까운 도시로(photo-info REQ-001)
@@ -226,25 +258,31 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
         </View>
       </View>
       <View testID="photo-area" style={styles.preview} onLayout={(e) => setPageSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
-        {atlas ? (
-          <ScrollView
-            ref={pager}
-            testID="photo-pages"
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(e) => setPage(e.nativeEvent.contentOffset.x >= pageSize.width / 2 ? 'map' : 'photo')}
-          >
-            <View style={pageSize}>{photoPage()}</View>
+        <ScrollView
+          ref={pager}
+          testID="photo-pages"
+          horizontal
+          decelerationRate="fast"
+          showsHorizontalScrollIndicator={false}
+          onScrollBeginDrag={(e) => {
+            setBackdrop(true);
+            dragFrom.current = e.nativeEvent.contentOffset.x;
+          }}
+          onScrollEndDrag={(e) => onReleased(e.nativeEvent.contentOffset.x)}
+          onMomentumScrollEnd={(e) => onPaged(e.nativeEvent.contentOffset.x)}
+        >
+          <View style={pageSize}>{photoPage()}</View>
+          <View style={pageSize}>
+            <EditSummary photo={photo} settings={settings} tools={TOOLS} effects={EFFECTS} frames={FRAMES} Preview={Preview} onPreviewError={onPreviewError} visible={backdrop || page === 'edits'} />
+          </View>
+          {atlas ? (
             <View style={pageSize}>
               <DotMap location={photo.location} isLand={isLand} placeName={placeName} summary={summary} details={details} />
             </View>
-          </ScrollView>
-        ) : (
-          photoPage()
-        )}
+          ) : null}
+        </ScrollView>
       </View>
-      {atlas ? <PageDots pages={PAGES} selected={page} onSelect={(p) => goTo(p)} /> : null}
+      <PageDots pages={pages} selected={page} onSelect={(p) => goTo(p)} />
       <View style={styles.notices}>
         {previewFailed ? (
           <Notice tone="error" message="사진을 표시하지 못했어요. 다른 사진을 골라 주세요." actionLabel="다른 사진 고르기" onAction={() => repick('library')} />
@@ -279,8 +317,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
                   kind="레시피"
                   hint={r.note}
                   selected={matchesRecipe(settings, r)}
-                  onPress={() => update(applyRecipe(r))}
-                  preview={<Preview photo={photo} settings={applyRecipe(r)} stamp={null} fit="cover" onError={onPreviewError} />}
+                  onPress={() => update(applyRecipe(r, settings.frame))}
+                  preview={<Preview photo={photo} settings={applyRecipe(r, settings.frame)} stamp={null} fit="cover" onError={onPreviewError} />}
                 />
               ))}
               </ScrollView>
@@ -293,10 +331,13 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
       ) : null}
 
       {tab === 'effect' ? (
-        <View style={[styles.panel, styles.toggles]}>
-          {EFFECTS.map((e) => (
-            <Toggle key={e.key} label={e.label} value={settings.effects[e.key]} onChange={(v) => update({ effects: { ...settings.effects, [e.key]: v } })} />
-          ))}
+        <View style={styles.effectPanel}>
+          <View style={styles.toggles}>
+            {EFFECTS.map((e) => (
+              <Toggle key={e.key} label={e.label} value={settings.effects[e.key]} onChange={(v) => update({ effects: { ...settings.effects, [e.key]: v } })} />
+            ))}
+          </View>
+          <ChoiceGroup label="프레임" options={FRAMES} selected={settings.frame} onSelect={(frame) => update({ frame })} />
         </View>
       ) : null}
 
@@ -337,6 +378,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
 }
 
 const SAVED_MESSAGE = '사진 보관함에 저장했어요.';
+/** 손을 뗄 때 이만큼(폭 대비) 밀었으면 다음·이전 쪽으로 넘긴다 */
+const SWIPE_SHARE = 0.15;
 /** 아래 탭과 공유·저장 버튼 위 */
 const TOAST_BOTTOM = touch.min * 3 + space.xl * 2;
 
@@ -379,7 +422,8 @@ const makeStyles = (color: Palette) =>
   row: { flexGrow: 0 },
   rowContent: { gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
   panel: { paddingHorizontal: space.lg, paddingBottom: space.sm },
-  toggles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingTop: space.md },
+  effectPanel: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.sm, gap: space.md },
+  toggles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   toolRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   toolSlider: { flex: 1 },
   actions: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.sm },

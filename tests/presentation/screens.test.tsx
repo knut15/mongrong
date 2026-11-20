@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
 import { createPhotoExporter, type Photo, type PickOutcome } from '../../src/application';
-import { FILM_PRESETS, ORIGINAL_SETTINGS } from '../../src/domain';
+import { ADJUSTMENT_RANGES, DEFAULT_ADJUSTMENTS, FILM_PRESETS, ORIGINAL_SETTINGS, findPreset, toolValues } from '../../src/domain';
 import { TOAST_DURATION } from '../../src/presentation/components';
 import { EditorScreen, HomeScreen, ThemeProvider, ThemeScreen, themeById, useThemeChoice, type PreviewProps } from '../../src/presentation';
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
@@ -658,10 +658,13 @@ describe('밀어서 점 지도(photo-map)', () => {
   }
   const swipe = (x: number) => fireEvent(screen.getByTestId('photo-pages'), 'momentumScrollEnd', { nativeEvent: { contentOffset: { x, y: 0 } } });
 
-  test('처음에는 사진 페이지, 왼쪽으로 넘기면 지도 페이지와 도시 이름·좌표(AC-003)', async () => {
+  test('처음에는 사진 페이지, 두 번 넘기면 지도 페이지와 도시 이름·좌표(AC-003, edit-info-frames AC-001)', async () => {
     await open();
     expect(screen.getByRole('button', { name: '사진 보기' })).toBeSelected();
+    expect(screen.getAllByRole('button', { name: /보기$/ }).map((b) => b.props.accessibilityLabel)).toEqual(['사진 보기', '편집 내역 보기', '정보 보기']);
     await swipe(300);
+    expect(screen.getByRole('button', { name: '편집 내역 보기' })).toBeSelected();
+    await swipe(600);
     expect(screen.getByRole('button', { name: '정보 보기' })).toBeSelected();
     expect(screen.getByText('제주')).toBeTruthy();
     expect(screen.getByText('2024.03.05 10:00')).toBeTruthy();
@@ -684,22 +687,40 @@ describe('밀어서 점 지도(photo-map)', () => {
   test('다른 사진으로 바꾸면 사진 페이지로 돌아온다(AC-004)', async () => {
     const other = { ...jeju, id: 'asset-2', location: null, camera: null };
     await open(jeju, async () => ({ kind: 'picked', photo: other }));
-    await swipe(300);
+    await swipe(600);
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
     expect(screen.getByRole('button', { name: '사진 보기' })).toBeSelected();
   });
 
   test('위치가 없는 사진은 지도 대신 안내 두 줄(AC-007)', async () => {
     await open({ ...photo, location: null });
-    await swipe(300);
+    await swipe(600);
     expect(screen.getByText('이 사진에는 위치 정보가 없어요.')).toBeTruthy();
     expect(screen.getByText('앱에서 찍은 사진이나 위치를 빼고 고른 사진은 위치가 없어요.')).toBeTruthy();
     expect(screen.queryByRole('img')).toBeNull();
   });
 
-  test('지도 데이터가 없으면 페이지 점도 없다', async () => {
+  test('폭의 15% 이상만 밀어도 그 방향 쪽으로 넘어가고, 그보다 짧으면 제자리(edit-info-frames TASK-007)', async () => {
+    await open();
+    const pages = screen.getByTestId('photo-pages');
+    const drag = async (from: number, to: number) => {
+      await fireEvent(pages, 'scrollBeginDrag', { nativeEvent: { contentOffset: { x: from, y: 0 } } });
+      await fireEvent(pages, 'scrollEndDrag', { nativeEvent: { contentOffset: { x: to, y: 0 } } });
+    };
+    await drag(0, 30); // 10%
+    expect(screen.getByRole('button', { name: '사진 보기' })).toBeSelected();
+    await drag(0, 50); // 약 17%
+    expect(screen.getByRole('button', { name: '편집 내역 보기' })).toBeSelected();
+    await drag(300, 360);
+    expect(screen.getByRole('button', { name: '정보 보기' })).toBeSelected();
+    await drag(600, 540);
+    expect(screen.getByRole('button', { name: '편집 내역 보기' })).toBeSelected();
+  });
+
+  test('지도 데이터가 없으면 사진·편집 내역 2쪽(edit-info-frames AC-002)', async () => {
     await editor();
     expect(screen.queryByRole('button', { name: '정보 보기' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /보기$/ }).map((b) => b.props.accessibilityLabel)).toEqual(['사진 보기', '편집 내역 보기']);
   });
 });
 
@@ -742,5 +763,59 @@ describe('정보 페이지(photo-info)', () => {
     await open({ ...shot, location: null });
     expect(screen.getByText('이 사진에는 위치 정보가 없어요.')).toBeTruthy();
     expect(screen.getByText('2026.10.03 15:20 · 24mm · f/1.8 · 1/120s · ISO 64')).toBeTruthy();
+  });
+});
+
+describe('프레임 선택(edit-info-frames AC-005)', () => {
+  test('이펙트 탭에서 와이드를 고르면 다른 필름·레시피로 바꿔도 유지되고, 저장 요청에 들어간다', async () => {
+    const deps = await editor();
+    await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
+    expect(screen.getByRole('radio', { name: '없음' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+    expect(screen.getByRole('radio', { name: '와이드' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('tab', { name: '필터' }));
+    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
+    await fireEvent.press(screen.getAllByRole('button', { name: /레시피$/ })[0]);
+    expect(screen.getAllByRole('button', { name: /레시피$/ })[0]).toBeSelected();
+    await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
+    expect(screen.getByRole('radio', { name: '와이드' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('button', { name: '저장' }));
+    expect(deps.renderer.requests[0].settings.frame).toBe('wide');
+  });
+});
+
+describe('편집 내역 페이지(edit-info-frames AC-003·AC-004)', () => {
+  const ORDER = ['밝기', '대비', '채도', '색온도', '바랜', '비네팅', '그레인'];
+  const dialLabels = () => screen.getAllByRole('text').map((t) => t.props.accessibilityLabel).filter(Boolean) as string[];
+  const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
+
+  test('기본 설정(몽롱 70)이면 몽롱에 적용된 도구 7개 값이 [편집] 탭 숫자 그대로 보인다', async () => {
+    await editor();
+    await fireEvent.press(screen.getByRole('button', { name: '편집 내역 보기' }));
+    expect(screen.getByText('몽롱 · 강도 70')).toBeTruthy();
+    const shown = toolValues(findPreset('mongrong').params, 70, DEFAULT_ADJUSTMENTS);
+    const keys = ['brightness', 'contrast', 'saturation', 'warmth', 'fade', 'vignette', 'grain'] as const;
+    expect(dialLabels()).toEqual(keys.map((k, i) => `${ORDER[i]} ${signed(Math.round(shown[k]))}`));
+    expect(screen.queryByText('조정한 값이 없어요')).toBeNull();
+  });
+
+  test('값을 바꾸면 바꾼 숫자로, 켠 효과와 프레임도 보인다', async () => {
+    await editor();
+    await fireEvent.press(screen.getByRole('tab', { name: '편집' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^대비/ }));
+    await gauge('대비 값', -20, ADJUSTMENT_RANGES.contrast.min);
+    await fireEvent.press(screen.getByRole('button', { name: /^밝기/ }));
+    await gauge('밝기 값', 10, ADJUSTMENT_RANGES.brightness.min);
+    await fireEvent.press(screen.getByRole('tab', { name: '이펙트' }));
+    await fireEvent.press(screen.getByRole('switch', { name: '그레인' }));
+    await fireEvent.press(screen.getByRole('radio', { name: '카메라' }));
+    await fireEvent.press(screen.getByRole('button', { name: '편집 내역 보기' }));
+    const dials = dialLabels();
+    expect(dials.map((d) => d.split(' ')[0])).toEqual(ORDER);
+    expect(dials.slice(0, 2)).toEqual(['밝기 +10', '대비 -20']);
+    // 이펙트 탭의 스위치 이름과 편집 내역의 효과 표시, 두 곳
+    expect(screen.getAllByText('그레인').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('프레임 카메라')).toBeTruthy();
   });
 });

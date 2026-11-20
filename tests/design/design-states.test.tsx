@@ -6,7 +6,7 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { fixtures } from './design.fixtures';
 
 const require = createRequire(join(process.cwd(), 'package.json'));
@@ -14,7 +14,7 @@ const { expandCases, loadConfig } = require('./design-cases.cjs');
 const config = loadConfig();
 const minTarget: number = config.reactNative?.minTouchTarget ?? 24; // WCAG 2.2 AA target size
 
-type Node = { type: string; props: Record<string, any>; children: (Node | string)[] | null };
+type Node = { type: string; props: Record<string, unknown>; children: (Node | string)[] | null };
 
 function nodes(tree: Node | Node[] | null): Node[] {
   if (!tree) return [];
@@ -49,8 +49,8 @@ for (const c of expandCases(config)) {
         const name = p['aria-label'] ?? p.accessibilityLabel ?? descendantName(n);
         if (!role) problems.push(`accessible ${n.type} without role (${name || 'no name'})`);
         if (!name) problems.push(`accessible ${n.type} with role ${role ?? '?'} has no accessible name`);
-        const style = StyleSheet.flatten(p.style) ?? {};
-        const small = ['width', 'height'].some(k => typeof style[k] === 'number' && style[k] < minTarget);
+        const style: Partial<Record<string, unknown>> = { ...StyleSheet.flatten(p.style as StyleProp<ViewStyle>) };
+        const small = ['width', 'height'].some(k => { const v = style[k]; return typeof v === 'number' && v < minTarget; });
         if (small && !p.hitSlop) problems.push(`touch target smaller than ${minTarget}pt without hitSlop: ${name || n.type}`);
       }
       if (n.type === 'Text' && p.allowFontScaling === false) problems.push(`Text disables font scaling: "${text(n).slice(0, 40)}"`);

@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 const repo = join(__dirname, '..', '..');
-const configFiles = ['package.json', 'tsconfig.json', 'tsconfig.core.json', 'architecture.config.cjs', '.dependency-cruiser.cjs', 'eslint.config.mjs', 'eslint.architecture.mjs', 'eslint.design.mjs', 'design.config.cjs'];
+const configFiles = ['package.json', 'tsconfig.json', 'tsconfig.core.json', 'architecture.config.cjs', '.dependency-cruiser.cjs', 'eslint.config.mjs', 'eslint.architecture.mjs', 'eslint.design.mjs', 'eslint.no-any.mjs', 'design.config.cjs'];
 
 let dir: string;
 

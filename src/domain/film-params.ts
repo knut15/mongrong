@@ -1,3 +1,4 @@
+import type { FrameStyle } from './frame';
 import { IDENTITY_PARAMS, type FilmParams, type PresetId, type Rgb } from './preset';
 
 // 강도 적용(REQ-003)과 편집 설정(REQ-002~006).
@@ -52,12 +53,14 @@ export type EditSettings = {
   readonly intensity: number;
   readonly effects: Effects;
   readonly adjust: Adjustments;
+  /** 사진 프레임(edit-info-frames REQ-003). 기본 없음 */
+  readonly frame: FrameStyle;
 };
 
 /** 필름을 고를 때와 처음 열 때의 강도(default-intensity REQ-001). 레시피는 값을 강도 100 기준으로 맞춰서 100을 쓴다 */
 export const DEFAULT_INTENSITY = 70;
 
-export const DEFAULT_SETTINGS: EditSettings = { presetId: 'mongrong', intensity: DEFAULT_INTENSITY, effects: DEFAULT_EFFECTS, adjust: DEFAULT_ADJUSTMENTS };
+export const DEFAULT_SETTINGS: EditSettings = { presetId: 'mongrong', intensity: DEFAULT_INTENSITY, effects: DEFAULT_EFFECTS, adjust: DEFAULT_ADJUSTMENTS, frame: 'none' };
 
 /** 원본 비교용(editor-tabs REQ-003): 필터·효과·편집을 모두 뺀 설정 */
 export const ORIGINAL_SETTINGS: EditSettings = {
@@ -65,6 +68,7 @@ export const ORIGINAL_SETTINGS: EditSettings = {
   intensity: 0,
   effects: { grain: false, lightLeak: false, dateStamp: false },
   adjust: DEFAULT_ADJUSTMENTS,
+  frame: 'none',
 };
 
 export function clampIntensity(value: number): number {
