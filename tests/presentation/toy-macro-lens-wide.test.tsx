@@ -157,7 +157,15 @@ describe('접사(AC-006, AC-007)', () => {
     expect(settings().macro).toEqual({ ...DEFAULT_MACRO, on: true });
     expect(screen.getByTestId('focus-pad')).toBeTruthy();
     expect(screen.getByRole('adjustable', { name: '흐림 정도' })).toBeTruthy();
+    // 패드가 떠 있는 동안은 사진을 넘길 수 없어 페이지 점 대신 안내를 보여 주고 가로 넘김을 잠근다
+    const NOTE = '접사 편집 중에는 사진을 넘길 수 없어요';
+    expect(screen.getByText(NOTE)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '편집 내역 보기' })).toBeNull();
+    expect(screen.getByTestId('photo-pages').props.scrollEnabled).toBe(false);
     await tab('Filter');
+    expect(screen.queryByText(NOTE)).toBeNull();
+    expect(screen.getByRole('button', { name: '편집 내역 보기' })).toBeTruthy();
+    expect(screen.getByTestId('photo-pages').props.scrollEnabled).toBe(true);
     expect(screen.queryByTestId('focus-pad')).toBeNull();
     expect(settings().macro.on).toBe(true);
     await tab('Effect');

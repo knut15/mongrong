@@ -274,6 +274,7 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   // 접사 패드는 켜져 있고 [이펙트] 탭일 때만 사진 위에 뜬다(REQ-003)
   const padShown = settings.macro.on && tab === 'effect';
   const fitted = pageSize.width && pageSize.height ? fitFrame(settings.frame, photo.size, pageSize, settings.wideOffset) : null;
+  const swipeLocked = padShown && page === 'photo';
   const [panning, setPanning] = useState(false);
   const [panHintSeen, setPanHintSeen] = useState(false);
   const pan = useRef({ x: 0, y: 0, from: 0 });
@@ -438,7 +439,7 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           decelerationRate="fast"
           showsHorizontalScrollIndicator={false}
           // 접사 패드를 만지거나 와이드 위치를 끄는 동안에는 가로 넘김이 손가락을 가져가지 않게 한다(페이지 점으로는 넘길 수 있다)
-          scrollEnabled={!panning && !(padShown && page === 'photo')}
+          scrollEnabled={!panning && !swipeLocked}
           onScrollBeginDrag={(e) => {
             setBackdrop(true);
             dragFrom.current = e.nativeEvent.contentOffset.x;
@@ -457,7 +458,14 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           ) : null}
         </ScrollView>
       </View>
-      <PageDots pages={pages} selected={page} onSelect={(p) => goTo(p)} />
+      {/* 접사 패드가 떠 있으면 사진을 넘길 수 없다. 페이지 점 대신 그 이유를 알린다(2026-11-20 사용자 요청) */}
+      {swipeLocked ? (
+        <View style={styles.swipeNote}>
+          <Text style={styles.swipeNoteText}>접사 편집 중에는 사진을 넘길 수 없어요</Text>
+        </View>
+      ) : (
+        <PageDots pages={pages} selected={page} onSelect={(p) => goTo(p)} />
+      )}
       <View style={styles.notices}>
         {previewFailed ? (
           <Notice tone="error" message="사진을 표시하지 못했어요. 다른 사진을 골라 주세요." actionLabel="다른 사진 고르기" onAction={() => repick('library')} />
@@ -617,6 +625,9 @@ const makeStyles = (color: Palette) =>
   filterHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingBottom: space.md },
   count: { color: color.textMuted, fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
   tabs: { paddingHorizontal: space.lg },
+  // 페이지 점과 같은 높이를 차지해 접사를 켜고 끌 때 화면이 흔들리지 않게 한다
+  swipeNote: { minHeight: touch.min, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
+  swipeNoteText: { color: color.textMuted, fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
   fill: { flex: 1 },
   padBox: { position: 'absolute' },
   panHintWrap: { position: 'absolute', left: 0, right: 0, bottom: space.xl, alignItems: 'center' },
