@@ -1,4 +1,4 @@
-import { clampMacro, cplAmount, finalParams, findPreset, type EditSettings } from '../../domain';
+import { clampMacro, cplAmount, finalParams, findPreset, ndStops, type EditSettings } from '../../domain';
 import { FILM_UNIFORMS } from './film-shader';
 
 // 편집 설정 → 셰이더 uniform 값(선언 순서대로 펼친 배열).
@@ -30,7 +30,7 @@ export function filmUniforms(settings: EditSettings, grainSeed: number, rect: Re
     grainCells: p.grainCells,
     // 빛샘 효과와 필름 자체의 빛샘(토이 컬러)을 더한다
     leakAmount: Math.min(1, (settings.effects.lightLeak ? LEAK_AMOUNT : 0) + p.leak),
-    ndStops: settings.lens.nd,
+    ndStops: ndStops(settings.lens),
     cpl: cplAmount(settings.lens),
     uvFilter: settings.lens.uv ? 1 : 0,
     edgeBlur: p.edgeBlur,

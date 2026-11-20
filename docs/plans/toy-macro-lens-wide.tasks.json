@@ -2,7 +2,7 @@
   "version": 3,
   "prd": {
     "path": "../prd/toy-macro-lens-wide.md",
-    "sha256": "34cc0b7039649711280ec8c17d568a3fd5ec5c3e614762b661657b9d5d096d90",
+    "sha256": "45c0bf5392a8dbc9037137ba946f35d502b71d9792a0c5b10f397ad64b54e198",
     "id_prefixes": [
       "REQ",
       "AC"

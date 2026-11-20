@@ -323,10 +323,11 @@ describe('접사(toy-macro-lens-wide AC-008)', () => {
 
 describe('렌즈 필터(toy-macro-lens-wide AC-009~011)', () => {
   const lens = (l: Partial<EditSettings['lens']>, from: () => { image: Image } = source) => render({ ...off, lens: { ...DEFAULT_LENS, ...l } }, 0.25, null, from);
-  test('ND2·ND4·ND8은 밝기를 1·2·3스톱 줄인다', () => {
+  test('ND2·ND4·ND8은 밝기를 1/3·2/3·1스톱 줄인다(ND8이 절반)', () => {
     const base = px(lens({}, flat(200, 200, 200)), ...center)[0];
     expect(base).toBe(200);
-    for (const nd of [1, 2, 3] as const) expect(Math.abs(px(lens({ nd }, flat(200, 200, 200)), ...center)[0] - 200 / 2 ** nd)).toBeLessThanOrEqual(1);
+    for (const nd of [1, 2, 3] as const) expect(Math.abs(px(lens({ nd }, flat(200, 200, 200)), ...center)[0] - 200 / 2 ** (nd / 3))).toBeLessThanOrEqual(1);
+    expect(px(lens({ nd: 3 }, flat(200, 200, 200)), ...center)[0]).toBe(100);
   });
   test('CPL 0도는 끈 것과 같고, 90도는 파란 영역을 어둡고 진하게, 밝은 무채색 영역을 어둡게 한다', () => {
     expect(maxDiff(lens({ cpl: 0 }), source().pixels)).toBeLessThanOrEqual(1);
@@ -354,6 +355,6 @@ describe('렌즈 필터(toy-macro-lens-wide AC-009~011)', () => {
   });
   test('렌즈 필터는 필름 강도와 상관없이 적용된다', () => {
     const u = filmUniforms({ ...DEFAULT_SETTINGS, intensity: 0, lens: { nd: 3, cpl: 90, uv: true } }, 0, { x: 0, y: 0, width: 1, height: 1 });
-    expect([u.ndStops, u.cpl, u.uvFilter]).toEqual([3, 1, 1]);
+    expect([u.ndStops, u.cpl, u.uvFilter]).toEqual([1, 1, 1]);
   });
 });

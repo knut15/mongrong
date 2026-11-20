@@ -2,7 +2,7 @@
   "version": 1,
   "plan": {
     "manifest": "toy-macro-lens-wide.tasks.json",
-    "sha256": "5b30c8218373684bd4fc5d853dc1051ddda123861f1dcee80c90dcd4e58db2dc"
+    "sha256": "aeee54269034bcadf7c6160cefbf9383c5cc53db383e686d46c830cdbb5810f8"
   },
   "workspace": {
     "root": "../..",

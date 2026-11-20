@@ -58,10 +58,15 @@ export function clampMacro(macro: Macro): Macro {
   return { on: macro.on, x: unit(macro.x, 0.5), y: unit(macro.y, 0.5), level };
 }
 
-/** 렌즈 필터(REQ-004). nd는 어둡게 하는 스톱 수(0은 끔), cpl은 회전 각도(0..90, null은 끔) */
+/** 렌즈 필터(REQ-004). nd는 ND 단계(0은 끔, 1·2·3 = ND2·ND4·ND8), cpl은 회전 각도(0..90, null은 끔) */
 export type NdStops = 0 | 1 | 2 | 3;
 export type Lens = { readonly nd: NdStops; readonly cpl: number | null; readonly uv: boolean };
 export const DEFAULT_LENS: Lens = { nd: 0, cpl: null, uv: false };
+/** ND 한 단계가 어둡게 하는 양(스톱). 실제 ND(단계마다 1스톱)는 사진이 거의 검게 나와 1/3로 약하게 한다(2026-11-20 사용자 요청): ND2·ND4·ND8 = 1/3·2/3·1스톱 */
+export const ND_STOPS_PER_STEP = 1 / 3;
+export function ndStops(lens: Lens): number {
+  return lens.nd * ND_STOPS_PER_STEP;
+}
 export const CPL_MAX = 90;
 /** 처음 켰을 때의 값 */
 export const ND_FIRST: NdStops = 2;
