@@ -1,0 +1,70 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/frame-caption-exif.md",
+    "sha256": "f0e33cb369c346d4c4ed84357789091e6ed98f3a527982b37ff140e3fe1baaf0",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "모델 보충과 노출 줄 유지",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004"
+      ],
+      "depends_on": [],
+      "completion_criteria": [
+        "렌즈 이름·기기 모델로 모델 보충",
+        "모델이 없어도 노출 줄 표시",
+        "회귀 테스트가 고치기 전 실패",
+        "실기기 확인 요청"
+      ],
+      "verification": [
+        "도메인·인프라 테스트",
+        "pnpm verify",
+        "아이폰 실기기 확인(사용자)"
+      ],
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "infra-tests",
+          "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}
