@@ -57,6 +57,16 @@ export function cameraLine({ make, model }: CameraInfo): string | null {
   return `${make} ${model}`;
 }
 
+/**
+ * 카메라 모델 이름(frame-caption-exif REQ-001). Model이 없으면 아이폰 렌즈 설명("iPhone 15 Pro back triple camera …")의
+ * 앞부분, 그것도 없으면 제조사. 아무것도 없으면 null
+ */
+export function modelName({ make, model, lens }: CameraInfo): string | null {
+  if (model) return model;
+  const fromLens = lens?.match(/^(.+?)\s+(?:back|front)\b/i)?.[1];
+  return fromLens ?? make;
+}
+
 /** 렌즈 이름. 모델 이름이 들어 있는 기본 렌즈 설명(예: "iPhone 15 Pro back camera …")은 뺀다 */
 export function lensLine({ model, lens }: CameraInfo): string | null {
   if (!lens) return null;

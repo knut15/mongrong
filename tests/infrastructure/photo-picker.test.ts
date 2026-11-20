@@ -1,7 +1,7 @@
 // 카메라 어댑터(camera-capture). 네이티브 모듈은 흉내 낸다
 import { ExpoPhotoPicker } from '../../src/infrastructure/device/photo-picker';
 
-const mockDevice = { isDevice: true };
+const mockDevice: { isDevice: boolean; modelName: string | null; manufacturer: string | null } = { isDevice: true, modelName: null, manufacturer: null };
 const mockCalls: string[] = [];
 let mockPermission = true;
 let mockResult: unknown = { canceled: true, assets: null };
@@ -9,6 +9,12 @@ let mockResult: unknown = { canceled: true, assets: null };
 jest.mock('expo-device', () => ({
   get isDevice() {
     return mockDevice.isDevice;
+  },
+  get modelName() {
+    return mockDevice.modelName;
+  },
+  get manufacturer() {
+    return mockDevice.manufacturer;
   },
 }));
 jest.mock('expo-image-picker', () => ({
@@ -27,6 +33,8 @@ jest.mock('expo-image-picker', () => ({
 beforeEach(() => {
   mockCalls.length = 0;
   mockDevice.isDevice = true;
+  mockDevice.modelName = null;
+  mockDevice.manufacturer = null;
   mockPermission = true;
   mockResult = { canceled: true, assets: null };
 });
@@ -58,6 +66,23 @@ test('찍으면 EXIF 촬영일을 담은 사진을 돌려주고 사진 ID는 파
     photo: { id: 'local-ABC123.jpg-4032x3024', uri: 'file:///cache/ImagePicker/ABC123.jpg', size: { width: 4032, height: 3024 }, exifDate: '2026:11:18 14:30:00', location: null, camera: null },
   });
   expect(mockCalls[1]).toBe('camera ' + JSON.stringify({ mediaTypes: ['images'], exif: true, quality: 1 }));
+});
+
+test('찍은 사진 EXIF에 Make·Model이 없으면 지금 기기의 제조사·모델을 넣는다(frame-caption-exif AC-003)', async () => {
+  mockDevice.modelName = 'iPhone 15 Pro';
+  mockDevice.manufacturer = 'Apple';
+  // expo-image-picker(iOS)는 {Exif}를 펼쳐서 준다
+  mockResult = { canceled: false, assets: [{ uri: 'file:///cache/ImagePicker/X.jpg', width: 10, height: 10, assetId: null, exif: { FNumber: 1.78, ExposureTime: 1 / 120, ISOSpeedRatings: [64] } }] };
+  const out = await new ExpoPhotoPicker().capture();
+  expect(out.kind === 'picked' && out.photo.camera).toMatchObject({ make: 'Apple', model: 'iPhone 15 Pro', fNumber: 1.78, iso: 64 });
+});
+
+test('보관함에서 고른 사진은 기기 모델로 채우지 않는다(다른 기기로 찍었을 수 있음)', async () => {
+  mockDevice.modelName = 'iPhone 15 Pro';
+  mockDevice.manufacturer = 'Apple';
+  mockResult = { canceled: false, assets: [{ uri: 'file:///cache/a.jpg', width: 10, height: 10, assetId: 'id-9', exif: { FNumber: 2.8 } }] };
+  const out = await new ExpoPhotoPicker().pick();
+  expect(out.kind === 'picked' && out.photo.camera).toMatchObject({ make: null, model: null, fNumber: 2.8 });
 });
 
 describe('EXIF GPS(photo-map AC-001)', () => {
