@@ -38,7 +38,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-20T13:38:43+00:00"
+      "updated_at": "2026-11-20T13:40:17+00:00"
     },
     "TASK-002": {
       "status": "verified",
@@ -67,10 +67,10 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-20T13:38:54+00:00"
+      "updated_at": "2026-11-20T13:40:28+00:00"
     },
     "TASK-003": {
-      "status": "in_progress",
+      "status": "verified",
       "depends_on": [
         "TASK-002"
       ],
@@ -88,7 +88,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-20T13:38:54+00:00"
+      "updated_at": "2026-11-20T13:42:48+00:00"
     }
   },
   "retired_tasks": {},
@@ -506,6 +506,168 @@
       "fingerprint": "git:3a9abe5973af81df65158604d0af31e30007d07091e7fa69f71b429b5ed06233",
       "task_definition": "e5e0fb7d78788083da859ab8495ff0a82206b5017a17337c2e71491a0010d7c9",
       "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 24,
+      "task": "TASK-001",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T13:40:09+00:00",
+      "finished_at": "2026-11-20T13:40:11+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "tab-polish.execution.logs/0024-TASK-001.log",
+      "fingerprint": "git:96cec0a7a03a9c5386f909406ea64679e17c87a2eb2c035eac6a56fcf2dc01f7",
+      "task_definition": "d8147a6890d8849517265c232fc53d8b6fc9186fce894fda5636082b94fd36b0",
+      "check_policy": "dadfa5a73ba583e1a708de4e4e19d27fab8d40d1a3019302d20d57c32887cd7a"
+    },
+    {
+      "id": 25,
+      "task": "TASK-001",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T13:40:11+00:00",
+      "finished_at": "2026-11-20T13:40:13+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "tab-polish.execution.logs/0025-TASK-001.log",
+      "fingerprint": "git:96cec0a7a03a9c5386f909406ea64679e17c87a2eb2c035eac6a56fcf2dc01f7",
+      "task_definition": "d8147a6890d8849517265c232fc53d8b6fc9186fce894fda5636082b94fd36b0",
+      "check_policy": "dadfa5a73ba583e1a708de4e4e19d27fab8d40d1a3019302d20d57c32887cd7a"
+    },
+    {
+      "id": 26,
+      "task": "TASK-001",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T13:40:13+00:00",
+      "finished_at": "2026-11-20T13:40:16+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "tab-polish.execution.logs/0026-TASK-001.log",
+      "fingerprint": "git:96cec0a7a03a9c5386f909406ea64679e17c87a2eb2c035eac6a56fcf2dc01f7",
+      "task_definition": "d8147a6890d8849517265c232fc53d8b6fc9186fce894fda5636082b94fd36b0",
+      "check_policy": "dadfa5a73ba583e1a708de4e4e19d27fab8d40d1a3019302d20d57c32887cd7a"
+    },
+    {
+      "id": 27,
+      "task": "TASK-002",
+      "label": "screen-tests",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T13:40:17+00:00",
+      "finished_at": "2026-11-20T13:40:21+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "tab-polish.execution.logs/0027-TASK-002.log",
+      "fingerprint": "git:96cec0a7a03a9c5386f909406ea64679e17c87a2eb2c035eac6a56fcf2dc01f7",
+      "task_definition": "e5e0fb7d78788083da859ab8495ff0a82206b5017a17337c2e71491a0010d7c9",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 28,
+      "task": "TASK-002",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T13:40:21+00:00",
+      "finished_at": "2026-11-20T13:40:22+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "tab-polish.execution.logs/0028-TASK-002.log",
+      "fingerprint": "git:96cec0a7a03a9c5386f909406ea64679e17c87a2eb2c035eac6a56fcf2dc01f7",
+      "task_definition": "e5e0fb7d78788083da859ab8495ff0a82206b5017a17337c2e71491a0010d7c9",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 29,
+      "task": "TASK-002",
+      "label": "types",
+      "command": "pnpm typecheck",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T13:40:22+00:00",
+      "finished_at": "2026-11-20T13:40:25+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "tab-polish.execution.logs/0029-TASK-002.log",
+      "fingerprint": "git:96cec0a7a03a9c5386f909406ea64679e17c87a2eb2c035eac6a56fcf2dc01f7",
+      "task_definition": "e5e0fb7d78788083da859ab8495ff0a82206b5017a17337c2e71491a0010d7c9",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 30,
+      "task": "TASK-002",
+      "label": "lint",
+      "command": "pnpm lint",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T13:40:25+00:00",
+      "finished_at": "2026-11-20T13:40:28+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "tab-polish.execution.logs/0030-TASK-002.log",
+      "fingerprint": "git:96cec0a7a03a9c5386f909406ea64679e17c87a2eb2c035eac6a56fcf2dc01f7",
+      "task_definition": "e5e0fb7d78788083da859ab8495ff0a82206b5017a17337c2e71491a0010d7c9",
+      "check_policy": "6180dd36266f6a60f0af19f0bdb9c917e3c2af18481cb47827ca6e0c13f03961"
+    },
+    {
+      "id": 31,
+      "task": "TASK-003",
+      "label": "verify",
+      "command": "pnpm verify",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T13:40:28+00:00",
+      "finished_at": "2026-11-20T13:42:46+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "tab-polish.execution.logs/0031-TASK-003.log",
+      "fingerprint": "git:96cec0a7a03a9c5386f909406ea64679e17c87a2eb2c035eac6a56fcf2dc01f7",
+      "task_definition": "ce842a3148f37fb394c6ddf6ba27cafde2bdf3ecee99c02dc3359a51f742517e",
+      "check_policy": "7ef0b7640e9c6a4aa4d2e7af57a85e44881a6c6299d07e815b3e9eb0631f7a64"
+    },
+    {
+      "id": 32,
+      "task": "TASK-003",
+      "label": "design-cases",
+      "command": "pnpm exec jest --ci tests/design --json --outputFile=.design-report.json && node scripts/check-design-report.mjs .design-report.json",
+      "cwd": "/Users/mini/workspace/mongrong",
+      "started_at": "2026-11-20T13:42:46+00:00",
+      "finished_at": "2026-11-20T13:42:47+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": null,
+      "passed": true,
+      "result": "exit 0",
+      "log": "tab-polish.execution.logs/0032-TASK-003.log",
+      "fingerprint": "git:96cec0a7a03a9c5386f909406ea64679e17c87a2eb2c035eac6a56fcf2dc01f7",
+      "task_definition": "ce842a3148f37fb394c6ddf6ba27cafde2bdf3ecee99c02dc3359a51f742517e",
+      "check_policy": "7ef0b7640e9c6a4aa4d2e7af57a85e44881a6c6299d07e815b3e9eb0631f7a64"
     }
   ]
 }
