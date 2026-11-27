@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "prd": { "path": "../prd/frame-strip.md", "sha256": "67ca090dbdf099f48e2f8e95e04ac2ade7e46785329f81904f8f513232ab54d3", "id_prefixes": ["REQ", "AC"], "out_of_scope": [] },
+  "requirements": [{ "id": "REQ-001", "acceptance_criteria": ["AC-001", "AC-002", "AC-003", "AC-004", "AC-005"] }],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "정보 띠 프레임",
+      "kind": "state",
+      "grade": "C",
+      "requirements": ["REQ-001"],
+      "acceptance_criteria": ["AC-001", "AC-002", "AC-003", "AC-004", "AC-005"],
+      "depends_on": [],
+      "touches": [
+        "src/domain/frame.ts",
+        "src/infrastructure/render/skia-renderer.ts",
+        "src/infrastructure/render/FilmPreview.tsx",
+        "src/infrastructure/render/frame-style.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "tests/domain/frame.test.ts",
+        "tests/infrastructure/skia-renderer.test.ts",
+        "tests/presentation/frame-strip.test.tsx"
+      ],
+      "completion_criteria": ["'strip' 배치와 글자", "미리보기·저장이 같은 drawFramed로 띠를 그림", "편집 화면 선택지", "테스트가 고치기 전 실패"],
+      "verification": ["도메인·인프라·화면 테스트", "pnpm verify"],
+      "checks": [
+        { "label": "domain-tests", "command": "pnpm exec jest --ci tests/domain", "require_output": "Tests:\\s+[1-9]\\d* passed" },
+        { "label": "infra-tests", "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure", "require_output": "Tests:\\s+[1-9]\\d* passed", "timeout": 900 },
+        { "label": "presentation-tests", "command": "pnpm exec jest --ci tests/presentation", "require_output": "Tests:\\s+[1-9]\\d* passed", "timeout": 900 },
+        { "label": "verify", "command": "pnpm verify", "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total", "timeout": 1800 }
+      ]
+    }
+  ],
+  "blockers": []
+}
