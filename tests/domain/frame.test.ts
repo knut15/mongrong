@@ -126,6 +126,10 @@ describe('정보 띠(frame-strip AC-001~003)', () => {
     expect(stripCaption({ ...camera, model: null, make: null }, date)).toBe('24 mm  /  2026.10.03');
     expect(stripCaption(null, null)).toBeNull();
   });
+  test('날짜는 날짜 각인과 같은 규칙으로 읽는다: 앞뒤 공백은 정리하고 없는 날짜는 뺀다', () => {
+    expect(stripCaption(null, ' 2026:10:03 15:20:00')).toBe('2026.10.03');
+    expect(stripCaption(null, '0000:00:00 00:00:00')).toBeNull();
+  });
   test.each([
     ['가로', landscape],
     ['세로', portrait],

@@ -381,6 +381,14 @@ describe('정보 띠 저장(frame-strip AC-004)', () => {
     expect(mockRects.some((r) => r.y > band!.y && r.height < 10 && r.width < size.width)).toBe(true);
   });
 
+  test('날짜 각인은 띠 위로 올라가 선·글자와 겹치지 않는다', async () => {
+    await finish(new SkiaPhotoRenderer().render({ photo: { ...photo, camera, exifDate: '2026:10:03 15:20:00' }, settings, size, stamp: "'26 10 03", grainSeed: 0.5 }));
+    const { band } = frameLayout('strip', size);
+    const stampRects = mockRects.filter((r) => r.height > 10 && r.height < band!.height && r.width < size.width);
+    expect(stampRects.length).toBeGreaterThan(0);
+    for (const r of stampRects) expect(r.y + r.height).toBeLessThanOrEqual(band!.y);
+  });
+
   test('글자가 없으면 띠도 없다', async () => {
     await finish(new SkiaPhotoRenderer().render({ photo, settings, size, stamp: null, grainSeed: 0.5 }));
     expect(mockTexts).toEqual([]);

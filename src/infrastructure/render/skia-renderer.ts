@@ -42,6 +42,8 @@ export type FilmDrawing = {
   readonly imageRect?: Rect;
   /** 흐리게 만들어 둔 같은 사진(makeBlurred). 흐림이 없으면 null이고 원본을 대신 넘긴다 */
   readonly blurred?: SkImage | null;
+  /** 날짜 각인을 오른쪽 아래에 놓을 자리. 없으면 rect. 정보 띠가 있으면 띠 위까지로 줄인다 */
+  readonly stampArea?: Rect;
 };
 
 export function drawFilm(canvas: SkCanvas, d: FilmDrawing): void {
@@ -63,7 +65,7 @@ export function drawFilm(canvas: SkCanvas, d: FilmDrawing): void {
     stampPaint.setColor(Skia.Color(`rgba(${STAMP_COLOR.slice(0, 3).map((v) => Math.round(v * 255)).join(',')},${STAMP_COLOR[3]})`));
     const glow = stampPaint.copy();
     glow.setMaskFilter(Skia.MaskFilter.MakeBlur(BlurStyle.Normal, Math.max(1, rect.height * 0.004), true));
-    for (const r of dateStampRects(d.stamp, rect)) {
+    for (const r of dateStampRects(d.stamp, d.stampArea ?? rect)) {
       const sk = Skia.XYWHRect(r.x, r.y, r.width, r.height);
       canvas.drawRect(sk, glow);
       canvas.drawRect(sk, stampPaint);
@@ -105,7 +107,9 @@ export function drawFramed(canvas: SkCanvas, d: FramedDrawing): void {
     drawFilm(canvas, { ...d, stamp: null, rect: whole, imageRect: whole });
     canvas.restore();
   }
-  drawFilm(canvas, { ...d, rect: photo, imageRect: whole });
+  const band = layout.band && d.stripText ? shift(layout.band, origin) : null;
+  const stampArea = band ? { ...photo, height: band.y - photo.y } : undefined;
+  drawFilm(canvas, { ...d, rect: photo, imageRect: whole, stampArea });
   if (d.cropGuide) {
     const line = Skia.Paint();
     line.setColor(Skia.Color(d.cropGuide));
@@ -114,7 +118,7 @@ export function drawFramed(canvas: SkCanvas, d: FramedDrawing): void {
     canvas.drawRect(Skia.XYWHRect(photo.x, photo.y, photo.width, photo.height), line);
   }
   if (layout.caption && d.caption) drawCaption(canvas, shift(layout.caption, origin), d.caption);
-  if (layout.band && d.stripText) drawStrip(canvas, shift(layout.band, origin), d.stripText);
+  if (band && d.stripText) drawStrip(canvas, band, d.stripText);
 }
 
 /** 정보 띠: 투명에서 검정으로 짙어지는 그라데이션 → 가는 흰 선 → 오른쪽 정렬 고정폭 글자 */

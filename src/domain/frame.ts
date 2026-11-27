@@ -1,6 +1,7 @@
 // 사진 프레임(edit-info-frames REQ-003~005). 미리보기와 저장이 같은 배치를 쓰도록 픽셀 배치를 여기서 계산한다.
 
 import { modelName, settingsLine, type CameraInfo } from './camera';
+import { parseExifDate } from './date-stamp';
 import type { Size } from './export-size';
 
 export type FrameStyle = 'none' | 'camera' | 'wide' | 'strip';
@@ -125,8 +126,9 @@ export function captionPlacement(box: Box, hasDetail: boolean): CaptionPlacement
 export function stripCaption(camera: CameraInfo | null, exifDate: string | null): string | null {
   const focal = camera ? (camera.focalLength35 ?? camera.focalLength) : null;
   const lens = [camera ? modelName(camera) : null, focal ? `${Math.round(focal)} mm` : null].filter(Boolean).join(' · ');
-  const date = exifDate?.match(/^(\d{4}):(\d{2}):(\d{2})/);
-  const parts = [lens, date ? `${date[1]}.${date[2]}.${date[3]}` : ''].filter(Boolean);
+  const date = parseExifDate(exifDate);
+  const two = (n: number) => String(n).padStart(2, '0');
+  const parts = [lens, date ? `${date.year}.${two(date.month)}.${two(date.day)}` : ''].filter(Boolean);
   return parts.length ? parts.join('  /  ') : null;
 }
 
