@@ -90,8 +90,8 @@ const EFFECTS: { key: keyof Effects; label: string }[] = [
 ];
 
 /** 사진 프레임(edit-info-frames REQ-003) */
-const FRAMES: { key: FrameStyle; label: string }[] = [
-  { key: 'none', label: '없음' },
+const FRAMES: { key: FrameStyle; label: string; icon?: SFSymbol }[] = [
+  { key: 'none', label: '없음', icon: 'nosign' },
   { key: 'camera', label: 'camera info' },
   { key: 'wide', label: 'wide' },
   { key: 'strip', label: 'date' },
