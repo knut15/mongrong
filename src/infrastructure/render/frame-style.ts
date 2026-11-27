@@ -2,6 +2,8 @@
 
 /** 프레임 바탕(흰 여백) */
 export const FRAME_PAPER = '#FFFFFF';
+/** 와이드 프레임의 검은 바탕. 사진과 경계가 또렷하도록 순흑 */
+export const FRAME_PAPER_BLACK = '#000000';
 /** 첫 줄 글자 */
 export const FRAME_INK = '#111111';
 /** 둘째 줄(촬영 설정) 글자 */

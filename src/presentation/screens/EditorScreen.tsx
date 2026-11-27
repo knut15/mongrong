@@ -37,6 +37,7 @@ import {
   type FrameStyle,
   type GeoPoint,
   type NdStops,
+  type WideBackground,
 } from '../../domain';
 import { Button, ChoiceGroup, DotMap, FocusPad, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, ShareButton, StepGauge, TabBar, Toast, ToolButton } from '../components';
 import { font, line, radius, space, touch } from '../theme/tokens';
@@ -91,6 +92,12 @@ const FRAMES: { key: FrameStyle; label: string }[] = [
   { key: 'camera', label: '카메라' },
   { key: 'wide', label: '와이드' },
   { key: 'strip', label: '정보 띠' },
+];
+
+/** 와이드 프레임의 배경색(frame-strip REQ-002) */
+const BACKGROUNDS: { key: WideBackground; label: string }[] = [
+  { key: 'white', label: '흰색' },
+  { key: 'black', label: '검은색' },
 ];
 
 /** ND 단계(toy-macro-lens-wide REQ-004). key는 어둡게 하는 스톱 수 */
@@ -379,6 +386,7 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
       return (
         <>
           <ChoiceGroup label="프레임" options={FRAMES} selected={settings.frame} onSelect={(frame) => update({ frame })} />
+          {settings.frame === 'wide' ? <ChoiceGroup label="배경" options={BACKGROUNDS} selected={settings.wideBackground} onSelect={(wideBackground) => update({ wideBackground })} /> : null}
           {slack ? <IntensitySlider label="와이드 위치" min={-100} max={100} value={settings.wideOffset} onChange={(wideOffset) => update({ wideOffset })} /> : null}
         </>
       );

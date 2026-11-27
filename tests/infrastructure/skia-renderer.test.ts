@@ -243,6 +243,17 @@ describe('프레임 저장(edit-info-frames AC-008)', () => {
     expect(strong.x - lead.x).toBeCloseTo('Shot on '.length * ((layout.caption!.height * 0.2) / 2));
   });
 
+  test('와이드 배경색: 와이드+검은색이면 바탕이 검정, 기본은 흰색, 카메라 프레임은 검은색을 골라도 흰색(AC-006)', async () => {
+    const size = { width: 3000, height: 4000 };
+    const cases = [['wide', 'black', '#000000'], ['wide', 'white', '#FFFFFF'], ['camera', 'black', '#FFFFFF']] as const;
+    for (const [frame, wideBackground, color] of cases) {
+      mockRects.length = 0;
+      mockFinishWrite = null;
+      await finish(new SkiaPhotoRenderer().render({ photo: { ...photo, camera }, settings: { ...DEFAULT_SETTINGS, frame, wideBackground }, size, stamp: null, grainSeed: 0.5 }));
+      expect(mockRects[0].color).toBe(color);
+    }
+  });
+
   test('와이드 프레임: 16:9 사진 자리와 위아래 흰 여백, 글자 없음', async () => {
     const size = { width: 3000, height: 4000 };
     await finish(new SkiaPhotoRenderer().render({ photo: { ...photo, camera }, settings: { ...DEFAULT_SETTINGS, frame: 'wide' }, size, stamp: null, grainSeed: 0.5 }));

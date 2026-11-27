@@ -102,6 +102,12 @@ describe('설정의 프레임(REQ-003)', () => {
     expect(matchesRecipe(applied, recipe)).toBe(true);
     expect(matchesRecipe({ ...applied, frame: 'camera' }, recipe)).toBe(true);
   });
+  test('와이드 배경은 기본 흰색이고, 레시피를 적용해도 넘겨받은 값을 유지한다(AC-008)', () => {
+    expect(DEFAULT_SETTINGS.wideBackground).toBe('white');
+    expect(ORIGINAL_SETTINGS.wideBackground).toBe('white');
+    expect(applyRecipe(RECIPES[0], { wideBackground: 'black' }).wideBackground).toBe('black');
+    expect(applyRecipe(RECIPES[0]).wideBackground).toBe('white');
+  });
 });
 
 describe('정보 띠(frame-strip AC-001~003)', () => {

@@ -28,3 +28,17 @@ test('프레임에서 "정보 띠"를 고르면 설정의 frame이 strip', async
   await fireEvent.press(screen.getByRole('radio', { name: '정보 띠' }));
   expect(settings().frame).toBe('strip');
 });
+
+test('와이드를 고르면 "배경"이 나오고 "검은색"을 누르면 wideBackground가 black, 와이드가 아니면 "배경"이 없다(AC-007)', async () => {
+  const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
+  await render(<EditorScreen photo={portrait} pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'cancelled' })} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={SpyPreview} onOpenSettings={jest.fn()} />);
+  await fireEvent(screen.getByTestId('photo-area'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 400 } } });
+  await fireEvent.press(screen.getByRole('tab', { name: 'Effect' }));
+  await fireEvent.press(screen.getByRole('button', { name: '프레임' }));
+  expect(screen.queryByText('배경')).toBeNull();
+  await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+  expect(screen.getByText('배경')).toBeTruthy();
+  expect(settings().wideBackground).toBe('white');
+  await fireEvent.press(screen.getByRole('radio', { name: '검은색' }));
+  expect(settings().wideBackground).toBe('black');
+});

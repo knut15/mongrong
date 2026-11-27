@@ -19,7 +19,7 @@ import type { PhotoRenderer, RenderRequest } from '../../application';
 import { EXPORT_JPEG_QUALITY, ORIGINAL_SETTINGS, blurShare, captionPlacement, frameCaption, frameLayout, previewSize, stripCaption, stripPlacement, type EditSettings, type FrameCaption, type FrameLayout } from '../../domain';
 import { STAMP_COLOR, dateStampRects } from './date-stamp-geometry';
 import { filmShaderSource } from './film-shader';
-import { FRAME_FONT_FAMILY, FRAME_INK, FRAME_INK_MUTED, FRAME_PAPER, FRAME_WEIGHT, STRIP_FONT_FAMILY, STRIP_INK, STRIP_LINE_ALPHA, STRIP_SHADE_ALPHA } from './frame-style';
+import { FRAME_FONT_FAMILY, FRAME_INK, FRAME_INK_MUTED, FRAME_PAPER, FRAME_PAPER_BLACK, FRAME_WEIGHT, STRIP_FONT_FAMILY, STRIP_INK, STRIP_LINE_ALPHA, STRIP_SHADE_ALPHA } from './frame-style';
 import { filmUniforms, flattenUniforms, type Rect } from './uniforms';
 
 // 미리보기와 저장이 같은 drawFilm으로 그린다. 그래서 화면에서 본 결과와 저장 결과가 같다.
@@ -93,7 +93,7 @@ export function drawFramed(canvas: SkCanvas, d: FramedDrawing): void {
   const framed = layout.photo.width !== layout.size.width || layout.photo.height !== layout.size.height;
   if (framed) {
     const paper = Skia.Paint();
-    paper.setColor(Skia.Color(FRAME_PAPER));
+    paper.setColor(Skia.Color(d.settings.frame === 'wide' && d.settings.wideBackground === 'black' ? FRAME_PAPER_BLACK : FRAME_PAPER));
     canvas.drawRect(Skia.XYWHRect(origin.x, origin.y, layout.size.width, layout.size.height), paper);
   }
   const photo = shift(layout.photo, origin);
