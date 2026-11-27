@@ -31,7 +31,7 @@ export function ThemeScreen({ themeId, onSelect, onClose, reportingEnabled, onRe
         <Text role="heading" style={styles.section}>
           개인정보
         </Text>
-        <Toggle label="오류 보고 보내기" value={reportingEnabled} onChange={onReportingChange} />
+        <Toggle variant="switch" label="오류 보고 보내기" value={reportingEnabled} onChange={onReportingChange} />
         <Text style={styles.note}>앱 오류 정보를 보내 문제를 고치는 데 써요. 사진과 위치는 보내지 않아요.</Text>
       </ScrollView>
     </SafeAreaView>

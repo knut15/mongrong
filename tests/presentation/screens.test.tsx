@@ -606,7 +606,7 @@ describe('오류 보고 스위치(crash-report-toggle)', () => {
     await render(<ThemeScreen themeId="mongrong" onSelect={jest.fn()} onClose={jest.fn()} reportingEnabled={false} onReportingChange={onReportingChange} />);
     const toggle = screen.getByRole('switch', { name: '오류 보고 보내기' });
     expect(toggle).not.toBeChecked();
-    await fireEvent.press(toggle);
+    await fireEvent(toggle, 'valueChange', true);
     expect(onReportingChange).toHaveBeenCalledWith(true);
   });
 });
