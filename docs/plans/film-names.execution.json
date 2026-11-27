@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "film-names.tasks.json",
+    "sha256": "b5f6636787158ca8b62fbcbe1d5f7dab2ffd3fa22f2f384c4266e500e2ee76a8"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/film-names.execution.json",
+      "docs/plans/film-names.execution.json.tmp",
+      "docs/plans/film-names.execution.logs",
+      "docs/plans/film-names.tasks.json",
+      "docs/plans/film-names.execution.md",
+      "docs/plans/film-names.review.md",
+      "docs/plans/film-names.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "0fa9cd093a0d589211eec0ba1bc62ea717ece11b03b57680fce7e3b870e7f4a0",
+      "checks": [
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+          "timeout": 1800
+        }
+      ],
+      "touches": [
+        "src/domain/preset.ts",
+        "tests/domain/domain.test.ts",
+        "tests/domain/toy-macro-lens-wide.test.ts",
+        "tests/presentation/screens.test.tsx",
+        "tests/presentation/toy-macro-lens-wide.test.tsx"
+      ],
+      "kind": "state",
+      "note": "",
+      "updated_at": "2026-11-27T04:57:11+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "verify",
+      "command": "pnpm verify",
+      "cwd": ".",
+      "started_at": "2026-11-27T04:54:50+00:00",
+      "finished_at": "2026-11-27T04:57:06+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+      "passed": true,
+      "result": "exit 0",
+      "log": "film-names.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:a3df39ebeac9ed7b90a616a3f663585774705a20d6faaab091e435199e3c71b5",
+      "task_definition": "0fa9cd093a0d589211eec0ba1bc62ea717ece11b03b57680fce7e3b870e7f4a0",
+      "check_policy": "66d7e125993ac2fda8f016d9a027fbda5834bc3c6ca38470f87f13a891f2cef9",
+      "scope_fingerprint": "git:d6cc50578bb2a8daa3da97340c484f874e68252f45eaf8c0d1f69e5ca327a89b",
+      "runs": 2,
+      "failed_runs": 1
+    }
+  ],
+  "evidence_seq": 2
+}
