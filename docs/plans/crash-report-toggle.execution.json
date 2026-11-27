@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "crash-report-toggle.tasks.json",
+    "sha256": "6bb4cdc6da4b95247c694cb02df6b5a7ae83341d882e86cf88ccfad2ddfbc8f9"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/crash-report-toggle.execution.json",
+      "docs/plans/crash-report-toggle.execution.json.tmp",
+      "docs/plans/crash-report-toggle.execution.logs",
+      "docs/plans/crash-report-toggle.tasks.json",
+      "docs/plans/crash-report-toggle.execution.md",
+      "docs/plans/crash-report-toggle.review.md",
+      "docs/plans/crash-report-toggle.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "pending",
+      "depends_on": [],
+      "definition": "4d0bc860136dee33f36d7d3e52aee59d26153e0e2ce9685b8c30e8b6c771570b",
+      "checks": [
+        {
+          "label": "application-tests",
+          "command": "pnpm exec jest --ci tests/application",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "infra-tests",
+          "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        }
+      ],
+      "touches": [
+        "src/application/ports.ts",
+        "src/application/reporting-preference.ts",
+        "src/application/index.ts",
+        "src/infrastructure/sentry/init.ts",
+        "src/infrastructure/device/reporting-store.ts",
+        "src/infrastructure/index.ts",
+        "src/bootstrap/container.ts",
+        "src/app/_layout.tsx",
+        "tests/application/reporting-preference.test.ts",
+        "tests/application/fakes.ts",
+        "tests/infrastructure/sentry.test.ts",
+        "tests/infrastructure/reporting-store.test.ts"
+      ],
+      "kind": "state",
+      "note": "",
+      "updated_at": "2026-11-27T04:57:55+00:00"
+    },
+    "TASK-002": {
+      "status": "pending",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "definition": "befc00aedd68d0f01be786719ddf09399e925a99556bed3b83ac0f6f65ec7c3a",
+      "checks": [
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+          "timeout": 1800
+        }
+      ],
+      "touches": [
+        "src/presentation/screens/ThemeScreen.tsx",
+        "src/presentation/screens/HomeScreen.tsx",
+        "src/app/theme.tsx",
+        "tests/presentation/screens.test.tsx",
+        "design.config.cjs",
+        "tests/design/design.fixtures.tsx"
+      ],
+      "kind": "ui",
+      "note": "",
+      "updated_at": "2026-11-27T04:57:55+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": []
+}
