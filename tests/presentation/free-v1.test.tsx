@@ -22,6 +22,7 @@ describe('무료 구성', () => {
     await editor(FREE_EDITION);
     for (const name of TOYS) expect(screen.queryByRole('button', { name: `${name} 필름` })).toBeNull();
     expect(screen.getByText('16개')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: / 필름$/ })).toHaveLength(16);
     expect(screen.queryByText('새')).toBeNull();
   });
 
