@@ -2,7 +2,7 @@
   "version": 1,
   "plan": {
     "manifest": "frame-strip.tasks.json",
-    "sha256": "77d103adec74202f3501264f244a06c736fe1696e076b0f6ea00b63ac9873b69"
+    "sha256": "67853df7ea83a580086258201051a58bd3b24c5ecb65e4e6bb553ebf2512bca6"
   },
   "workspace": {
     "root": "../..",
@@ -44,17 +44,6 @@
       ],
       "note": "",
       "updated_at": "2026-11-27T02:08:13+00:00",
-      "touches": [
-        "src/domain/frame.ts",
-        "src/infrastructure/render/skia-renderer.ts",
-        "src/infrastructure/render/FilmPreview.tsx",
-        "src/infrastructure/render/frame-style.ts",
-        "src/presentation/screens/EditorScreen.tsx",
-        "tests/domain/frame.test.ts",
-        "tests/infrastructure/skia-renderer.test.ts",
-        "tests/presentation/frame-strip.test.tsx"
-      ],
-      "kind": "state",
       "check_history": [
         {
           "at": "2026-11-27T01:57:27+00:00",
@@ -70,14 +59,25 @@
             "presentation-tests: pnpm exec jest --ci tests/presentation"
           ]
         }
-      ]
+      ],
+      "touches": [
+        "src/domain/frame.ts",
+        "src/infrastructure/render/skia-renderer.ts",
+        "src/infrastructure/render/FilmPreview.tsx",
+        "src/infrastructure/render/frame-style.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "tests/domain/frame.test.ts",
+        "tests/infrastructure/skia-renderer.test.ts",
+        "tests/presentation/frame-strip.test.tsx"
+      ],
+      "kind": "state"
     },
     "TASK-002": {
-      "status": "verified",
+      "status": "needs_reverification",
       "depends_on": [
         "TASK-001"
       ],
-      "definition": "14ad4233eff266db3ee2f288d5df46ce0cf562c3175e87b84e3636d23a48141d",
+      "definition": "42ec33fd4d2de551f30f8a0d5828e9bce18558f06e41e5e1bd24801b2bd2a7ec",
       "checks": [
         {
           "label": "domain-tests",
@@ -95,14 +95,10 @@
           "command": "pnpm exec jest --ci tests/presentation",
           "require_output": "Tests:\\s+[1-9]\\d* passed",
           "timeout": 900
-        },
-        {
-          "label": "verify",
-          "command": "pnpm verify",
-          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
-          "timeout": 1800
         }
       ],
+      "note": "sync: task definition changed in plan",
+      "updated_at": "2026-11-27T03:20:34+00:00",
       "touches": [
         "src/domain/film-params.ts",
         "src/domain/recipe.ts",
@@ -114,8 +110,57 @@
         "tests/presentation/frame-strip.test.tsx"
       ],
       "kind": "state",
+      "check_history": [
+        {
+          "at": "2026-11-27T03:20:34+00:00",
+          "before": [
+            "domain-tests: pnpm exec jest --ci tests/domain",
+            "infra-tests: pnpm exec jest --ci --selectProjects app tests/infrastructure",
+            "presentation-tests: pnpm exec jest --ci tests/presentation",
+            "verify: pnpm verify"
+          ],
+          "after": [
+            "domain-tests: pnpm exec jest --ci tests/domain",
+            "infra-tests: pnpm exec jest --ci --selectProjects app tests/infrastructure",
+            "presentation-tests: pnpm exec jest --ci tests/presentation"
+          ]
+        }
+      ]
+    },
+    "TASK-003": {
+      "status": "in_progress",
+      "depends_on": [
+        "TASK-002"
+      ],
+      "definition": "93bab1e234073ddf13f4deff877b377da7dc070885d2229bcd4aa48952e6f7a9",
+      "checks": [
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+          "timeout": 1800
+        }
+      ],
+      "touches": [
+        "src/presentation/components/ColorSwatch.tsx",
+        "src/presentation/components/index.ts",
+        "src/presentation/theme/tokens.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "tests/presentation/frame-strip.test.tsx",
+        "design.config.cjs",
+        "design-cases.cjs",
+        "tests/design/design.fixtures.tsx",
+        "docs/design-contract.md"
+      ],
+      "kind": "ui",
       "note": "",
-      "updated_at": "2026-11-27T02:10:35+00:00"
+      "updated_at": "2026-11-27T03:20:34+00:00"
     }
   },
   "retired_tasks": {},

@@ -2,7 +2,7 @@
   "version": 3,
   "prd": {
     "path": "../prd/frame-strip.md",
-    "sha256": "f0f9bd19d5993ab03b6af1120538d083485d34870b6aae5ffef1a9390a27e2a6",
+    "sha256": "3c72e5e142eeddf1ea668c7ff1cec79fb8fef8921638d3ea481c89e197498817",
     "id_prefixes": [
       "REQ",
       "AC"
@@ -26,6 +26,12 @@
         "AC-006",
         "AC-007",
         "AC-008"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "acceptance_criteria": [
+        "AC-009"
       ]
     }
   ],
@@ -119,8 +125,7 @@
         "테스트가 고치기 전 실패"
       ],
       "verification": [
-        "도메인·인프라·화면 테스트",
-        "pnpm verify"
+        "도메인·인프라·화면 테스트"
       ],
       "checks": [
         {
@@ -134,6 +139,50 @@
           "require_output": "Tests:\\s+[1-9]\\d* passed",
           "timeout": 900
         },
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "와이드 조작 한 줄 배치와 원형 배경 버튼",
+      "kind": "ui",
+      "grade": "C",
+      "requirements": [
+        "REQ-003"
+      ],
+      "acceptance_criteria": [
+        "AC-009"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "touches": [
+        "src/presentation/components/ColorSwatch.tsx",
+        "src/presentation/components/index.ts",
+        "src/presentation/theme/tokens.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "tests/presentation/frame-strip.test.tsx",
+        "design.config.cjs",
+        "design-cases.cjs",
+        "tests/design/design.fixtures.tsx",
+        "docs/design-contract.md"
+      ],
+      "completion_criteria": [
+        "원형 W·B 버튼 컴포넌트(44pt, radio, 선택 테두리)",
+        "와이드 위치 눈금과 한 줄",
+        "기존 ChoiceGroup 배경 제거",
+        "AC-007 화면 테스트를 새 버튼에 맞춤"
+      ],
+      "verification": [
+        "화면 테스트",
+        "pnpm verify"
+      ],
+      "checks": [
         {
           "label": "presentation-tests",
           "command": "pnpm exec jest --ci tests/presentation",
