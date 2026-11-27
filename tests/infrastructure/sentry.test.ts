@@ -1,12 +1,14 @@
 // Sentry 정리 함수·어댑터·초기화(TASK-005, AC-017~AC-019).
 // jest.mock은 babel-jest가 import보다 먼저 실행되도록 끌어올린다
-import { initSentry, sentryOptions } from '../../src/infrastructure/sentry/init';
+import { sentryOptions } from '../../src/infrastructure/sentry/init';
 import { scrubBreadcrumb, scrubEvent } from '../../src/infrastructure/sentry/scrub';
 import { SentryErrorReporter } from '../../src/infrastructure/sentry/sentry-reporter';
 
 const mockInit = jest.fn();
+const mockClose = jest.fn(() => Promise.resolve());
 jest.mock('@sentry/react-native', () => ({
   init: (o: unknown) => mockInit(o),
+  close: () => mockClose(),
   wrap: (c: unknown) => c,
   captureException: jest.fn(),
 }));
@@ -81,11 +83,58 @@ describe('초기화(AC-019)', () => {
     const ev = o.beforeSend!({ type: undefined, message: 'a@b.co' }, {});
     expect(ev).toMatchObject({ message: '[email]' });
   });
-  test('initSentry는 한 번만 init하고 같은 리포터를 돌려준다', () => {
-    const a = initSentry({ dsn: undefined, isDev: true });
-    const b = initSentry({ dsn: undefined, isDev: true });
-    expect(a).toBe(b);
+});
+
+describe('보고 켜고 끄기(crash-report-toggle AC-003, AC-004)', () => {
+  const env = { dsn: 'https://public@o1.ingest.sentry.io/1', isDev: false };
+  // 모듈 상태(켜짐·init 여부)가 테스트마다 새로 시작하게 모듈을 다시 불러온다
+  const fresh = () => {
+    mockInit.mockClear();
+    mockClose.mockClear();
+    let mod!: typeof import('../../src/infrastructure/sentry/init');
+    jest.isolateModules(() => {
+      mod = jest.requireActual('../../src/infrastructure/sentry/init');
+    });
+    return mod;
+  };
+
+  test('켠 뒤 끄면 beforeSend·beforeSendTransaction이 null, 다시 켜면 정리된 이벤트(AC-003)', () => {
+    const m = fresh();
+    m.setReporting(env, true);
+    const o = mockInit.mock.calls[0][0];
+    expect(o.beforeSend({ message: 'a@b.co' }, {})).toMatchObject({ message: '[email]' });
+    m.setReporting(env, false);
+    expect(o.beforeSend({ message: 'x' }, {})).toBeNull();
+    expect(o.beforeSendTransaction({ type: 'transaction' }, {})).toBeNull();
+    m.setReporting(env, true);
+    const again = mockInit.mock.calls[1][0];
+    expect(again.beforeSend({ message: 'a@b.co' }, {})).toMatchObject({ message: '[email]' });
+    expect(again.beforeSendTransaction({ type: 'transaction' }, {})).toMatchObject({ type: 'transaction' });
+  });
+
+  test('끄면 Sentry.close로 네이티브 SDK까지 닫고(세션·충돌·대기 보고 중단), 다시 켜면 새로 init한다(AC-003)', () => {
+    const m = fresh();
+    m.setReporting(env, true);
+    m.setReporting(env, false);
+    m.setReporting(env, false);
+    expect(mockClose).toHaveBeenCalledTimes(1);
+    m.setReporting(env, true);
+    expect(mockInit).toHaveBeenCalledTimes(2);
+  });
+
+  test('끔으로 시작하면 init하지 않고, 이후 켜면 그때 한 번만 부른다(AC-004)', () => {
+    const m = fresh();
+    m.setReporting(env, false);
+    expect(mockInit).not.toHaveBeenCalled();
+    expect(mockClose).not.toHaveBeenCalled();
+    m.setReporting(env, true);
+    m.setReporting(env, true);
     expect(mockInit).toHaveBeenCalledTimes(1);
+  });
+
+  test('DSN이 없으면 켜도 보내지 않는 채로 init한다(AC-019)', () => {
+    const m = fresh();
+    m.setReporting({ dsn: undefined, isDev: true }, true);
     expect(mockInit.mock.calls[0][0]).toMatchObject({ enabled: false, sendDefaultPii: false });
   });
 });

@@ -9,6 +9,7 @@ import type {
   PickResult,
   RenderRequest,
   Sharer,
+  ReportingPreferenceStore,
   ThemeStore,
 } from '../../src/application';
 
@@ -88,5 +89,22 @@ export class FakeThemeStore implements ThemeStore {
     if (this.failure.save) throw this.failure.save;
     this.saved.push(themeId);
     this.value = themeId;
+  }
+}
+
+export class FakeReportingStore implements ReportingPreferenceStore {
+  saved: boolean[] = [];
+  constructor(
+    private value: boolean | null = null,
+    private readonly failure: { load?: Error; save?: Error } = {},
+  ) {}
+  async load() {
+    if (this.failure.load) throw this.failure.load;
+    return this.value;
+  }
+  async save(enabled: boolean) {
+    if (this.failure.save) throw this.failure.save;
+    this.saved.push(enabled);
+    this.value = enabled;
   }
 }

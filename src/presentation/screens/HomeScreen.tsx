@@ -14,7 +14,7 @@ export type HomeScreenProps = {
   capture: () => Promise<PickOutcome>;
   onPicked: (photo: Photo) => void;
   onOpenSettings: () => void;
-  /** 테마 화면 열기(themes REQ-002) */
+  /** 설정(테마·오류 보고) 화면 열기(themes REQ-002, crash-report-toggle REQ-002) */
   onOpenThemes: () => void;
 };
 
@@ -40,7 +40,7 @@ export function HomeScreen({ pick, capture, onPicked, onOpenSettings, onOpenThem
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.topBar}>
-        <IconButton icon="paintpalette" label="테마" onPress={onOpenThemes} accessibilityHint="앱 색 테마를 고릅니다" />
+        <IconButton icon="gearshape" label="설정" onPress={onOpenThemes} accessibilityHint="테마와 오류 보고를 설정합니다" />
       </View>
       <View style={styles.hero}>
         <Text role="heading" style={styles.title}>
