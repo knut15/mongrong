@@ -10,6 +10,8 @@ import {
   captionPlacement,
   frameCaption,
   frameLayout,
+  stripCaption,
+  stripPlacement,
   matchesRecipe,
   toCameraInfo,
   type CameraInfo,
@@ -25,6 +27,7 @@ describe('frameLayout(AC-006)', () => {
       photo: { x: 0, y: 0, ...landscape },
       image: { x: 0, y: 0, ...landscape },
       caption: null,
+      band: null,
     });
   });
 
@@ -98,5 +101,47 @@ describe('설정의 프레임(REQ-003)', () => {
     expect(applied.frame).toBe('wide');
     expect(matchesRecipe(applied, recipe)).toBe(true);
     expect(matchesRecipe({ ...applied, frame: 'camera' }, recipe)).toBe(true);
+  });
+});
+
+describe('정보 띠(frame-strip AC-001~003)', () => {
+  const camera: CameraInfo = { make: 'Apple', model: 'iPhone 15 Pro', lens: null, focalLength: 6.8, focalLength35: 24, fNumber: 1.8, exposureTime: 1 / 120, iso: 64 };
+  const date = '2026:10:03 15:20:00';
+
+  test('모델·초점거리·날짜를 한 줄로(AC-001)', () => {
+    expect(stripCaption(camera, date)).toBe('iPhone 15 Pro · 24 mm  /  2026.10.03');
+  });
+  test('35mm 환산값이 없으면 실제 초점거리를 반올림한다', () => {
+    expect(stripCaption({ ...camera, focalLength35: null }, date)).toBe('iPhone 15 Pro · 7 mm  /  2026.10.03');
+  });
+  test('없는 항목은 빼고 구분자도 함께 뺀다(AC-002)', () => {
+    expect(stripCaption({ ...camera, focalLength35: null, focalLength: null }, null)).toBe('iPhone 15 Pro');
+    expect(stripCaption(null, date)).toBe('2026.10.03');
+    expect(stripCaption({ ...camera, model: null, make: null }, date)).toBe('24 mm  /  2026.10.03');
+    expect(stripCaption(null, null)).toBeNull();
+  });
+  test.each([
+    ['가로', landscape],
+    ['세로', portrait],
+  ])('배치(%s): 결과 크기·사진 자리는 원본과 같고 띠는 사진 아래쪽 안(AC-003)', (_, size) => {
+    const l = frameLayout('strip', size);
+    expect(l.size).toEqual(size);
+    expect(l.photo).toEqual({ x: 0, y: 0, ...size });
+    expect(l.image).toEqual(l.photo);
+    expect(l.caption).toBeNull();
+    const band = l.band!;
+    expect(band.x).toBe(0);
+    expect(band.width).toBe(size.width);
+    expect(band.y + band.height).toBe(size.height);
+    expect(band.height).toBeGreaterThan(0);
+    expect(band.height).toBeLessThan(size.height / 2);
+    const p = stripPlacement(band);
+    expect(p.lineY).toBeGreaterThan(band.y);
+    expect(p.textBaseline).toBeGreaterThan(p.lineY);
+    expect(p.textBaseline).toBeLessThanOrEqual(band.y + band.height);
+    expect(p.right - p.left).toBeGreaterThan(0);
+  });
+  test('다른 프레임에는 띠가 없다', () => {
+    for (const f of ['none', 'camera', 'wide'] as const) expect(frameLayout(f, landscape).band).toBeNull();
   });
 });

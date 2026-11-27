@@ -3,9 +3,9 @@
 import { modelName, settingsLine, type CameraInfo } from './camera';
 import type { Size } from './export-size';
 
-export type FrameStyle = 'none' | 'camera' | 'wide';
+export type FrameStyle = 'none' | 'camera' | 'wide' | 'strip';
 
-export const FRAME_STYLES: readonly FrameStyle[] = ['none', 'camera', 'wide'];
+export const FRAME_STYLES: readonly FrameStyle[] = ['none', 'camera', 'wide', 'strip'];
 
 export type Box = { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
 
@@ -18,6 +18,8 @@ export type FrameLayout = {
   readonly image: Box;
   /** 카메라 프레임의 글자 자리(아래 여백). 그 밖의 프레임은 null */
   readonly caption: Box | null;
+  /** 정보 띠 프레임의 띠 자리(사진 아래쪽 안). 그 밖의 프레임은 null */
+  readonly band: Box | null;
 };
 
 /** 카메라 프레임: 둘레 여백과 아래 여백(사진 폭 대비) */
@@ -26,6 +28,12 @@ export const CAMERA_BOTTOM = 0.13;
 /** 와이드 프레임: 16:9로 자르고 위아래 여백(사진 폭 대비) */
 export const WIDE_ASPECT = 16 / 9;
 export const WIDE_BAR = 0.22;
+/** 정보 띠 프레임: 띠 높이(사진의 짧은 변 대비). 선·글자·여백은 띠 높이 대비 */
+export const STRIP_BAND = 0.16;
+const STRIP_LINE_AT = 0.55;
+const STRIP_TEXT_SIZE = 0.15;
+const STRIP_TEXT_BASELINE = 0.8;
+const STRIP_MARGIN = 0.3125;
 
 /** offset(−100..100): 남는 길이 안에서 보이는 부분의 위치. −100이면 원본의 위·왼쪽 끝이 보인다 */
 function cover(source: Size, box: Box, offset: number): Box {
@@ -43,16 +51,21 @@ export function frameLayout(frame: FrameStyle, photo: Size, wideOffset = 0): Fra
     const m = Math.round(w * CAMERA_MARGIN);
     const bottom = Math.round(w * CAMERA_BOTTOM);
     const rect = { x: m, y: m, width: w, height: h };
-    return { size: { width: w + m * 2, height: h + m + bottom }, photo: rect, image: rect, caption: { x: 0, y: m + h, width: w + m * 2, height: bottom } };
+    return { size: { width: w + m * 2, height: h + m + bottom }, photo: rect, image: rect, caption: { x: 0, y: m + h, width: w + m * 2, height: bottom }, band: null };
   }
   if (frame === 'wide') {
     const ph = Math.round(w / WIDE_ASPECT);
     const bar = Math.round(w * WIDE_BAR);
     const rect = { x: 0, y: bar, width: w, height: ph };
-    return { size: { width: w, height: ph + bar * 2 }, photo: rect, image: cover(photo, rect, wideOffset), caption: null };
+    return { size: { width: w, height: ph + bar * 2 }, photo: rect, image: cover(photo, rect, wideOffset), caption: null, band: null };
   }
   const rect = { x: 0, y: 0, width: w, height: h };
-  return { size: photo, photo: rect, image: rect, caption: null };
+  if (frame === 'strip') {
+    // 짧은 변 기준: 가로 사진에서 띠가 사진 높이를 많이 먹지 않게 한다
+    const bandHeight = Math.round(Math.min(w, h) * STRIP_BAND);
+    return { size: photo, photo: rect, image: rect, caption: null, band: { x: 0, y: h - bandHeight, width: w, height: bandHeight } };
+  }
+  return { size: photo, photo: rect, image: rect, caption: null, band: null };
 }
 
 /** 와이드 프레임에서 사진을 옮길 수 있는 방향과 길이(photo 크기 단위). 옮길 곳이 없으면 null(toy-macro-lens-wide REQ-001) */
@@ -103,4 +116,30 @@ export function captionPlacement(box: Box, hasDetail: boolean): CaptionPlacement
   return hasDetail
     ? { titleSize, titleBaseline: box.y + box.height * 0.46, detailSize, detailBaseline: box.y + box.height * 0.72 }
     : { titleSize, titleBaseline: box.y + box.height * 0.57, detailSize, detailBaseline: box.y + box.height * 0.57 };
+}
+
+/**
+ * 정보 띠 글자(frame-strip REQ-001): "모델 · 24 mm  /  2026.10.03". 초점거리는 35mm 환산값 우선.
+ * 없는 항목은 구분자와 함께 빼고, 모두 없으면 null(띠를 그리지 않는다)
+ */
+export function stripCaption(camera: CameraInfo | null, exifDate: string | null): string | null {
+  const focal = camera ? (camera.focalLength35 ?? camera.focalLength) : null;
+  const lens = [camera ? modelName(camera) : null, focal ? `${Math.round(focal)} mm` : null].filter(Boolean).join(' · ');
+  const date = exifDate?.match(/^(\d{4}):(\d{2}):(\d{2})/);
+  const parts = [lens, date ? `${date[1]}.${date[2]}.${date[3]}` : ''].filter(Boolean);
+  return parts.length ? parts.join('  /  ') : null;
+}
+
+export type StripPlacement = { readonly lineY: number; readonly left: number; readonly right: number; readonly textSize: number; readonly textBaseline: number };
+
+/** 띠 안의 가는 선 높이와 좌우 끝, 글자 크기와 기준선 */
+export function stripPlacement(band: Box): StripPlacement {
+  const margin = band.height * STRIP_MARGIN;
+  return {
+    lineY: band.y + band.height * STRIP_LINE_AT,
+    left: band.x + margin,
+    right: band.x + band.width - margin,
+    textSize: band.height * STRIP_TEXT_SIZE,
+    textBaseline: band.y + band.height * STRIP_TEXT_BASELINE,
+  };
 }

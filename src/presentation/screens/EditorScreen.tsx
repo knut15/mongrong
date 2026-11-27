@@ -90,6 +90,7 @@ const FRAMES: { key: FrameStyle; label: string }[] = [
   { key: 'none', label: '없음' },
   { key: 'camera', label: '카메라' },
   { key: 'wide', label: '와이드' },
+  { key: 'strip', label: '정보 띠' },
 ];
 
 /** ND 단계(toy-macro-lens-wide REQ-004). key는 어둡게 하는 스톱 수 */

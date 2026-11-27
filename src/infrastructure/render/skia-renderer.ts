@@ -16,10 +16,10 @@ import {
 import { File, Paths } from 'expo-file-system';
 
 import type { PhotoRenderer, RenderRequest } from '../../application';
-import { EXPORT_JPEG_QUALITY, ORIGINAL_SETTINGS, blurShare, captionPlacement, frameCaption, frameLayout, previewSize, type EditSettings, type FrameCaption, type FrameLayout } from '../../domain';
+import { EXPORT_JPEG_QUALITY, ORIGINAL_SETTINGS, blurShare, captionPlacement, frameCaption, frameLayout, previewSize, stripCaption, stripPlacement, type EditSettings, type FrameCaption, type FrameLayout } from '../../domain';
 import { STAMP_COLOR, dateStampRects } from './date-stamp-geometry';
 import { filmShaderSource } from './film-shader';
-import { FRAME_FONT_FAMILY, FRAME_INK, FRAME_INK_MUTED, FRAME_PAPER, FRAME_WEIGHT } from './frame-style';
+import { FRAME_FONT_FAMILY, FRAME_INK, FRAME_INK_MUTED, FRAME_PAPER, FRAME_WEIGHT, STRIP_FONT_FAMILY, STRIP_INK, STRIP_LINE_ALPHA, STRIP_SHADE_ALPHA } from './frame-style';
 import { filmUniforms, flattenUniforms, type Rect } from './uniforms';
 
 // 미리보기와 저장이 같은 drawFilm으로 그린다. 그래서 화면에서 본 결과와 저장 결과가 같다.
@@ -76,6 +76,8 @@ export type FramedDrawing = Omit<FilmDrawing, 'rect' | 'imageRect'> & {
   /** 결과 안에서 프레임 전체의 왼쪽 위 */
   readonly origin: { readonly x: number; readonly y: number };
   readonly caption: FrameCaption | null;
+  /** 정보 띠 글자. layout.band가 있고 글자가 있을 때만 띠를 그린다 */
+  readonly stripText?: string | null;
   /** 와이드 위치를 끄는 동안의 안내선 색. 잘려 나갈 부분을 옅게 보여 주고 남는 자리에 테두리를 그린다. 저장에는 쓰지 않는다 */
   readonly cropGuide?: string | null;
 };
@@ -112,6 +114,22 @@ export function drawFramed(canvas: SkCanvas, d: FramedDrawing): void {
     canvas.drawRect(Skia.XYWHRect(photo.x, photo.y, photo.width, photo.height), line);
   }
   if (layout.caption && d.caption) drawCaption(canvas, shift(layout.caption, origin), d.caption);
+  if (layout.band && d.stripText) drawStrip(canvas, shift(layout.band, origin), d.stripText);
+}
+
+/** 정보 띠: 투명에서 검정으로 짙어지는 그라데이션 → 가는 흰 선 → 오른쪽 정렬 고정폭 글자 */
+function drawStrip(canvas: SkCanvas, band: Rect, text: string): void {
+  const place = stripPlacement(band);
+  const shade = Skia.Paint();
+  shade.setShader(Skia.Shader.MakeLinearGradient({ x: 0, y: band.y }, { x: 0, y: band.y + band.height }, [Skia.Color('rgba(0,0,0,0)'), Skia.Color(`rgba(0,0,0,${STRIP_SHADE_ALPHA})`)], null, TileMode.Clamp));
+  canvas.drawRect(Skia.XYWHRect(band.x, band.y, band.width, band.height), shade);
+  const line = Skia.Paint();
+  line.setColor(Skia.Color(`rgba(255,255,255,${STRIP_LINE_ALPHA})`));
+  canvas.drawRect(Skia.XYWHRect(place.left, place.lineY, place.right - place.left, Math.max(1, band.height * 0.01)), line);
+  const font = matchFont({ fontFamily: STRIP_FONT_FAMILY, fontSize: place.textSize });
+  const ink = Skia.Paint();
+  ink.setColor(Skia.Color(STRIP_INK));
+  canvas.drawText(text, place.right - advance(font, text), place.textBaseline, ink, font);
 }
 
 /** 글자가 차지하는 폭(advance). measureText는 글자 모양의 경계만 재서 끝의 띄어쓰기를 빼므로 쓰지 않는다 */
@@ -140,10 +158,10 @@ function drawCaption(canvas: SkCanvas, box: Rect, caption: FrameCaption): void {
   }
 }
 
-/** 사진의 프레임 배치와 글자. 카메라 프레임이 아니면 글자는 null */
+/** 사진의 프레임 배치와 글자. 카메라 프레임이 아니면 caption, 정보 띠가 아니면 stripText는 null */
 export function framePlan(settings: EditSettings, photo: { camera: Parameters<typeof frameCaption>[0]; exifDate: string | null }, size: { width: number; height: number }) {
   const layout = frameLayout(settings.frame, size, settings.wideOffset);
-  return { layout, caption: layout.caption ? frameCaption(photo.camera, photo.exifDate) : null };
+  return { layout, caption: layout.caption ? frameCaption(photo.camera, photo.exifDate) : null, stripText: layout.band ? stripCaption(photo.camera, photo.exifDate) : null };
 }
 
 /**
@@ -206,7 +224,7 @@ export function makeBlurred(image: SkImage, share: number): SkImage | null {
 export class SkiaPhotoRenderer implements PhotoRenderer {
   async render(request: RenderRequest): Promise<{ uri: string }> {
     // request.size는 사진 부분 크기다. 프레임이 있으면 결과는 그보다 크다(edit-info-frames REQ-006)
-    const { layout, caption } = framePlan(request.settings, request.photo, request.size);
+    const { layout, caption, stripText } = framePlan(request.settings, request.photo, request.size);
     const { width, height } = layout.size;
     const image = await loadImage(request.photo.uri);
     const surface = Skia.Surface.MakeOffscreen(width, height) ?? Skia.Surface.Make(width, height);
@@ -220,6 +238,7 @@ export class SkiaPhotoRenderer implements PhotoRenderer {
       layout,
       origin: { x: 0, y: 0 },
       caption,
+      stripText,
     });
     surface.flush();
     const bytes = surface.makeImageSnapshot().encodeToBytes(ImageFormat.JPEG, EXPORT_JPEG_QUALITY);
