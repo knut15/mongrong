@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "free-v1.tasks.json",
+    "sha256": "a7467c1e561fa898b14f8e6d4f3f254636b214a6067865436fcc16bbd3f74db0"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/free-v1.execution.json",
+      "docs/plans/free-v1.execution.json.tmp",
+      "docs/plans/free-v1.execution.logs",
+      "docs/plans/free-v1.tasks.json",
+      "docs/plans/free-v1.execution.md",
+      "docs/plans/free-v1.review.md",
+      "docs/plans/free-v1.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "in_progress",
+      "depends_on": [],
+      "definition": "752f54937f52308a53e16e833fb5d32e9da594fc6d83485b80ef8ff7f8f37a18",
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+          "timeout": 1800
+        }
+      ],
+      "touches": [
+        "src/domain/edition.ts",
+        "src/domain/index.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "src/app/edit.tsx",
+        "tests/presentation/free-v1.test.tsx",
+        "tests/presentation/screens.test.tsx",
+        "tests/presentation/frame-strip.test.tsx",
+        "tests/presentation/toy-macro-lens-wide.test.tsx",
+        "tests/presentation/tab-polish.test.tsx",
+        "tests/design/design.fixtures.tsx"
+      ],
+      "kind": "state",
+      "note": "",
+      "updated_at": "2026-11-27T05:11:55+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": []
+}
