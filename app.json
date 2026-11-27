@@ -8,7 +8,6 @@
     "scheme": "mongrong",
     "userInterfaceStyle": "dark",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "kr.curvez.mongrong",
       "config": {
         "usesNonExemptEncryption": false
@@ -74,9 +73,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#111111",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#111111"
         }
       ],
       [
