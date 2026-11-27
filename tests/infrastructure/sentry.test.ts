@@ -5,8 +5,10 @@ import { scrubBreadcrumb, scrubEvent } from '../../src/infrastructure/sentry/scr
 import { SentryErrorReporter } from '../../src/infrastructure/sentry/sentry-reporter';
 
 const mockInit = jest.fn();
+const mockClose = jest.fn(() => Promise.resolve());
 jest.mock('@sentry/react-native', () => ({
   init: (o: unknown) => mockInit(o),
+  close: () => mockClose(),
   wrap: (c: unknown) => c,
   captureException: jest.fn(),
 }));
@@ -88,6 +90,7 @@ describe('보고 켜고 끄기(crash-report-toggle AC-003, AC-004)', () => {
   // 모듈 상태(켜짐·init 여부)가 테스트마다 새로 시작하게 모듈을 다시 불러온다
   const fresh = () => {
     mockInit.mockClear();
+    mockClose.mockClear();
     let mod!: typeof import('../../src/infrastructure/sentry/init');
     jest.isolateModules(() => {
       mod = jest.requireActual('../../src/infrastructure/sentry/init');
@@ -104,14 +107,26 @@ describe('보고 켜고 끄기(crash-report-toggle AC-003, AC-004)', () => {
     expect(o.beforeSend({ message: 'x' }, {})).toBeNull();
     expect(o.beforeSendTransaction({ type: 'transaction' }, {})).toBeNull();
     m.setReporting(env, true);
-    expect(o.beforeSend({ message: 'a@b.co' }, {})).toMatchObject({ message: '[email]' });
-    expect(mockInit).toHaveBeenCalledTimes(1);
+    const again = mockInit.mock.calls[1][0];
+    expect(again.beforeSend({ message: 'a@b.co' }, {})).toMatchObject({ message: '[email]' });
+    expect(again.beforeSendTransaction({ type: 'transaction' }, {})).toMatchObject({ type: 'transaction' });
+  });
+
+  test('끄면 Sentry.close로 네이티브 SDK까지 닫고(세션·충돌·대기 보고 중단), 다시 켜면 새로 init한다(AC-003)', () => {
+    const m = fresh();
+    m.setReporting(env, true);
+    m.setReporting(env, false);
+    m.setReporting(env, false);
+    expect(mockClose).toHaveBeenCalledTimes(1);
+    m.setReporting(env, true);
+    expect(mockInit).toHaveBeenCalledTimes(2);
   });
 
   test('끔으로 시작하면 init하지 않고, 이후 켜면 그때 한 번만 부른다(AC-004)', () => {
     const m = fresh();
     m.setReporting(env, false);
     expect(mockInit).not.toHaveBeenCalled();
+    expect(mockClose).not.toHaveBeenCalled();
     m.setReporting(env, true);
     m.setReporting(env, true);
     expect(mockInit).toHaveBeenCalledTimes(1);

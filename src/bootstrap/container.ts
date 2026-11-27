@@ -1,4 +1,4 @@
-import { capturePhoto, createPhotoExporter, loadReportingEnabled, loadThemeId, pickPhoto, saveReportingEnabled, saveThemeId, type Clock, type Photo } from '../application';
+import { capturePhoto, createPhotoExporter, loadReportingEnabled, loadThemeId, pickPhoto, saveReportingEnabled, saveThemeId, type Clock, type ErrorContext, type Photo } from '../application';
 import { BundledAtlas, ExpoPhotoLibrary, ExpoPhotoPicker, ExpoSharer, FileReportingStore, FileThemeStore, SkiaPhotoRenderer, sentryReporter, setReporting } from '../infrastructure';
 
 // 구현 조립(composition root). 화면 경로 파일(src/app)만 이 파일을 쓴다.
@@ -28,8 +28,11 @@ export const container = {
   reporting: {
     /** 저장된 선택을 읽어 적용하고 돌려준다 */
     load: async () => {
-      const on = await loadReportingEnabled({ store: reportingStore, reporter });
+      // 읽기 실패는 Sentry를 시작한 뒤에 보고한다(init 전 보고는 SDK가 버린다)
+      const failures: [unknown, ErrorContext][] = [];
+      const on = await loadReportingEnabled({ store: reportingStore, reporter: { report: (e, c) => failures.push([e, c]) } });
       setReporting(sentryEnv, on);
+      for (const [e, c] of failures) reporter.report(e, c);
       return on;
     },
     /** 즉시 적용하고 저장한다. 저장에 실패하면 false */

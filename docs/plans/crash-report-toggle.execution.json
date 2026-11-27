@@ -37,7 +37,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-27T05:01:13+00:00",
+      "updated_at": "2026-11-27T05:07:40+00:00",
       "touches": [
         "src/application/ports.ts",
         "src/application/reporting-preference.ts",
@@ -55,7 +55,7 @@
       "kind": "state"
     },
     "TASK-002": {
-      "status": "pending",
+      "status": "verified",
       "depends_on": [
         "TASK-001"
       ],
@@ -75,7 +75,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-27T04:57:55+00:00",
+      "updated_at": "2026-11-27T05:10:11+00:00",
       "touches": [
         "src/presentation/screens/ThemeScreen.tsx",
         "src/presentation/screens/HomeScreen.tsx",
@@ -90,43 +90,89 @@
   "retired_tasks": {},
   "evidence": [
     {
-      "id": 1,
+      "id": 5,
       "task": "TASK-001",
       "label": "application-tests",
       "command": "pnpm exec jest --ci tests/application",
       "cwd": ".",
-      "started_at": "2026-11-27T05:01:07+00:00",
-      "finished_at": "2026-11-27T05:01:09+00:00",
+      "started_at": "2026-11-27T05:07:35+00:00",
+      "finished_at": "2026-11-27T05:07:36+00:00",
       "exit_code": 0,
       "timed_out": false,
       "require_output": "Tests:\\s+[1-9]\\d* passed",
       "passed": true,
       "result": "exit 0",
-      "log": "crash-report-toggle.execution.logs/0001-TASK-001.log",
-      "fingerprint": "git:d4fd346ca379be49bb68a9d14e861b414b4d5f64d24855b4dd9596b6e8fb1300",
+      "log": "crash-report-toggle.execution.logs/0005-TASK-001.log",
+      "fingerprint": "git:71068c04ee1adb85030ed15cca7bf78db6669b44a2a33db49742ed06204a7cfe",
       "task_definition": "4d0bc860136dee33f36d7d3e52aee59d26153e0e2ce9685b8c30e8b6c771570b",
       "check_policy": "dcbe6165366094c460d946699aba903252c845174830788fd19bf4e0e22eca2d",
-      "scope_fingerprint": "git:5424e089cb6a6e2bbf72780e0c99956bed80ad4f75093e243fa42f1c2b3742ce"
+      "scope_fingerprint": "git:6ef70286dc83243fd39dfee3026f37c8f7e16d7b595f4a4114aa7b1a6b7014f6",
+      "runs": 2,
+      "failed_runs": 0
     },
     {
-      "id": 2,
+      "id": 6,
       "task": "TASK-001",
       "label": "infra-tests",
       "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
       "cwd": ".",
-      "started_at": "2026-11-27T05:01:09+00:00",
-      "finished_at": "2026-11-27T05:01:13+00:00",
+      "started_at": "2026-11-27T05:07:36+00:00",
+      "finished_at": "2026-11-27T05:07:40+00:00",
       "exit_code": 0,
       "timed_out": false,
       "require_output": "Tests:\\s+[1-9]\\d* passed",
       "passed": true,
       "result": "exit 0",
-      "log": "crash-report-toggle.execution.logs/0002-TASK-001.log",
-      "fingerprint": "git:d4fd346ca379be49bb68a9d14e861b414b4d5f64d24855b4dd9596b6e8fb1300",
+      "log": "crash-report-toggle.execution.logs/0006-TASK-001.log",
+      "fingerprint": "git:71068c04ee1adb85030ed15cca7bf78db6669b44a2a33db49742ed06204a7cfe",
       "task_definition": "4d0bc860136dee33f36d7d3e52aee59d26153e0e2ce9685b8c30e8b6c771570b",
       "check_policy": "dcbe6165366094c460d946699aba903252c845174830788fd19bf4e0e22eca2d",
-      "scope_fingerprint": "git:5424e089cb6a6e2bbf72780e0c99956bed80ad4f75093e243fa42f1c2b3742ce"
+      "scope_fingerprint": "git:6ef70286dc83243fd39dfee3026f37c8f7e16d7b595f4a4114aa7b1a6b7014f6",
+      "runs": 2,
+      "failed_runs": 0
+    },
+    {
+      "id": 7,
+      "task": "TASK-002",
+      "label": "presentation-tests",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": ".",
+      "started_at": "2026-11-27T05:07:44+00:00",
+      "finished_at": "2026-11-27T05:07:48+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "crash-report-toggle.execution.logs/0007-TASK-002.log",
+      "fingerprint": "git:71068c04ee1adb85030ed15cca7bf78db6669b44a2a33db49742ed06204a7cfe",
+      "task_definition": "befc00aedd68d0f01be786719ddf09399e925a99556bed3b83ac0f6f65ec7c3a",
+      "check_policy": "38c228e0b6122fab4869d040c20c78fc7254d44d6e5681b4e1e23ef9e8dbf9ce",
+      "scope_fingerprint": "git:99c13aa841417bfbdd0faaadb813ce24b479ceffb87958c1d6eb6aa1ead8c6f0",
+      "runs": 2,
+      "failed_runs": 0
+    },
+    {
+      "id": 8,
+      "task": "TASK-002",
+      "label": "verify",
+      "command": "pnpm verify",
+      "cwd": ".",
+      "started_at": "2026-11-27T05:07:48+00:00",
+      "finished_at": "2026-11-27T05:10:11+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+      "passed": true,
+      "result": "exit 0",
+      "log": "crash-report-toggle.execution.logs/0008-TASK-002.log",
+      "fingerprint": "git:71068c04ee1adb85030ed15cca7bf78db6669b44a2a33db49742ed06204a7cfe",
+      "task_definition": "befc00aedd68d0f01be786719ddf09399e925a99556bed3b83ac0f6f65ec7c3a",
+      "check_policy": "38c228e0b6122fab4869d040c20c78fc7254d44d6e5681b4e1e23ef9e8dbf9ce",
+      "scope_fingerprint": "git:99c13aa841417bfbdd0faaadb813ce24b479ceffb87958c1d6eb6aa1ead8c6f0",
+      "runs": 2,
+      "failed_runs": 0
     }
   ],
-  "evidence_seq": 2
+  "evidence_seq": 8
 }

@@ -28,14 +28,18 @@ export function sentryOptions(env: SentryEnv): Sentry.ReactNativeOptions {
 // init 전에 보고하면 SDK가 버린다
 export const sentryReporter: ErrorReporter = new SentryErrorReporter(Sentry);
 
-let started = false;
+let running = false;
 
-/** 선택을 적용한다. 켜짐인데 아직 시작하지 않았으면 그때 한 번 Sentry.init, 끔으로 시작하면 init하지 않는다 */
+/** 선택을 적용한다. 켜면 Sentry가 꺼져 있을 때 init, 끄면 close로 네이티브 SDK까지 닫는다.
+ *  beforeSend만으로는 세션·네이티브 충돌·대기 중 보고·SDK 내부 오류가 걸러지지 않는다 */
 export function setReporting(env: SentryEnv, on: boolean): void {
   enabled = on;
-  if (on && !started) {
-    started = true;
+  if (on && !running) {
+    running = true;
     Sentry.init(sentryOptions(env));
+  } else if (!on && running) {
+    running = false;
+    void Sentry.close();
   }
 }
 
