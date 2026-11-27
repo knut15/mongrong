@@ -639,7 +639,7 @@ test('편집 화면에서도 테마 버튼으로 테마 화면을 연다(themes:
   await render(
     <EditorScreen photo={photo} pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'cancelled' })} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={FakePreview} onOpenSettings={jest.fn()} onOpenThemes={onOpenThemes} />,
   );
-  await fireEvent.press(screen.getByRole('button', { name: '테마' }));
+  await fireEvent.press(screen.getByRole('button', { name: '설정' }));
   expect(onOpenThemes).toHaveBeenCalledTimes(1);
 });
 
