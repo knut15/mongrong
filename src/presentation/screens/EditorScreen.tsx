@@ -448,7 +448,7 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
           <IconButton icon="camera" label="촬영" onPress={() => repick('camera')} disabled={running !== null} accessibilityHint="찍은 사진으로 바꿉니다" />
         </View>
         <View style={styles.sourceButtons}>
-          {onOpenThemes ? <IconButton icon="paintpalette" label="테마" onPress={onOpenThemes} accessibilityHint="앱 색 테마를 고릅니다" /> : null}
+          {onOpenThemes ? <IconButton icon="gearshape" label="설정" onPress={onOpenThemes} accessibilityHint="테마와 오류 보고를 설정합니다" /> : null}
         </View>
       </View>
       <View testID="photo-area" style={styles.preview} onLayout={(e) => setPageSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
