@@ -5,14 +5,14 @@ import { container } from '../bootstrap/container';
 import { wrapWithSentry } from '../infrastructure';
 import { ThemeProvider, themeById, type Theme } from '../presentation';
 
-// container를 먼저 불러 Sentry를 켠다(initSentry는 한 번만 실행된다). DSN이 없으면 꺼진 채로 동작한다(AC-019).
+// 저장된 오류 보고 선택을 읽어 적용한 뒤 그린다(켜짐이면 이때 Sentry 시작). DSN이 없으면 꺼진 채로 동작한다(AC-019).
 
 function RootLayout() {
-  // 저장된 테마를 읽을 때까지(파일 하나) 아무것도 그리지 않는다: 기본 색이 잠깐 보였다가 바뀌지 않게(themes REQ-003)
+  // 저장된 테마와 오류 보고 선택을 읽을 때까지(파일 둘) 아무것도 그리지 않는다: 기본 색이 잠깐 보였다가 바뀌지 않게(themes REQ-003)
   const [theme, setTheme] = useState<Theme | null>(null);
   useEffect(() => {
     let alive = true;
-    void container.loadTheme().then((id) => {
+    void Promise.all([container.loadTheme(), container.reporting.load()]).then(([id]) => {
       if (alive) setTheme(themeById(id));
     });
     return () => {

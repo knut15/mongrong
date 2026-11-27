@@ -1,5 +1,5 @@
-import { capturePhoto, createPhotoExporter, loadThemeId, pickPhoto, saveThemeId, type Clock, type Photo } from '../application';
-import { BundledAtlas, ExpoPhotoLibrary, ExpoPhotoPicker, ExpoSharer, FileThemeStore, SkiaPhotoRenderer, initSentry } from '../infrastructure';
+import { capturePhoto, createPhotoExporter, loadReportingEnabled, loadThemeId, pickPhoto, saveReportingEnabled, saveThemeId, type Clock, type Photo } from '../application';
+import { BundledAtlas, ExpoPhotoLibrary, ExpoPhotoPicker, ExpoSharer, FileReportingStore, FileThemeStore, SkiaPhotoRenderer, sentryReporter, setReporting } from '../infrastructure';
 
 // 구현 조립(composition root). 화면 경로 파일(src/app)만 이 파일을 쓴다.
 
@@ -10,9 +10,12 @@ const systemClock: Clock = {
   },
 };
 
-const reporter = initSentry({ dsn: process.env.EXPO_PUBLIC_SENTRY_DSN, isDev: __DEV__ });
+// Sentry는 모듈을 불러올 때 시작하지 않는다: 저장된 선택을 읽은 뒤 reporting.load가 시작한다
+const sentryEnv = { dsn: process.env.EXPO_PUBLIC_SENTRY_DSN, isDev: __DEV__ };
+const reporter = sentryReporter;
 const picker = new ExpoPhotoPicker();
 const themeStore = new FileThemeStore();
+const reportingStore = new FileReportingStore();
 
 export const container = {
   clock: systemClock,
@@ -22,6 +25,19 @@ export const container = {
   capture: () => capturePhoto({ picker, reporter }),
   loadTheme: () => loadThemeId({ store: themeStore, reporter }),
   saveTheme: (themeId: string) => saveThemeId({ store: themeStore, reporter }, themeId),
+  reporting: {
+    /** 저장된 선택을 읽어 적용하고 돌려준다 */
+    load: async () => {
+      const on = await loadReportingEnabled({ store: reportingStore, reporter });
+      setReporting(sentryEnv, on);
+      return on;
+    },
+    /** 즉시 적용하고 저장한다. 저장에 실패하면 false */
+    set: (on: boolean) => {
+      setReporting(sentryEnv, on);
+      return saveReportingEnabled({ store: reportingStore, reporter }, on);
+    },
+  },
   exporter: createPhotoExporter({
     renderer: new SkiaPhotoRenderer(),
     library: new ExpoPhotoLibrary(),

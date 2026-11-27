@@ -5,9 +5,12 @@ import { scrubBreadcrumb, scrubEvent } from './scrub';
 import { SentryErrorReporter } from './sentry-reporter';
 
 // Sentry 초기화(REQ-009, AC-019). DSN은 EXPO_PUBLIC_SENTRY_DSN에서만 읽고, 없으면 보고를 끈다.
-// bootstrap(src/app/_layout.tsx)이 앱 시작 때 한 번 부른다.
+// 저장된 선택을 읽은 뒤 bootstrap(src/app/_layout.tsx)이 setReporting으로 켜고 끈다(crash-report-toggle).
 
 export type SentryEnv = { dsn: string | undefined; isDev: boolean };
+
+// 보고를 보낼지 여부. 끄면 beforeSend·beforeSendTransaction이 이벤트를 버린다
+let enabled = true;
 
 export function sentryOptions(env: SentryEnv): Sentry.ReactNativeOptions {
   const dsn = env.dsn?.trim() || undefined;
@@ -16,19 +19,24 @@ export function sentryOptions(env: SentryEnv): Sentry.ReactNativeOptions {
     enabled: dsn !== undefined,
     sendDefaultPii: false,
     tracesSampleRate: env.isDev ? 1.0 : 0.1,
-    beforeSend: (event) => scrubEvent(event),
+    beforeSend: (event) => (enabled ? scrubEvent(event) : null),
+    beforeSendTransaction: (event) => (enabled ? scrubEvent(event) : null),
     beforeBreadcrumb: (crumb) => scrubBreadcrumb(crumb),
   };
 }
 
-let reporter: ErrorReporter | null = null;
+// init 전에 보고하면 SDK가 버린다
+export const sentryReporter: ErrorReporter = new SentryErrorReporter(Sentry);
 
-export function initSentry(env: SentryEnv): ErrorReporter {
-  if (!reporter) {
+let started = false;
+
+/** 선택을 적용한다. 켜짐인데 아직 시작하지 않았으면 그때 한 번 Sentry.init, 끔으로 시작하면 init하지 않는다 */
+export function setReporting(env: SentryEnv, on: boolean): void {
+  enabled = on;
+  if (on && !started) {
+    started = true;
     Sentry.init(sentryOptions(env));
-    reporter = new SentryErrorReporter(Sentry);
   }
-  return reporter;
 }
 
 export const wrapWithSentry = Sentry.wrap;
