@@ -20,7 +20,7 @@
   },
   "tasks": {
     "TASK-001": {
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [],
       "definition": "4d0bc860136dee33f36d7d3e52aee59d26153e0e2ce9685b8c30e8b6c771570b",
       "checks": [
@@ -36,6 +36,8 @@
           "timeout": 900
         }
       ],
+      "note": "",
+      "updated_at": "2026-11-27T04:58:01+00:00",
       "touches": [
         "src/application/ports.ts",
         "src/application/reporting-preference.ts",
@@ -50,9 +52,7 @@
         "tests/infrastructure/sentry.test.ts",
         "tests/infrastructure/reporting-store.test.ts"
       ],
-      "kind": "state",
-      "note": "",
-      "updated_at": "2026-11-27T04:57:55+00:00"
+      "kind": "state"
     },
     "TASK-002": {
       "status": "pending",
@@ -74,6 +74,8 @@
           "timeout": 1800
         }
       ],
+      "note": "",
+      "updated_at": "2026-11-27T04:57:55+00:00",
       "touches": [
         "src/presentation/screens/ThemeScreen.tsx",
         "src/presentation/screens/HomeScreen.tsx",
@@ -82,9 +84,7 @@
         "design.config.cjs",
         "tests/design/design.fixtures.tsx"
       ],
-      "kind": "ui",
-      "note": "",
-      "updated_at": "2026-11-27T04:57:55+00:00"
+      "kind": "ui"
     }
   },
   "retired_tasks": {},

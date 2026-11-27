@@ -11,7 +11,7 @@
 ## 태스크
 
 ### TASK-001 — 선택 저장과 Sentry 적용
-- REQ/AC: REQ-001, AC-001~AC-004. 선행: 없음. 등급 C.
+- REQ/AC: REQ-001, AC-001, AC-002, AC-003, AC-004. 선행: 없음. 등급 C.
 - 대상: `src/application/ports.ts`, `src/application/reporting-preference.ts`, `src/application/index.ts`, `src/infrastructure/sentry/init.ts`, `src/infrastructure/device/reporting-store.ts`, `src/infrastructure/index.ts`, `src/bootstrap/container.ts`, `src/app/_layout.tsx`, 테스트 `tests/application/reporting-preference.test.ts`, `tests/application/fakes.ts`, `tests/infrastructure/sentry.test.ts`, `tests/infrastructure/reporting-store.test.ts`.
 - 절차: 실패하는 테스트 → 구현 → 검사.
 - 검증: checks `application-tests`, `infra-tests`.
