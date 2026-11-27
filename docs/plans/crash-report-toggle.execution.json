@@ -20,7 +20,7 @@
   },
   "tasks": {
     "TASK-001": {
-      "status": "in_progress",
+      "status": "verified",
       "depends_on": [],
       "definition": "4d0bc860136dee33f36d7d3e52aee59d26153e0e2ce9685b8c30e8b6c771570b",
       "checks": [
@@ -37,7 +37,7 @@
         }
       ],
       "note": "",
-      "updated_at": "2026-11-27T04:58:01+00:00",
+      "updated_at": "2026-11-27T05:01:13+00:00",
       "touches": [
         "src/application/ports.ts",
         "src/application/reporting-preference.ts",
@@ -88,5 +88,45 @@
     }
   },
   "retired_tasks": {},
-  "evidence": []
+  "evidence": [
+    {
+      "id": 1,
+      "task": "TASK-001",
+      "label": "application-tests",
+      "command": "pnpm exec jest --ci tests/application",
+      "cwd": ".",
+      "started_at": "2026-11-27T05:01:07+00:00",
+      "finished_at": "2026-11-27T05:01:09+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "crash-report-toggle.execution.logs/0001-TASK-001.log",
+      "fingerprint": "git:d4fd346ca379be49bb68a9d14e861b414b4d5f64d24855b4dd9596b6e8fb1300",
+      "task_definition": "4d0bc860136dee33f36d7d3e52aee59d26153e0e2ce9685b8c30e8b6c771570b",
+      "check_policy": "dcbe6165366094c460d946699aba903252c845174830788fd19bf4e0e22eca2d",
+      "scope_fingerprint": "git:5424e089cb6a6e2bbf72780e0c99956bed80ad4f75093e243fa42f1c2b3742ce"
+    },
+    {
+      "id": 2,
+      "task": "TASK-001",
+      "label": "infra-tests",
+      "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+      "cwd": ".",
+      "started_at": "2026-11-27T05:01:09+00:00",
+      "finished_at": "2026-11-27T05:01:13+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "crash-report-toggle.execution.logs/0002-TASK-001.log",
+      "fingerprint": "git:d4fd346ca379be49bb68a9d14e861b414b4d5f64d24855b4dd9596b6e8fb1300",
+      "task_definition": "4d0bc860136dee33f36d7d3e52aee59d26153e0e2ce9685b8c30e8b6c771570b",
+      "check_policy": "dcbe6165366094c460d946699aba903252c845174830788fd19bf4e0e22eca2d",
+      "scope_fingerprint": "git:5424e089cb6a6e2bbf72780e0c99956bed80ad4f75093e243fa42f1c2b3742ce"
+    }
+  ],
+  "evidence_seq": 2
 }
