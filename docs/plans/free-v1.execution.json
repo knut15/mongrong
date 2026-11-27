@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "free-v1.tasks.json",
+    "sha256": "a7467c1e561fa898b14f8e6d4f3f254636b214a6067865436fcc16bbd3f74db0"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/free-v1.execution.json",
+      "docs/plans/free-v1.execution.json.tmp",
+      "docs/plans/free-v1.execution.logs",
+      "docs/plans/free-v1.tasks.json",
+      "docs/plans/free-v1.execution.md",
+      "docs/plans/free-v1.review.md",
+      "docs/plans/free-v1.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "752f54937f52308a53e16e833fb5d32e9da594fc6d83485b80ef8ff7f8f37a18",
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+          "timeout": 1800
+        }
+      ],
+      "touches": [
+        "src/domain/edition.ts",
+        "src/domain/index.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "src/app/edit.tsx",
+        "tests/presentation/free-v1.test.tsx",
+        "tests/presentation/screens.test.tsx",
+        "tests/presentation/frame-strip.test.tsx",
+        "tests/presentation/toy-macro-lens-wide.test.tsx",
+        "tests/presentation/tab-polish.test.tsx",
+        "tests/design/design.fixtures.tsx"
+      ],
+      "kind": "state",
+      "note": "",
+      "updated_at": "2026-11-27T05:23:39+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 4,
+      "task": "TASK-001",
+      "label": "domain-tests",
+      "command": "pnpm exec jest --ci tests/domain",
+      "cwd": ".",
+      "started_at": "2026-11-27T05:21:13+00:00",
+      "finished_at": "2026-11-27T05:21:15+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "free-v1.execution.logs/0004-TASK-001.log",
+      "fingerprint": "git:db1e5cc9fc3314466fd43c671b354b0a29e88bb3e94e3230489b9a0b2ccccf5e",
+      "task_definition": "752f54937f52308a53e16e833fb5d32e9da594fc6d83485b80ef8ff7f8f37a18",
+      "check_policy": "32ca73cda5a7ec636a7c70395e4e522f6e0baaf53d7c0e158201628ffb2cfdae",
+      "scope_fingerprint": "git:ec11c0ebbefe473b6dac477d80f45998ab346fa93692be27fc938d2be957abf3",
+      "runs": 2,
+      "failed_runs": 0
+    },
+    {
+      "id": 5,
+      "task": "TASK-001",
+      "label": "presentation-tests",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": ".",
+      "started_at": "2026-11-27T05:21:15+00:00",
+      "finished_at": "2026-11-27T05:21:19+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "free-v1.execution.logs/0005-TASK-001.log",
+      "fingerprint": "git:db1e5cc9fc3314466fd43c671b354b0a29e88bb3e94e3230489b9a0b2ccccf5e",
+      "task_definition": "752f54937f52308a53e16e833fb5d32e9da594fc6d83485b80ef8ff7f8f37a18",
+      "check_policy": "32ca73cda5a7ec636a7c70395e4e522f6e0baaf53d7c0e158201628ffb2cfdae",
+      "scope_fingerprint": "git:ec11c0ebbefe473b6dac477d80f45998ab346fa93692be27fc938d2be957abf3",
+      "runs": 2,
+      "failed_runs": 0
+    },
+    {
+      "id": 6,
+      "task": "TASK-001",
+      "label": "verify",
+      "command": "pnpm verify",
+      "cwd": ".",
+      "started_at": "2026-11-27T05:21:19+00:00",
+      "finished_at": "2026-11-27T05:23:39+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+      "passed": true,
+      "result": "exit 0",
+      "log": "free-v1.execution.logs/0006-TASK-001.log",
+      "fingerprint": "git:db1e5cc9fc3314466fd43c671b354b0a29e88bb3e94e3230489b9a0b2ccccf5e",
+      "task_definition": "752f54937f52308a53e16e833fb5d32e9da594fc6d83485b80ef8ff7f8f37a18",
+      "check_policy": "32ca73cda5a7ec636a7c70395e4e522f6e0baaf53d7c0e158201628ffb2cfdae",
+      "scope_fingerprint": "git:ec11c0ebbefe473b6dac477d80f45998ab346fa93692be27fc938d2be957abf3",
+      "runs": 2,
+      "failed_runs": 0
+    }
+  ],
+  "evidence_seq": 6
+}

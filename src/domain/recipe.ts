@@ -115,7 +115,7 @@ const KEYS = Object.keys(DEFAULT_ADJUSTMENTS) as AdjustmentKey[];
 /** 레시피를 적용한 설정: 베이스 필터, 강도 100, 효과 3개 모두 끔(effects-off), [편집]에 레시피 값이 보이도록 델타 계산.
  *  레시피의 그레인 값은 사용자가 [이펙트]에서 그레인을 켜면 보인다.
  *  프레임·와이드 위치·접사·렌즈 필터는 레시피가 아니라 지금 고른 값(keep)을 유지한다(edit-info-frames REQ-003, toy-macro-lens-wide) */
-export type KeptSettings = Partial<Pick<EditSettings, 'frame' | 'wideOffset' | 'macro' | 'lens'>>;
+export type KeptSettings = Partial<Pick<EditSettings, 'frame' | 'wideOffset' | 'wideBackground' | 'macro' | 'lens'>>;
 export function applyRecipe(recipe: Recipe, keep: KeptSettings = {}): EditSettings {
   const params = findPreset(recipe.presetId).params;
   const adjust = { ...DEFAULT_ADJUSTMENTS };
@@ -124,6 +124,7 @@ export function applyRecipe(recipe: Recipe, keep: KeptSettings = {}): EditSettin
     adjust,
     frame: keep.frame ?? 'none',
     wideOffset: keep.wideOffset ?? 0,
+    wideBackground: keep.wideBackground ?? 'white',
     macro: keep.macro ?? DEFAULT_MACRO,
     lens: keep.lens ?? DEFAULT_LENS,
   };

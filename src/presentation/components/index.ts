@@ -15,3 +15,4 @@ export { ChoiceGroup, type ChoiceGroupProps } from './ChoiceGroup';
 export { FocusPad, FOCUS_PAD_REST_MS, type FocusPadProps } from './FocusPad';
 export { StepGauge, type StepGaugeProps } from './StepGauge';
 export { ShareButton, type ShareButtonProps } from './ShareButton';
+export { ColorSwatch, type ColorSwatchProps } from './ColorSwatch';

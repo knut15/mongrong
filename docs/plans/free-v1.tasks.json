@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "prd": { "path": "../prd/free-v1.md", "sha256": "aa81af6b0f0fca8c8cae6d859dcccb9817461335dabd1337291d2833427b55a2", "id_prefixes": ["REQ", "AC"], "out_of_scope": [] },
+  "requirements": [
+    { "id": "REQ-001", "acceptance_criteria": ["AC-001", "AC-002", "AC-003", "AC-004"] },
+    { "id": "REQ-002", "acceptance_criteria": ["AC-002", "AC-003"] }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "무료 구성과 프레임 이름",
+      "kind": "state",
+      "grade": "C",
+      "requirements": ["REQ-001", "REQ-002"],
+      "acceptance_criteria": ["AC-001", "AC-002", "AC-003", "AC-004"],
+      "depends_on": [],
+      "touches": [
+        "src/domain/edition.ts",
+        "src/domain/index.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "src/app/edit.tsx",
+        "tests/presentation/free-v1.test.tsx",
+        "tests/presentation/screens.test.tsx",
+        "tests/presentation/frame-strip.test.tsx",
+        "tests/presentation/toy-macro-lens-wide.test.tsx",
+        "tests/presentation/tab-polish.test.tsx",
+        "tests/design/design.fixtures.tsx"
+      ],
+      "completion_criteria": ["edition 한 곳에서 숨김 결정", "무료 구성 필름 16개·프레임 2개", "전체 구성 그대로", "프레임 이름 camera info·wide·date", "앱 경로가 FREE_EDITION", "테스트가 고치기 전 실패"],
+      "verification": ["도메인·화면 테스트", "pnpm verify"],
+      "checks": [
+        { "label": "domain-tests", "command": "pnpm exec jest --ci tests/domain", "require_output": "Tests:\\s+[1-9]\\d* passed" },
+        { "label": "presentation-tests", "command": "pnpm exec jest --ci tests/presentation", "require_output": "Tests:\\s+[1-9]\\d* passed", "timeout": 900 },
+        { "label": "verify", "command": "pnpm verify", "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total", "timeout": 1800 }
+      ]
+    }
+  ],
+  "blockers": []
+}

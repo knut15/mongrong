@@ -86,6 +86,8 @@ export function clampWideOffset(value: number): number {
   return Number.isFinite(value) ? Math.min(100, Math.max(-100, Math.round(value))) : 0;
 }
 
+export type WideBackground = 'white' | 'black';
+
 export type EditSettings = {
   readonly presetId: PresetId;
   /** 0..100 */
@@ -95,6 +97,8 @@ export type EditSettings = {
   /** 사진 프레임(edit-info-frames REQ-003). 기본 없음 */
   readonly frame: FrameStyle;
   readonly wideOffset: number;
+  /** 와이드 프레임의 바탕색(frame-strip REQ-002). 다른 프레임에는 쓰지 않는다 */
+  readonly wideBackground: WideBackground;
   readonly macro: Macro;
   readonly lens: Lens;
 };
@@ -102,7 +106,7 @@ export type EditSettings = {
 /** 필름을 고를 때와 처음 열 때의 강도(default-intensity REQ-001). 레시피는 값을 강도 100 기준으로 맞춰서 100을 쓴다 */
 export const DEFAULT_INTENSITY = 70;
 
-export const DEFAULT_SETTINGS: EditSettings = { presetId: 'mongrong', intensity: DEFAULT_INTENSITY, effects: DEFAULT_EFFECTS, adjust: DEFAULT_ADJUSTMENTS, frame: 'none', wideOffset: 0, macro: DEFAULT_MACRO, lens: DEFAULT_LENS };
+export const DEFAULT_SETTINGS: EditSettings = { presetId: 'mongrong', intensity: DEFAULT_INTENSITY, effects: DEFAULT_EFFECTS, adjust: DEFAULT_ADJUSTMENTS, frame: 'none', wideOffset: 0, wideBackground: 'white', macro: DEFAULT_MACRO, lens: DEFAULT_LENS };
 
 /** 원본 비교용(editor-tabs REQ-003): 필터·효과·편집을 모두 뺀 설정 */
 export const ORIGINAL_SETTINGS: EditSettings = {
@@ -112,6 +116,7 @@ export const ORIGINAL_SETTINGS: EditSettings = {
   adjust: DEFAULT_ADJUSTMENTS,
   frame: 'none',
   wideOffset: 0,
+  wideBackground: 'white',
   macro: DEFAULT_MACRO,
   lens: DEFAULT_LENS,
 };

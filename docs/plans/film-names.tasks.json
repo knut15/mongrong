@@ -1,0 +1,29 @@
+{
+  "version": 3,
+  "prd": { "path": "../prd/film-names.md", "sha256": "d9d012ad764a9bc1e1d043cf70d3efb4c4b7478aa08098f5ccb876ebf34d1bb6", "id_prefixes": ["REQ", "AC"], "out_of_scope": [] },
+  "requirements": [ { "id": "REQ-001", "acceptance_criteria": ["AC-001", "AC-002"] } ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "필름 표시 이름 교체",
+      "kind": "state",
+      "grade": "C",
+      "requirements": ["REQ-001"],
+      "acceptance_criteria": ["AC-001", "AC-002"],
+      "depends_on": [],
+      "touches": [
+        "src/domain/preset.ts",
+        "tests/domain/domain.test.ts",
+        "tests/domain/toy-macro-lens-wide.test.ts",
+        "tests/presentation/screens.test.tsx",
+        "tests/presentation/toy-macro-lens-wide.test.tsx"
+      ],
+      "completion_criteria": ["FILM_PRESETS 이름이 brief 표와 같음", "id·순서·값 그대로", "테스트가 고치기 전 실패"],
+      "verification": ["pnpm verify"],
+      "checks": [
+        { "label": "verify", "command": "pnpm verify", "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total", "timeout": 1800 }
+      ]
+    }
+  ],
+  "blockers": []
+}

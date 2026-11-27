@@ -1,6 +1,7 @@
 import { Redirect, Stack, useRouter } from 'expo-router';
 
 import { container, photoSession } from '../bootstrap/container';
+import { FREE_EDITION } from '../domain';
 import { FilmPreview, openAppSettings } from '../infrastructure';
 import { EditorScreen } from '../presentation';
 
@@ -25,6 +26,7 @@ export default function Edit() {
         onOpenSettings={openAppSettings}
         onOpenThemes={() => router.push('/theme')}
         atlas={container.atlas}
+        edition={FREE_EDITION}
       />
     </>
   );

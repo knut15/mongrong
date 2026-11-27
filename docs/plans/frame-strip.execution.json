@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "plan": {
+    "manifest": "frame-strip.tasks.json",
+    "sha256": "67853df7ea83a580086258201051a58bd3b24c5ecb65e4e6bb553ebf2512bca6"
+  },
+  "workspace": {
+    "root": "../..",
+    "exclude": [
+      "docs/plans/frame-strip.execution.json",
+      "docs/plans/frame-strip.execution.json.tmp",
+      "docs/plans/frame-strip.execution.logs",
+      "docs/plans/frame-strip.tasks.json",
+      "docs/plans/frame-strip.execution.md",
+      "docs/plans/frame-strip.review.md",
+      "docs/plans/frame-strip.workflow.md"
+    ],
+    "user_exclude": [],
+    "exclusion_policy": "explicit-files-v4"
+  },
+  "tasks": {
+    "TASK-001": {
+      "status": "verified",
+      "depends_on": [],
+      "definition": "dd88e099fd05ab0417b0600c452304de22ef90550484382892e9bd052aa65623",
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "infra-tests",
+          "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-27T03:25:29+00:00",
+      "check_history": [
+        {
+          "at": "2026-11-27T01:57:27+00:00",
+          "before": [
+            "domain-tests: pnpm exec jest --ci tests/domain",
+            "infra-tests: pnpm exec jest --ci --selectProjects app tests/infrastructure",
+            "presentation-tests: pnpm exec jest --ci tests/presentation",
+            "verify: pnpm verify"
+          ],
+          "after": [
+            "domain-tests: pnpm exec jest --ci tests/domain",
+            "infra-tests: pnpm exec jest --ci --selectProjects app tests/infrastructure",
+            "presentation-tests: pnpm exec jest --ci tests/presentation"
+          ]
+        }
+      ],
+      "touches": [
+        "src/domain/frame.ts",
+        "src/infrastructure/render/skia-renderer.ts",
+        "src/infrastructure/render/FilmPreview.tsx",
+        "src/infrastructure/render/frame-style.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "tests/domain/frame.test.ts",
+        "tests/infrastructure/skia-renderer.test.ts",
+        "tests/presentation/frame-strip.test.tsx"
+      ],
+      "kind": "state"
+    },
+    "TASK-002": {
+      "status": "verified",
+      "depends_on": [
+        "TASK-001"
+      ],
+      "definition": "42ec33fd4d2de551f30f8a0d5828e9bce18558f06e41e5e1bd24801b2bd2a7ec",
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "infra-tests",
+          "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        }
+      ],
+      "note": "",
+      "updated_at": "2026-11-27T03:25:30+00:00",
+      "touches": [
+        "src/domain/film-params.ts",
+        "src/domain/recipe.ts",
+        "src/infrastructure/render/skia-renderer.ts",
+        "src/infrastructure/render/frame-style.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "tests/domain/frame.test.ts",
+        "tests/infrastructure/skia-renderer.test.ts",
+        "tests/presentation/frame-strip.test.tsx"
+      ],
+      "kind": "state",
+      "check_history": [
+        {
+          "at": "2026-11-27T03:20:34+00:00",
+          "before": [
+            "domain-tests: pnpm exec jest --ci tests/domain",
+            "infra-tests: pnpm exec jest --ci --selectProjects app tests/infrastructure",
+            "presentation-tests: pnpm exec jest --ci tests/presentation",
+            "verify: pnpm verify"
+          ],
+          "after": [
+            "domain-tests: pnpm exec jest --ci tests/domain",
+            "infra-tests: pnpm exec jest --ci --selectProjects app tests/infrastructure",
+            "presentation-tests: pnpm exec jest --ci tests/presentation"
+          ]
+        }
+      ]
+    },
+    "TASK-003": {
+      "status": "verified",
+      "depends_on": [
+        "TASK-002"
+      ],
+      "definition": "93bab1e234073ddf13f4deff877b377da7dc070885d2229bcd4aa48952e6f7a9",
+      "checks": [
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+          "timeout": 1800
+        }
+      ],
+      "touches": [
+        "src/presentation/components/ColorSwatch.tsx",
+        "src/presentation/components/index.ts",
+        "src/presentation/theme/tokens.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "tests/presentation/frame-strip.test.tsx",
+        "design.config.cjs",
+        "design-cases.cjs",
+        "tests/design/design.fixtures.tsx",
+        "docs/design-contract.md"
+      ],
+      "kind": "ui",
+      "note": "",
+      "updated_at": "2026-11-27T03:25:30+00:00"
+    }
+  },
+  "retired_tasks": {},
+  "evidence": [
+    {
+      "id": 17,
+      "task": "TASK-002",
+      "label": "verify",
+      "command": "pnpm verify",
+      "cwd": ".",
+      "started_at": "2026-11-27T02:08:18+00:00",
+      "finished_at": "2026-11-27T02:10:34+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+      "passed": true,
+      "result": "exit 0",
+      "log": "frame-strip.execution.logs/0017-TASK-002.log",
+      "fingerprint": "git:8712a89abb8504356d2ee9c390ef502dcd1598e0b2e4bedc707e26af745c3191",
+      "task_definition": "14ad4233eff266db3ee2f288d5df46ce0cf562c3175e87b84e3636d23a48141d",
+      "check_policy": "91345da980d1f729e2272a0fd46afeb0227d1cde594899d559ca14914abfd4df",
+      "scope_fingerprint": "git:8e6f2db3510ff093abaaac46f7bb8516fb6edbbbdd9065bd1c1ecf51fb05e5e5",
+      "runs": 2,
+      "failed_runs": 0
+    },
+    {
+      "id": 18,
+      "task": "TASK-003",
+      "label": "presentation-tests",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": ".",
+      "started_at": "2026-11-27T03:22:56+00:00",
+      "finished_at": "2026-11-27T03:23:01+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "frame-strip.execution.logs/0018-TASK-003.log",
+      "fingerprint": "git:df61d2b55ecff4d24fcbb278f36ced48fce757ee41aedab2a316d70151c8adc3",
+      "task_definition": "93bab1e234073ddf13f4deff877b377da7dc070885d2229bcd4aa48952e6f7a9",
+      "check_policy": "38c228e0b6122fab4869d040c20c78fc7254d44d6e5681b4e1e23ef9e8dbf9ce",
+      "scope_fingerprint": "git:a2818d48d62f21bb954ace60ec25e58a0e0b38d70054aaecfd561aab5991c4ea"
+    },
+    {
+      "id": 19,
+      "task": "TASK-003",
+      "label": "verify",
+      "command": "pnpm verify",
+      "cwd": ".",
+      "started_at": "2026-11-27T03:23:01+00:00",
+      "finished_at": "2026-11-27T03:25:18+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+      "passed": true,
+      "result": "exit 0",
+      "log": "frame-strip.execution.logs/0019-TASK-003.log",
+      "fingerprint": "git:df61d2b55ecff4d24fcbb278f36ced48fce757ee41aedab2a316d70151c8adc3",
+      "task_definition": "93bab1e234073ddf13f4deff877b377da7dc070885d2229bcd4aa48952e6f7a9",
+      "check_policy": "38c228e0b6122fab4869d040c20c78fc7254d44d6e5681b4e1e23ef9e8dbf9ce",
+      "scope_fingerprint": "git:a2818d48d62f21bb954ace60ec25e58a0e0b38d70054aaecfd561aab5991c4ea"
+    },
+    {
+      "id": 20,
+      "task": "TASK-001",
+      "label": "domain-tests",
+      "command": "pnpm exec jest --ci tests/domain",
+      "cwd": ".",
+      "started_at": "2026-11-27T03:25:23+00:00",
+      "finished_at": "2026-11-27T03:25:24+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "frame-strip.execution.logs/0020-TASK-001.log",
+      "fingerprint": "git:df61d2b55ecff4d24fcbb278f36ced48fce757ee41aedab2a316d70151c8adc3",
+      "task_definition": "dd88e099fd05ab0417b0600c452304de22ef90550484382892e9bd052aa65623",
+      "check_policy": "81b57e3191cc6c863bd40f356a50f5eb5ad3a581d5a7e2cb91a9f7b3b2492f34",
+      "scope_fingerprint": "git:a946f5196e945af10e31d946045c95f9f6edaf41f147a191f1bb133d2fe1a2d5",
+      "runs": 3,
+      "failed_runs": 0
+    },
+    {
+      "id": 21,
+      "task": "TASK-001",
+      "label": "infra-tests",
+      "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+      "cwd": ".",
+      "started_at": "2026-11-27T03:25:24+00:00",
+      "finished_at": "2026-11-27T03:25:29+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0",
+      "log": "frame-strip.execution.logs/0021-TASK-001.log",
+      "fingerprint": "git:df61d2b55ecff4d24fcbb278f36ced48fce757ee41aedab2a316d70151c8adc3",
+      "task_definition": "dd88e099fd05ab0417b0600c452304de22ef90550484382892e9bd052aa65623",
+      "check_policy": "81b57e3191cc6c863bd40f356a50f5eb5ad3a581d5a7e2cb91a9f7b3b2492f34",
+      "scope_fingerprint": "git:a946f5196e945af10e31d946045c95f9f6edaf41f147a191f1bb133d2fe1a2d5",
+      "runs": 3,
+      "failed_runs": 0
+    },
+    {
+      "id": 22,
+      "task": "TASK-001",
+      "label": "presentation-tests",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": ".",
+      "started_at": "2026-11-27T03:25:29+00:00",
+      "finished_at": "2026-11-27T03:25:29+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0 (reused: frame-strip.execution.json, ran 2026-11-27T03:23:01+00:00)",
+      "log": null,
+      "fingerprint": "git:df61d2b55ecff4d24fcbb278f36ced48fce757ee41aedab2a316d70151c8adc3",
+      "task_definition": "dd88e099fd05ab0417b0600c452304de22ef90550484382892e9bd052aa65623",
+      "check_policy": "81b57e3191cc6c863bd40f356a50f5eb5ad3a581d5a7e2cb91a9f7b3b2492f34",
+      "reused_from": "frame-strip.execution.json",
+      "ran_at": "2026-11-27T03:23:01+00:00",
+      "scope_fingerprint": "git:a946f5196e945af10e31d946045c95f9f6edaf41f147a191f1bb133d2fe1a2d5",
+      "runs": 2,
+      "failed_runs": 0
+    },
+    {
+      "id": 23,
+      "task": "TASK-002",
+      "label": "domain-tests",
+      "command": "pnpm exec jest --ci tests/domain",
+      "cwd": ".",
+      "started_at": "2026-11-27T03:25:29+00:00",
+      "finished_at": "2026-11-27T03:25:29+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0 (reused: frame-strip.execution.json, ran 2026-11-27T03:25:24+00:00)",
+      "log": null,
+      "fingerprint": "git:df61d2b55ecff4d24fcbb278f36ced48fce757ee41aedab2a316d70151c8adc3",
+      "task_definition": "42ec33fd4d2de551f30f8a0d5828e9bce18558f06e41e5e1bd24801b2bd2a7ec",
+      "check_policy": "81b57e3191cc6c863bd40f356a50f5eb5ad3a581d5a7e2cb91a9f7b3b2492f34",
+      "reused_from": "frame-strip.execution.json",
+      "ran_at": "2026-11-27T03:25:24+00:00",
+      "scope_fingerprint": "git:cdcf9f06fab4f2c4f5acc5ec93b8a371e1f5216cda97bba46780002632a8552d",
+      "runs": 1,
+      "failed_runs": 0
+    },
+    {
+      "id": 24,
+      "task": "TASK-002",
+      "label": "infra-tests",
+      "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+      "cwd": ".",
+      "started_at": "2026-11-27T03:25:29+00:00",
+      "finished_at": "2026-11-27T03:25:29+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0 (reused: frame-strip.execution.json, ran 2026-11-27T03:25:29+00:00)",
+      "log": null,
+      "fingerprint": "git:df61d2b55ecff4d24fcbb278f36ced48fce757ee41aedab2a316d70151c8adc3",
+      "task_definition": "42ec33fd4d2de551f30f8a0d5828e9bce18558f06e41e5e1bd24801b2bd2a7ec",
+      "check_policy": "81b57e3191cc6c863bd40f356a50f5eb5ad3a581d5a7e2cb91a9f7b3b2492f34",
+      "reused_from": "frame-strip.execution.json",
+      "ran_at": "2026-11-27T03:25:29+00:00",
+      "scope_fingerprint": "git:cdcf9f06fab4f2c4f5acc5ec93b8a371e1f5216cda97bba46780002632a8552d",
+      "runs": 1,
+      "failed_runs": 0
+    },
+    {
+      "id": 25,
+      "task": "TASK-002",
+      "label": "presentation-tests",
+      "command": "pnpm exec jest --ci tests/presentation",
+      "cwd": ".",
+      "started_at": "2026-11-27T03:25:29+00:00",
+      "finished_at": "2026-11-27T03:25:29+00:00",
+      "exit_code": 0,
+      "timed_out": false,
+      "require_output": "Tests:\\s+[1-9]\\d* passed",
+      "passed": true,
+      "result": "exit 0 (reused: frame-strip.execution.json, ran 2026-11-27T03:23:01+00:00)",
+      "log": null,
+      "fingerprint": "git:df61d2b55ecff4d24fcbb278f36ced48fce757ee41aedab2a316d70151c8adc3",
+      "task_definition": "42ec33fd4d2de551f30f8a0d5828e9bce18558f06e41e5e1bd24801b2bd2a7ec",
+      "check_policy": "81b57e3191cc6c863bd40f356a50f5eb5ad3a581d5a7e2cb91a9f7b3b2492f34",
+      "reused_from": "frame-strip.execution.json",
+      "ran_at": "2026-11-27T03:23:01+00:00",
+      "scope_fingerprint": "git:cdcf9f06fab4f2c4f5acc5ec93b8a371e1f5216cda97bba46780002632a8552d",
+      "runs": 1,
+      "failed_runs": 0
+    }
+  ],
+  "evidence_seq": 25
+}

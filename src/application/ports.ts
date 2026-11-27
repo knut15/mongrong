@@ -69,6 +69,13 @@ export interface ThemeStore {
   save(themeId: string): Promise<void>;
 }
 
+/** 오류 보고를 보낼지 고른 값을 기기에 보관한다(crash-report-toggle REQ-001) */
+export interface ReportingPreferenceStore {
+  /** 저장된 값. 없으면 null */
+  load(): Promise<boolean | null>;
+  save(enabled: boolean): Promise<void>;
+}
+
 /** 점 지도용 육지·도시 데이터(photo-map). 앱에 넣은 데이터만 쓰고 인터넷을 쓰지 않는다 */
 export interface Atlas {
   isLand(point: GeoPoint): boolean;

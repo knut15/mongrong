@@ -1,12 +1,14 @@
+import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { font, line, radius, space, touch } from '../theme/tokens';
-import { useThemedStyles, type Palette } from '../theme';
+import { usePalette, useThemedStyles, type Palette } from '../theme';
 
 export type ChoiceGroupProps<K extends string> = {
   /** 묶음 이름. 스크린리더가 먼저 읽고, 화면에도 위에 보인다. 예: "프레임" */
   label: string;
-  options: readonly { key: K; label: string }[];
+  /** icon이 있으면 글자 대신 아이콘만 보이고, label은 스크린리더 이름으로 쓴다 */
+  options: readonly { key: K; label: string; icon?: SFSymbol }[];
   selected: K;
   onSelect: (key: K) => void;
 };
@@ -17,6 +19,7 @@ export type ChoiceGroupProps<K extends string> = {
  */
 export function ChoiceGroup<K extends string>({ label, options, selected, onSelect }: ChoiceGroupProps<K>) {
   const styles = useThemedStyles(makeStyles);
+  const color = usePalette();
   return (
     <View role="radiogroup" accessibilityLabel={label} style={styles.group}>
       <Text style={styles.title}>{label}</Text>
@@ -32,7 +35,11 @@ export function ChoiceGroup<K extends string>({ label, options, selected, onSele
               onPress={() => onSelect(option.key)}
               style={({ pressed }) => [styles.option, on ? styles.on : styles.off, pressed && styles.pressed]}
             >
-              <Text style={[styles.label, on ? styles.labelOn : styles.labelOff]}>{option.label}</Text>
+              {option.icon ? (
+                <SymbolView name={option.icon} size={touch.icon} tintColor={on ? color.accentText : color.textMuted} />
+              ) : (
+                <Text style={[styles.label, on ? styles.labelOn : styles.labelOff]}>{option.label}</Text>
+              )}
             </Pressable>
           );
         })}
