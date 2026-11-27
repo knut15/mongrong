@@ -3,9 +3,9 @@ import type { ReactElement } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { GAUGE_UNIT } from '../../src/presentation/components/IntensitySlider';
-import { color, font, space, touch } from '../../src/presentation/theme/tokens';
+import { color, font, frameSwatch, space, touch } from '../../src/presentation/theme/tokens';
 import { MAP_CREDIT } from '../../src/presentation/components/DotMap';
-import { Button, ChoiceGroup, DotMap, FocusPad, FOCUS_PAD_REST_MS, HoldToCompare, IconButton, PageDots, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton, StepGauge, ShareButton } from '../../src/presentation/components';
+import { Button, ChoiceGroup, ColorSwatch, DotMap, FocusPad, FOCUS_PAD_REST_MS, HoldToCompare, IconButton, PageDots, IntensitySlider, Notice, PresetChip, TabBar, ThemeOption, Toast, Toggle, ToolButton, StepGauge, ShareButton } from '../../src/presentation/components';
 import { themeById } from '../../src/presentation/theme';
 
 // design.config.cjs의 케이스·상태별 렌더와 실제 동작 확인(design-states.test.tsx가 실행한다).
@@ -553,6 +553,25 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
         expect(s.getByRole('radio', { name: '와이드' })).toBeChecked();
         expect(s.getByRole('radio', { name: '없음' })).not.toBeChecked();
         expect(s.getByText('와이드')).toHaveStyle({ color: color.accentText, fontWeight: font.weight.bold });
+      },
+    },
+  },
+  'color-swatch': {
+    selected: {
+      render: () => <ColorSwatch tone="white" mark="W" label="흰색 배경" selected onPress={onPress} />,
+      expect: async (s) => {
+        expect(s.getByRole('radio', { name: '흰색 배경' })).toBeChecked();
+        expect(s.getByText('W')).toHaveStyle({ color: frameSwatch.white.mark });
+        onPress.mockClear();
+        await fireEvent.press(s.getByRole('radio', { name: '흰색 배경' }));
+        expect(onPress).toHaveBeenCalledTimes(1);
+      },
+    },
+    unselected: {
+      render: () => <ColorSwatch tone="black" mark="B" label="검은색 배경" selected={false} onPress={onPress} />,
+      expect: (s) => {
+        expect(s.getByRole('radio', { name: '검은색 배경' })).not.toBeChecked();
+        expect(s.getByText('B')).toHaveStyle({ color: frameSwatch.black.mark });
       },
     },
   },
