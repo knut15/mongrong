@@ -78,7 +78,7 @@ describe('와이드 위치(AC-002, AC-003)', () => {
   test('세로 사진: 위아래로 끌면 위치가 바뀌고, 끄는 동안만 안내선을 켠다. 끈 뒤 안내 문구는 사라진다', async () => {
     await editor();
     await tab('Effect');
-    await pickFrame('와이드');
+    await pickFrame('wide');
     expect(screen.getByText('위아래로 끌어 보이는 부분 맞추기')).toBeTruthy();
     expect(shown().cropGuide).toBeNull();
     // 가로로 끌면 잡지 않는다(사진 쪽 넘기기에 맡긴다)
@@ -99,7 +99,7 @@ describe('와이드 위치(AC-002, AC-003)', () => {
   test('16:9보다 넓은 사진은 좌우로 끈다', async () => {
     await editor(panorama);
     await tab('Effect');
-    await pickFrame('와이드');
+    await pickFrame('wide');
     expect(screen.getByText('좌우로 끌어 보이는 부분 맞추기')).toBeTruthy();
     expect(await drag([150, 200], [150, 260])).toBe(false);
     expect(await drag([150, 200], [400, 200])).toBe(true);
@@ -109,7 +109,7 @@ describe('와이드 위치(AC-002, AC-003)', () => {
   test('위치 눈금으로도 바꿀 수 있고, 필름·레시피를 바꿔도 유지되며 저장 요청에 들어간다', async () => {
     const deps = await editor();
     await tab('Effect');
-    await pickFrame('와이드');
+    await pickFrame('wide');
     await setGauge('와이드 위치', 40, -100);
     expect(settings().wideOffset).toBe(40);
     await tab('Filter');
@@ -125,7 +125,7 @@ describe('와이드 위치(AC-002, AC-003)', () => {
     const next: Photo = { ...portrait, id: 'next' };
     await editor(portrait, async () => ({ kind: 'picked', photo: next }));
     await tab('Effect');
-    await pickFrame('와이드');
+    await pickFrame('wide');
     await drag([150, 200], [150, 230]);
     expect(settings().wideOffset).not.toBe(0);
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
@@ -191,7 +191,7 @@ describe('접사(AC-006, AC-007)', () => {
     expect(settings().macro.x).toBeCloseTo(0.5);
     expect(settings().macro.y).toBeCloseTo(0.5);
     // 프레임 타일을 고르면 패드가 내려가고(접사 효과는 켜진 채) 페이지 점이 돌아와, 사진을 끌어 와이드 위치를 맞출 수 있다
-    await pickFrame('와이드');
+    await pickFrame('wide');
     expect(screen.queryByTestId('focus-pad')).toBeNull();
     expect(settings().macro.on).toBe(true);
     expect(screen.getByRole('button', { name: '편집 내역 보기' })).toBeTruthy();

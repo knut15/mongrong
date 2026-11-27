@@ -806,15 +806,15 @@ describe('프레임 선택(edit-info-frames AC-005)', () => {
     expect(screen.queryByRole('radio', { name: '없음' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: '프레임' }));
     expect(screen.getByRole('radio', { name: '없음' })).toBeChecked();
-    await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
-    expect(screen.getByRole('radio', { name: '와이드' })).toBeChecked();
+    await fireEvent.press(screen.getByRole('radio', { name: 'wide' }));
+    expect(screen.getByRole('radio', { name: 'wide' })).toBeChecked();
     await fireEvent.press(screen.getByRole('tab', { name: 'Filter' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Silver 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getAllByRole('button', { name: /레시피$/ })[0]);
     expect(screen.getAllByRole('button', { name: /레시피$/ })[0]).toBeSelected();
     await fireEvent.press(screen.getByRole('tab', { name: 'Effect' }));
-    expect(screen.getByRole('radio', { name: '와이드' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'wide' })).toBeChecked();
     await fireEvent.press(screen.getByRole('button', { name: '저장' }));
     expect(deps.renderer.requests[0].settings.frame).toBe('wide');
   });
@@ -845,13 +845,13 @@ describe('편집 내역 페이지(edit-info-frames AC-003·AC-004)', () => {
     await fireEvent.press(screen.getByRole('tab', { name: 'Effect' }));
     await fireEvent.press(screen.getByRole('switch', { name: '그레인' }));
     await fireEvent.press(screen.getByRole('button', { name: '프레임' }));
-    await fireEvent.press(screen.getByRole('radio', { name: '카메라' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'camera info' }));
     await fireEvent.press(screen.getByRole('button', { name: '편집 내역 보기' }));
     const dials = dialLabels();
     expect(dials.map((d) => d.split(' ')[0])).toEqual(ORDER);
     expect(dials.slice(0, 2)).toEqual(['밝기 +10', '대비 -20']);
     // 이펙트 탭의 스위치 이름과 편집 내역의 효과 표시, 두 곳
     expect(screen.getAllByText('그레인').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('프레임 카메라')).toBeTruthy();
+    expect(screen.getByText('프레임 camera info')).toBeTruthy();
   });
 });

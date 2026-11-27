@@ -130,14 +130,14 @@ describe('Effect 탭(AC-005~007)', () => {
     expect(frame()).toBeSelected();
     expect(cards()).toEqual(['프레임']);
     expect(screen.getByRole('radio', { name: '없음' })).toBeChecked();
-    await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'wide' }));
     expect(settings().frame).toBe('wide');
     expect(frame().props.accessibilityLabel).toBe('프레임, 조정됨');
     expect(cards()).toEqual(['와이드 위치', '프레임']);
     // 다시 눌러도 프레임은 꺼지지 않는다
     await fireEvent.press(frame());
     expect(settings().frame).toBe('wide');
-    await fireEvent.press(screen.getByRole('radio', { name: '카메라' }));
+    await fireEvent.press(screen.getByRole('radio', { name: 'camera info' }));
     expect(cards()).toEqual(['프레임']);
   });
 });

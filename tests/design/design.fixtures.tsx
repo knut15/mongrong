@@ -13,7 +13,7 @@ type Fixture = { render: () => ReactElement; expect?: (screen: RenderResult) => 
 const onPress = jest.fn();
 const onChange = jest.fn();
 const PAGES = [{ key: 'photo', label: '사진 보기' }, { key: 'map', label: '정보 보기' }] as const;
-const FRAMES = [{ key: 'none', label: '없음' }, { key: 'camera', label: '카메라' }, { key: 'wide', label: '와이드' }] as const;
+const FRAMES = [{ key: 'none', label: '없음' }, { key: 'camera', label: 'camera info' }, { key: 'wide', label: 'wide' }] as const;
 const TABS = [{ key: 'filter', label: 'Filter' }, { key: 'effect', label: 'Effect' }, { key: 'edit', label: 'Edit' }] as const;
 
 export const fixtures: Record<string, Record<string, Fixture>> = {
@@ -540,19 +540,19 @@ export const fixtures: Record<string, Record<string, Fixture>> = {
       expect: async (s) => {
         expect(s.getByText('프레임')).toBeTruthy();
         expect(s.getByRole('radio', { name: '없음' })).toBeChecked();
-        expect(s.getByRole('radio', { name: '와이드' })).not.toBeChecked();
-        expect(s.getByRole('radio', { name: '카메라' })).toHaveStyle({ minHeight: touch.min });
+        expect(s.getByRole('radio', { name: 'wide' })).not.toBeChecked();
+        expect(s.getByRole('radio', { name: 'camera info' })).toHaveStyle({ minHeight: touch.min });
         onChange.mockClear();
-        await fireEvent.press(s.getByRole('radio', { name: '와이드' }));
+        await fireEvent.press(s.getByRole('radio', { name: 'wide' }));
         expect(onChange).toHaveBeenCalledWith('wide');
       },
     },
     last: {
       render: () => <ChoiceGroup label="프레임" options={FRAMES} selected="wide" onSelect={onChange} />,
       expect: (s) => {
-        expect(s.getByRole('radio', { name: '와이드' })).toBeChecked();
+        expect(s.getByRole('radio', { name: 'wide' })).toBeChecked();
         expect(s.getByRole('radio', { name: '없음' })).not.toBeChecked();
-        expect(s.getByText('와이드')).toHaveStyle({ color: color.accentText, fontWeight: font.weight.bold });
+        expect(s.getByText('wide')).toHaveStyle({ color: color.accentText, fontWeight: font.weight.bold });
       },
     },
   },

@@ -25,7 +25,7 @@ test('프레임에서 "정보 띠"를 고르면 설정의 frame이 strip', async
   await fireEvent(screen.getByTestId('photo-area'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 400 } } });
   await fireEvent.press(screen.getByRole('tab', { name: 'Effect' }));
   await fireEvent.press(screen.getByRole('button', { name: '프레임' }));
-  await fireEvent.press(screen.getByRole('radio', { name: '정보 띠' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'date' }));
   expect(settings().frame).toBe('strip');
 });
 
@@ -36,7 +36,7 @@ test('와이드를 고르면 배경 버튼이 나오고 "검은색 배경"을 �
   await fireEvent.press(screen.getByRole('tab', { name: 'Effect' }));
   await fireEvent.press(screen.getByRole('button', { name: '프레임' }));
   expect(screen.queryByRole('radio', { name: '검은색 배경' })).toBeNull();
-  await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'wide' }));
   expect(settings().wideBackground).toBe('white');
   await fireEvent.press(screen.getByRole('radio', { name: '검은색 배경' }));
   expect(settings().wideBackground).toBe('black');
@@ -48,7 +48,7 @@ test('와이드에서 W·B 원형 버튼이 위치 눈금과 같은 줄에 있�
   await fireEvent(screen.getByTestId('photo-area'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 400 } } });
   await fireEvent.press(screen.getByRole('tab', { name: 'Effect' }));
   await fireEvent.press(screen.getByRole('button', { name: '프레임' }));
-  await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'wide' }));
   expect(screen.getByText('W')).toBeTruthy();
   expect(screen.getByText('B')).toBeTruthy();
   expect(screen.getByRole('radio', { name: '흰색 배경' })).toBeChecked();

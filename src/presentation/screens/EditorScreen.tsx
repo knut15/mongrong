@@ -20,6 +20,7 @@ import {
   deltaFor,
   toolValues,
   FILM_PRESETS,
+  FULL_EDITION,
   recipesFor,
   applyRecipe,
   matchesRecipe,
@@ -33,6 +34,7 @@ import {
   formatTakenAt,
   type AdjustmentKey,
   type EditSettings,
+  type Edition,
   type Effects,
   type FrameStyle,
   type GeoPoint,
@@ -77,6 +79,8 @@ export type EditorScreenProps = {
   onOpenThemes?: () => void;
   /** 점 지도 데이터(photo-map). 없으면 지도 페이지를 두지 않는다 */
   atlas?: Atlas;
+  /** 숨길 필름·프레임(free-v1). 없으면 모두 보인다 */
+  edition?: Edition;
 };
 
 const EFFECTS: { key: keyof Effects; label: string }[] = [
@@ -88,9 +92,9 @@ const EFFECTS: { key: keyof Effects; label: string }[] = [
 /** 사진 프레임(edit-info-frames REQ-003) */
 const FRAMES: { key: FrameStyle; label: string }[] = [
   { key: 'none', label: '없음' },
-  { key: 'camera', label: '카메라' },
-  { key: 'wide', label: '와이드' },
-  { key: 'strip', label: '정보 띠' },
+  { key: 'camera', label: 'camera info' },
+  { key: 'wide', label: 'wide' },
+  { key: 'strip', label: 'date' },
 ];
 
 /** ND 단계(toy-macro-lens-wide REQ-004). key는 어둡게 하는 스톱 수 */
@@ -154,7 +158,7 @@ type Action = 'save' | 'share';
 type Busy = Action | 'pick' | 'capture';
 
 /** 편집 화면(F-1~F-4) */
-export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange, exporter, clock, reporter, Preview, onOpenSettings, onOpenThemes, atlas }: EditorScreenProps) {
+export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange, exporter, clock, reporter, Preview, onOpenSettings, onOpenThemes, atlas, edition = FULL_EDITION }: EditorScreenProps) {
   const styles = useThemedStyles(makeStyles);
   const palette = usePalette();
   const [photo, setPhoto] = useState<Photo>(initialPhoto);
@@ -180,6 +184,8 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
   const pager = useRef<ScrollViewInstance>(null);
   // 지도 데이터가 없으면 사진·편집 내역 2쪽
   const pages = atlas ? ALL_PAGES : ALL_PAGES.filter((p) => p.key !== 'map');
+  const presets = FILM_PRESETS.filter((p) => !edition.hiddenPresets.includes(p.id));
+  const frames = FRAMES.filter((f) => !edition.hiddenFrames.includes(f.key));
   const goTo = (next: Page, animated = true) => {
     setPage(next);
     if (next !== 'photo') setBackdrop(true);
@@ -378,7 +384,7 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
     if (effectTile === 'frame') {
       return (
         <>
-          <ChoiceGroup label="프레임" options={FRAMES} selected={settings.frame} onSelect={(frame) => update({ frame })} />
+          <ChoiceGroup label="프레임" options={frames} selected={settings.frame} onSelect={(frame) => update({ frame })} />
           {settings.frame === 'wide' ? (
             <View testID="wide-row" style={styles.wideRow}>
               {slack ? (
@@ -463,7 +469,7 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
         >
           <View style={pageSize}>{photoPage()}</View>
           <View style={pageSize}>
-            <EditSummary photo={photo} settings={settings} tools={TOOLS} effects={EFFECTS} frames={FRAMES} Preview={Preview} onPreviewError={onPreviewError} visible={backdrop || page === 'edits'} />
+            <EditSummary photo={photo} settings={settings} tools={TOOLS} effects={EFFECTS} frames={frames} Preview={Preview} onPreviewError={onPreviewError} visible={backdrop || page === 'edits'} />
           </View>
           {atlas ? (
             <View style={pageSize}>
@@ -492,11 +498,11 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
         <View>
           <View style={styles.filterHead}>
             <TabBar tabs={FILTER_VIEWS} selected={filterView} onSelect={setFilterView} size="small" />
-            <Text style={styles.count}>{filterView === 'presets' ? FILM_PRESETS.length : recipesFor(settings.presetId).length}개</Text>
+            <Text style={styles.count}>{filterView === 'presets' ? presets.length : recipesFor(settings.presetId).length}개</Text>
           </View>
           {filterView === 'presets' ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.rowContent}>
-              {FILM_PRESETS.map((p) => (
+              {presets.map((p) => (
                 <PresetChip
                   key={p.id}
                   name={p.name}
