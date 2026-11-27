@@ -97,8 +97,8 @@ describe('편집 화면', () => {
 
   test('다른 프리셋을 누르면 선택이 옮겨 가고 미리보기 값이 바뀐다(AC-005)', async () => {
     await editor();
-    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
-    expect(screen.getByRole('button', { name: '흑백 필름' })).toBeSelected();
+    await fireEvent.press(screen.getByRole('button', { name: 'Silver 필름' }));
+    expect(screen.getByRole('button', { name: 'Silver 필름' })).toBeSelected();
     expect(screen.getByRole('button', { name: '몽롱 필름' })).not.toBeSelected();
     expect(preview()).toMatch(/^mono\|/);
   });
@@ -110,7 +110,7 @@ describe('편집 화면', () => {
     await gauge('강도', 50);
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('50');
     expect(preview()).toBe('mongrong|50|--|none');
-    await fireEvent.press(screen.getByRole('button', { name: '여름 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Salt Air 필름' }));
     expect(preview()).toBe('summer|70|--|none');
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('70');
   });
@@ -217,17 +217,17 @@ describe('편집 화면에서 다른 사진 고르기(editor-repick)', () => {
 
   test('고른 사진으로 같은 화면에서 바뀌고 설정은 그대로다(AC-001)', async () => {
     const s = await editor(async () => ({ kind: 'picked', photo: other }));
-    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Silver 필름' }));
     await gauge('강도', 40);
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
     expect(preview()).toBe('asset-2:mono|40|--|none');
-    expect(screen.getByRole('button', { name: '흑백 필름' })).toBeSelected();
+    expect(screen.getByRole('button', { name: 'Silver 필름' })).toBeSelected();
     expect(s.onPhotoChange).toHaveBeenCalledWith(other);
   });
 
   test('취소하면 사진과 설정이 그대로이고 안내가 없다(AC-002)', async () => {
     const s = await editor(async () => ({ kind: 'cancelled' }));
-    await fireEvent.press(screen.getByRole('button', { name: '오후 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Honey Noon 필름' }));
     await fireEvent.press(screen.getByRole('button', { name: '다른 사진' }));
     expect(preview()).toBe('afternoon|70|--|none');
     expect(screen.queryByRole('alert')).toBeNull();
@@ -305,14 +305,14 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
 
   test('탭을 바꿔도 프리셋·강도·효과가 남는다(AC-002)', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: '겨울 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Frost 필름' }));
     await gauge('강도', 60);
     await fireEvent.press(screen.getByRole('tab', { name: 'Effect' }));
-    expect(screen.queryByRole('button', { name: '겨울 필름' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Frost 필름' })).toBeNull();
     await fireEvent.press(screen.getByRole('switch', { name: '빛샘' }));
     await fireEvent.press(screen.getByRole('tab', { name: 'Edit' }));
     await fireEvent.press(screen.getByRole('tab', { name: 'Filter' }));
-    expect(screen.getByRole('button', { name: '겨울 필름' })).toBeSelected();
+    expect(screen.getByRole('button', { name: 'Frost 필름' })).toBeSelected();
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('60');
     expect(adjustOf()).toBe('winter|60|-l|none');
   });
@@ -339,7 +339,7 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
 
   test('봄을 고르고 [편집]에 가면 봄의 값이 보이고 표시점은 없다(preset-edit-values AC-001)', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: '봄 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Petal 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: 'Edit' }));
     // 필름을 고르면 강도 70(default-intensity): 보이는 값 = 봄 값 × 0.7, 그레인은 강도와 무관
     const expected: [string, string][] = [['밝기', '+14'], ['대비', '-17'], ['채도', '+4'], ['색온도', '+3'], ['바랜', '23'], ['비네팅', '12'], ['그레인', '30']];
@@ -357,7 +357,7 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
     expect(screen.getByRole('button', { name: '되돌리기' })).toBeTruthy();
     expect(screen.queryByText('되돌리기')).toBeNull();
     await fireEvent.press(screen.getByRole('tab', { name: 'Filter' }));
-    await fireEvent.press(screen.getByRole('button', { name: '봄 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Petal 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: 'Edit' }));
     await gauge('밝기 값', 35, -100);
     expect(screen.getByRole('button', { name: '밝기, 조정됨' })).toBeTruthy();
@@ -370,11 +370,11 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
 
   test('밝기를 바꾼 뒤 겨울을 고르면 겨울 값이 보이고 표시점이 없다(preset-edit-values AC-008)', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: '봄 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Petal 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: 'Edit' }));
     await gauge('밝기 값', 60, -100);
     await fireEvent.press(screen.getByRole('tab', { name: 'Filter' }));
-    await fireEvent.press(screen.getByRole('button', { name: '겨울 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Frost 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: 'Edit' }));
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('+9'); // 겨울 노출 0.08 = +13, 강도 70이면 +9
     expect(screen.queryByRole('button', { name: /조정됨/ })).toBeNull();
@@ -384,10 +384,10 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
   // [원본] 버튼과 좌우 비교(compare-gauge·compare-line)는 hold-original로 대체됐다
   test('사진을 누르고 있으면 원본, 떼면 보정. [원본] 버튼·비교선은 없다(hold-original AC-001~003)', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Silver 필름' }));
     expect(screen.queryByRole('button', { name: '원본 비교' })).toBeNull();
     expect(screen.queryByLabelText('원본 비교 구분선')).toBeNull();
-    const photoArea = screen.getByRole('button', { name: '흑백 필름을 입힌 사진' });
+    const photoArea = screen.getByRole('button', { name: 'Silver 필름을 입힌 사진' });
     await fireEvent(photoArea, 'pressIn');
     expect(lastSettings.current).toEqual(ORIGINAL_SETTINGS);
     expect(screen.getByText('원본')).toBeTruthy();
@@ -398,8 +398,8 @@ describe('편집 화면 탭·편집 도구·원본 비교(editor-tabs)', () => {
 
   test('스크린리더 활성화로 원본을 켠 채 저장해도 저장 요청은 보정 설정(hold-original AC-004, AC-005)', async () => {
     const deps = await open();
-    await fireEvent.press(screen.getByRole('button', { name: '여름 필름' }));
-    await fireEvent(screen.getByRole('button', { name: '여름 필름을 입힌 사진' }), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+    await fireEvent.press(screen.getByRole('button', { name: 'Salt Air 필름' }));
+    await fireEvent(screen.getByRole('button', { name: 'Salt Air 필름을 입힌 사진' }), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
     expect(screen.getByRole('button', { name: '원본 사진' })).toBeSelected();
     expect(lastSettings.current).toEqual(ORIGINAL_SETTINGS);
     await fireEvent.press(screen.getByRole('button', { name: '저장' }));
@@ -413,7 +413,7 @@ describe('[편집] 그레인 도구(preset-grain AC-004)', () => {
   test('봄 그레인 30이 보이고, 55로 바꾸면 조정됨, 되돌리기로 30', async () => {
     const deps = { renderer: new FakeRenderer(), library: new FakeLibrary(), sharer: new FakeSharer(), reporter: new FakeReporter(), clock: fixedClock };
     await render(<EditorScreen photo={photo} capture={captureFn} pick={async () => ({ kind: 'cancelled' })} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={FakePreview} onOpenSettings={jest.fn()} />);
-    await fireEvent.press(screen.getByRole('button', { name: '봄 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Petal 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: 'Edit' }));
     await fireEvent.press(screen.getByRole('button', { name: '그레인' }));
     expect(screen.getByTestId('intensity-value')).toHaveTextContent('30');
@@ -475,7 +475,7 @@ describe('찍고 바로 편집(camera-capture)', () => {
     await render(
       <EditorScreen photo={photo} pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'picked', photo: shot })} onPhotoChange={onPhotoChange} exporter={createPhotoExporter(deps)} clock={fixedClock} reporter={deps.reporter} Preview={FakePreview} onOpenSettings={jest.fn()} />,
     );
-    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Silver 필름' }));
     await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
     expect(onPhotoChange).toHaveBeenCalledWith(shot);
     expect(preview()).toMatch(/^cam-1:mono\|70\|/);
@@ -507,14 +507,14 @@ describe('레시피(recipes, recipes-per-film)', () => {
 
   test('필름을 흑백으로 바꾸면 레시피 줄도 흑백 레시피 3개(recipes-per-film AC-004)', async () => {
     await editor();
-    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Silver 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     expect(screen.getAllByRole('button', { name: /레시피$/ }).map((b) => b.props.accessibilityLabel)).toEqual(['조용한 흑백 레시피', '선명한 흑백 레시피', '바랜 흑백 레시피']);
   });
 
   test('레시피를 누르면 필름은 그대로, 선택 표시, [편집]에 레시피 값(recipes AC-005, recipes-per-film AC-005)', async () => {
     await editor();
-    await fireEvent.press(screen.getByRole('button', { name: '석양 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Low Sun 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     const chip = screen.getByRole('button', { name: '노을 편지 레시피' });
     expect(chip.props.accessibilityHint).toBe('주황빛 노을을 선명하게');
@@ -531,7 +531,7 @@ describe('레시피(recipes, recipes-per-film)', () => {
 
   test('적용 후 값을 바꾸면 레시피 표시는 사라지고 설정은 유지(recipes AC-006)', async () => {
     await editor();
-    await fireEvent.press(screen.getByRole('button', { name: '겨울 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Frost 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getByRole('button', { name: '겨울 공기 레시피' }));
     expect(screen.getByRole('button', { name: '겨울 공기 레시피' })).toBeSelected();
@@ -777,7 +777,7 @@ describe('프레임 선택(edit-info-frames AC-005)', () => {
     await fireEvent.press(screen.getByRole('radio', { name: '와이드' }));
     expect(screen.getByRole('radio', { name: '와이드' })).toBeChecked();
     await fireEvent.press(screen.getByRole('tab', { name: 'Filter' }));
-    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Silver 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getAllByRole('button', { name: /레시피$/ })[0]);
     expect(screen.getAllByRole('button', { name: /레시피$/ })[0]).toBeSelected();

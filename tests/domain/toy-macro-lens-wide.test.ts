@@ -86,7 +86,7 @@ describe('와이드 위치(AC-001)', () => {
 describe('토이 필름(AC-004, REQ-002)', () => {
   const toys = FILM_PRESETS.slice(-3);
   test('끝 3개가 토이 컬러·흑백·크로스이고 새 필름으로 표시된다', () => {
-    expect(toys.map((p) => p.name)).toEqual(['토이 컬러', '토이 흑백', '토이 크로스']);
+    expect(toys.map((p) => p.name)).toEqual(['Toy Pop', 'Toy Grey', 'Toy Cross']);
     expect(NEW_PRESETS).toEqual(toys.map((p) => p.id));
   });
   test('세 필름 모두 강한 비네팅과 가장자리 흐림이 있고, 빛샘은 컬러만, 흑백은 채도 −1', () => {

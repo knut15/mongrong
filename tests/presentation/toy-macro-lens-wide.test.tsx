@@ -113,7 +113,7 @@ describe('와이드 위치(AC-002, AC-003)', () => {
     await setGauge('와이드 위치', 40, -100);
     expect(settings().wideOffset).toBe(40);
     await tab('Filter');
-    await fireEvent.press(screen.getByRole('button', { name: '토이 흑백 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Toy Grey 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getAllByRole('button', { name: /레시피$/ })[0]);
     expect(settings()).toMatchObject({ presetId: 'toyMono', frame: 'wide', wideOffset: 40 });
@@ -139,8 +139,8 @@ describe('토이 필름(AC-004)', () => {
   test('토이 3종 칩에만 새 표시가 있고, 고르면 그 필름이 된다', async () => {
     await editor();
     expect(screen.getAllByText('새')).toHaveLength(NEW_PRESETS.length);
-    for (const name of ['토이 컬러', '토이 흑백', '토이 크로스']) expect(within(screen.getByRole('button', { name: `${name} 필름` })).getByText('새')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: '토이 크로스 필름' }));
+    for (const name of ['Toy Pop', 'Toy Grey', 'Toy Cross']) expect(within(screen.getByRole('button', { name: `${name} 필름` })).getByText('새')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Toy Cross 필름' }));
     expect(settings().presetId).toBe('toyCross');
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     expect(screen.getAllByRole('button', { name: /레시피$/ })).toHaveLength(3);
@@ -214,7 +214,7 @@ describe('접사(AC-006, AC-007)', () => {
     await fireEvent.press(screen.getByRole('button', { name: '흐림 정도 줄이기' }));
     expect(settings().macro.level).toBe(9);
     await tab('Filter');
-    await fireEvent.press(screen.getByRole('button', { name: '흑백 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Silver 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getAllByRole('button', { name: /레시피$/ })[0]);
     expect(settings().macro).toMatchObject({ on: true, level: 9 });
@@ -247,7 +247,7 @@ describe('렌즈 필터(AC-011)', () => {
 
     // 필름·레시피를 바꿔도 유지되고 저장 요청에 들어간다
     await tab('Filter');
-    await fireEvent.press(screen.getByRole('button', { name: '바다 필름' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Seaside 필름' }));
     await fireEvent.press(screen.getByRole('tab', { name: '레시피' }));
     await fireEvent.press(screen.getAllByRole('button', { name: /레시피$/ })[1]);
     expect(settings().lens).toEqual({ nd: 3, cpl: 80, uv: true });

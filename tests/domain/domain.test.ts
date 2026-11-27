@@ -31,11 +31,11 @@ function close(a: Record<string, unknown>, b: Record<string, unknown>) {
 describe('프리셋(REQ-002)', () => {
   test('19개가 시간 → 계절 → 장면 → 고전 → 토이 순서이고 첫 번째가 기본 선택이다(more-presets AC-001)', () => {
     expect(FILM_PRESETS.map((p) => p.name)).toEqual([
-      '몽롱', '새벽', '아침', '오후', '석양', '밤',
-      '봄', '여름', '가을', '겨울',
-      '카페', '음식', '일본', '바다',
-      '흑백', '바랜',
-      '토이 컬러', '토이 흑백', '토이 크로스',
+      '몽롱', 'Blue Hour', 'Milk Light', 'Honey Noon', 'Low Sun', 'Neon Night',
+      'Petal', 'Salt Air', 'Amber', 'Frost',
+      'Latte', 'Table', 'Soft Tokyo', 'Seaside',
+      'Silver', 'Old Print',
+      'Toy Pop', 'Toy Grey', 'Toy Cross',
     ]);
     expect(new Set(FILM_PRESETS.map((p) => p.id)).size).toBe(19);
     expect(DEFAULT_SETTINGS.presetId).toBe(FILM_PRESETS[0].id);
