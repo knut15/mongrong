@@ -42,6 +42,7 @@ module.exports = {
       { id: 'focus-pad', states: ['active', 'resting'] },
       { id: 'step-gauge', states: ['min', 'mid', 'max'] },
       { id: 'share-button', states: ['enabled', 'loading', 'disabled'] },
+      { id: 'color-swatch', states: ['selected', 'unselected'] },
     ],
   },
 };

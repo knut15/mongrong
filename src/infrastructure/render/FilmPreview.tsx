@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 
 import type { Photo } from '../../application';
-import { blurShare, fitFrame, frameCaption, grainSeed, type EditSettings } from '../../domain';
+import { blurShare, fitFrame, frameCaption, grainSeed, stripCaption, type EditSettings } from '../../domain';
 import { latestCache } from './latest-cache';
 import { drawFilm, drawFilmSplit, drawFramed, loadPreviewImage, makeBlurred } from './skia-renderer';
 import type { Rect } from './uniforms';
@@ -57,7 +57,7 @@ function fitRect(image: SkImage, box: { width: number; height: number }, fit: 'c
 /** 프레임까지 포함한 결과를 상자 안에 맞춘 배치(contain). 사진 부분 크기를 정한 뒤 그 크기로 다시 배치한다 */
 function fittedFrame(settings: EditSettings, photo: Photo, image: SkImage, box: { width: number; height: number }) {
   const { layout, origin } = fitFrame(settings.frame, { width: image.width(), height: image.height() }, box, settings.wideOffset);
-  return { layout, origin, caption: layout.caption ? frameCaption(photo.camera, photo.exifDate) : null };
+  return { layout, origin, caption: layout.caption ? frameCaption(photo.camera, photo.exifDate) : null, stripText: layout.band ? stripCaption(photo.camera, photo.exifDate) : null };
 }
 
 // 흐린 이미지는 사진마다 최근 두 가지 세기만 둔다(토이 필름 썸네일의 고정 값과 접사의 지금 단계)

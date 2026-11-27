@@ -2,7 +2,7 @@
 // Skia·파일 시스템은 네이티브 모듈이라 흉내 낸다. 셰이더 픽셀은 film-shader.test.ts가 실제 Skia로 본다.
 import { latestCache } from '../../src/infrastructure/render/latest-cache';
 import { SkiaPhotoRenderer, drawFilmSplit, drawFramed, loadPreviewImage } from '../../src/infrastructure/render/skia-renderer';
-import { DEFAULT_MACRO, DEFAULT_SETTINGS, ORIGINAL_SETTINGS, blurShare, frameLayout } from '../../src/domain';
+import { DEFAULT_MACRO, DEFAULT_SETTINGS, ORIGINAL_SETTINGS, blurShare, frameLayout, stripPlacement } from '../../src/domain';
 import { filmUniforms, flattenUniforms } from '../../src/infrastructure/render/uniforms';
 
 const mockWrites: { uri: string; bytes: Uint8Array; done: boolean }[] = [];
@@ -102,6 +102,7 @@ jest.mock('@shopify/react-native-skia', () => {
         const m = { at: [0, 0] as [number, number], translate(x: number, y: number) { m.at = [x, y]; }, scale() {} };
         return m;
       },
+      Shader: { MakeLinearGradient: () => ({}) },
       Paint: () => makePaint(),
       XYWHRect: (x: number, y: number, width: number, height: number) => ({ x, y, width, height }),
       Color: (c: string) => c,
@@ -242,6 +243,17 @@ describe('프레임 저장(edit-info-frames AC-008)', () => {
     expect(strong.x - lead.x).toBeCloseTo('Shot on '.length * ((layout.caption!.height * 0.2) / 2));
   });
 
+  test('와이드 배경색: 와이드+검은색이면 바탕이 검정, 기본은 흰색, 카메라 프레임은 검은색을 골라도 흰색(AC-006)', async () => {
+    const size = { width: 3000, height: 4000 };
+    const cases = [['wide', 'black', '#000000'], ['wide', 'white', '#FFFFFF'], ['camera', 'black', '#FFFFFF']] as const;
+    for (const [frame, wideBackground, color] of cases) {
+      mockRects.length = 0;
+      mockFinishWrite = null;
+      await finish(new SkiaPhotoRenderer().render({ photo: { ...photo, camera }, settings: { ...DEFAULT_SETTINGS, frame, wideBackground }, size, stamp: null, grainSeed: 0.5 }));
+      expect(mockRects[0].color).toBe(color);
+    }
+  });
+
   test('와이드 프레임: 16:9 사진 자리와 위아래 흰 여백, 글자 없음', async () => {
     const size = { width: 3000, height: 4000 };
     await finish(new SkiaPhotoRenderer().render({ photo: { ...photo, camera }, settings: { ...DEFAULT_SETTINGS, frame: 'wide' }, size, stamp: null, grainSeed: 0.5 }));
@@ -335,5 +347,51 @@ describe('와이드 위치·흐림·안내선(toy-macro-lens-wide AC-003, AC-008
       `${photo} #F08A24`,
     ]);
     expect(draw(null).calls).toEqual([`rect 0,${layout.size.height} #FFFFFF`, photo]);
+  });
+});
+
+describe('정보 띠 저장(frame-strip AC-004)', () => {
+  const finish = async (pending: Promise<unknown>) => {
+    for (let i = 0; i < 10 && !mockFinishWrite; i++) await Promise.resolve();
+    mockFinishWrite!();
+    await pending;
+  };
+  beforeEach(() => {
+    mockSurfaces.length = 0;
+    mockRects.length = 0;
+    mockTexts.length = 0;
+    mockFinishWrite = null;
+    mockDecodeSize = [4000, 3000];
+  });
+  const camera = { make: 'Apple', model: 'iPhone 15 Pro', lens: null, focalLength: null, focalLength35: 24, fNumber: 1.8, exposureTime: 1 / 120, iso: 64 };
+  const size = { width: 4000, height: 3000 };
+  const settings = { ...DEFAULT_SETTINGS, frame: 'strip' as const };
+
+  test('사진 크기 그대로, 띠 위에 선과 오른쪽 아래 글자 한 줄', async () => {
+    await finish(new SkiaPhotoRenderer().render({ photo: { ...photo, camera, exifDate: '2026:10:03 15:20:00' }, settings, size, stamp: null, grainSeed: 0.5 }));
+    const { band } = frameLayout('strip', size);
+    expect(mockSurfaces).toEqual([{ w: 4000, h: 3000 }]);
+    expect(mockTexts.map((t) => t.text)).toEqual(['iPhone 15 Pro · 24 mm  /  2026.10.03']);
+    const [text] = mockTexts;
+    expect(text.y).toBeGreaterThan(band!.y);
+    expect(text.y).toBeLessThanOrEqual(band!.y + band!.height);
+    // 오른쪽 정렬: 글자 끝이 오른쪽 여백에 닿는다(목 글꼴은 글자당 크기의 절반). 선은 띠 안의 가는 사각형
+    const place = stripPlacement(band!);
+    expect(text.x + text.text.length * place.textSize * 0.5).toBeCloseTo(place.right);
+    expect(mockRects.some((r) => r.y > band!.y && r.height < 10 && r.width < size.width)).toBe(true);
+  });
+
+  test('날짜 각인은 띠 위로 올라가 선·글자와 겹치지 않는다', async () => {
+    await finish(new SkiaPhotoRenderer().render({ photo: { ...photo, camera, exifDate: '2026:10:03 15:20:00' }, settings, size, stamp: "'26 10 03", grainSeed: 0.5 }));
+    const { band } = frameLayout('strip', size);
+    const stampRects = mockRects.filter((r) => r.height > 10 && r.height < band!.height && r.width < size.width);
+    expect(stampRects.length).toBeGreaterThan(0);
+    for (const r of stampRects) expect(r.y + r.height).toBeLessThanOrEqual(band!.y);
+  });
+
+  test('글자가 없으면 띠도 없다', async () => {
+    await finish(new SkiaPhotoRenderer().render({ photo, settings, size, stamp: null, grainSeed: 0.5 }));
+    expect(mockTexts).toEqual([]);
+    expect(mockRects).toHaveLength(1);
   });
 });

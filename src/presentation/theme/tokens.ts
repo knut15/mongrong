@@ -22,3 +22,9 @@ export const line = { hairline: 1, focus: 2 } as const;
 
 /** 터치 영역 최소 크기(design.config.cjs minTouchTarget와 같다) */
 export const touch = { min: 44, icon: 20 } as const;
+
+/** 프레임 결과의 흰·검은 배경과 그 위 글자 색. 테마와 상관없이 사진 결과 색이라 팔레트와 따로 둔다(frame-strip) */
+export const frameSwatch = {
+  white: { fill: '#FFFFFF', mark: '#000000' },
+  black: { fill: '#000000', mark: '#FFFFFF' },
+} as const;

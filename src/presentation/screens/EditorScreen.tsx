@@ -38,7 +38,7 @@ import {
   type GeoPoint,
   type NdStops,
 } from '../../domain';
-import { Button, ChoiceGroup, DotMap, FocusPad, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, ShareButton, StepGauge, TabBar, Toast, ToolButton } from '../components';
+import { Button, ChoiceGroup, ColorSwatch, DotMap, FocusPad, HoldToCompare, IconButton, IntensitySlider, Notice, PageDots, PresetChip, ShareButton, StepGauge, TabBar, Toast, ToolButton } from '../components';
 import { font, line, radius, space, touch } from '../theme/tokens';
 import { usePalette, useThemedStyles, type Palette } from '../theme';
 import { EditSummary } from './EditSummary';
@@ -90,6 +90,7 @@ const FRAMES: { key: FrameStyle; label: string }[] = [
   { key: 'none', label: '없음' },
   { key: 'camera', label: '카메라' },
   { key: 'wide', label: '와이드' },
+  { key: 'strip', label: '정보 띠' },
 ];
 
 /** ND 단계(toy-macro-lens-wide REQ-004). key는 어둡게 하는 스톱 수 */
@@ -378,7 +379,19 @@ export function EditorScreen({ photo: initialPhoto, pick, capture, onPhotoChange
       return (
         <>
           <ChoiceGroup label="프레임" options={FRAMES} selected={settings.frame} onSelect={(frame) => update({ frame })} />
-          {slack ? <IntensitySlider label="와이드 위치" min={-100} max={100} value={settings.wideOffset} onChange={(wideOffset) => update({ wideOffset })} /> : null}
+          {settings.frame === 'wide' ? (
+            <View testID="wide-row" style={styles.wideRow}>
+              {slack ? (
+                <View style={styles.wideSlider}>
+                  <IntensitySlider label="와이드 위치" min={-100} max={100} value={settings.wideOffset} onChange={(wideOffset) => update({ wideOffset })} />
+                </View>
+              ) : null}
+              <View role="radiogroup" accessibilityLabel="배경" style={styles.wideRow}>
+                <ColorSwatch tone="white" mark="W" label="흰색 배경" selected={settings.wideBackground === 'white'} onPress={() => update({ wideBackground: 'white' })} />
+                <ColorSwatch tone="black" mark="B" label="검은색 배경" selected={settings.wideBackground === 'black'} onPress={() => update({ wideBackground: 'black' })} />
+              </View>
+            </View>
+          ) : null}
         </>
       );
     }
@@ -623,6 +636,8 @@ const makeStyles = (color: Palette) =>
   // 조작 카드와 아래 탭 줄 사이 간격은 세 탭이 같다(tab-polish REQ-002)
   panel: { paddingHorizontal: space.lg, paddingBottom: space.md },
   cards: { gap: space.sm },
+  wideRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  wideSlider: { flex: 1 },
   filterHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingBottom: space.md },
   count: { color: color.textMuted, fontSize: font.size.caption, lineHeight: font.lineHeight.caption },
   tabs: { paddingHorizontal: space.lg },

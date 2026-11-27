@@ -1,0 +1,202 @@
+{
+  "version": 3,
+  "prd": {
+    "path": "../prd/frame-strip.md",
+    "sha256": "3c72e5e142eeddf1ea668c7ff1cec79fb8fef8921638d3ea481c89e197498817",
+    "id_prefixes": [
+      "REQ",
+      "AC"
+    ],
+    "out_of_scope": []
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "acceptance_criteria": [
+        "AC-006",
+        "AC-007",
+        "AC-008"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "acceptance_criteria": [
+        "AC-009"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "정보 띠 프레임",
+      "kind": "state",
+      "grade": "C",
+      "requirements": [
+        "REQ-001"
+      ],
+      "acceptance_criteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005"
+      ],
+      "depends_on": [],
+      "touches": [
+        "src/domain/frame.ts",
+        "src/infrastructure/render/skia-renderer.ts",
+        "src/infrastructure/render/FilmPreview.tsx",
+        "src/infrastructure/render/frame-style.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "tests/domain/frame.test.ts",
+        "tests/infrastructure/skia-renderer.test.ts",
+        "tests/presentation/frame-strip.test.tsx"
+      ],
+      "completion_criteria": [
+        "'strip' 배치와 글자",
+        "미리보기·저장이 같은 drawFramed로 띠를 그림",
+        "편집 화면 선택지",
+        "테스트가 고치기 전 실패"
+      ],
+      "verification": [
+        "도메인·인프라·화면 테스트"
+      ],
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "infra-tests",
+          "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        }
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "title": "와이드 배경색 선택",
+      "kind": "state",
+      "grade": "C",
+      "requirements": [
+        "REQ-002"
+      ],
+      "acceptance_criteria": [
+        "AC-006",
+        "AC-007",
+        "AC-008"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "touches": [
+        "src/domain/film-params.ts",
+        "src/domain/recipe.ts",
+        "src/infrastructure/render/skia-renderer.ts",
+        "src/infrastructure/render/frame-style.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "tests/domain/frame.test.ts",
+        "tests/infrastructure/skia-renderer.test.ts",
+        "tests/presentation/frame-strip.test.tsx"
+      ],
+      "completion_criteria": [
+        "EditSettings.wideBackground 기본 white",
+        "drawFramed가 와이드일 때만 배경색 적용",
+        "와이드일 때만 배경 선택지",
+        "레시피 적용 시 유지",
+        "테스트가 고치기 전 실패"
+      ],
+      "verification": [
+        "도메인·인프라·화면 테스트"
+      ],
+      "checks": [
+        {
+          "label": "domain-tests",
+          "command": "pnpm exec jest --ci tests/domain",
+          "require_output": "Tests:\\s+[1-9]\\d* passed"
+        },
+        {
+          "label": "infra-tests",
+          "command": "pnpm exec jest --ci --selectProjects app tests/infrastructure",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        }
+      ]
+    },
+    {
+      "id": "TASK-003",
+      "title": "와이드 조작 한 줄 배치와 원형 배경 버튼",
+      "kind": "ui",
+      "grade": "C",
+      "requirements": [
+        "REQ-003"
+      ],
+      "acceptance_criteria": [
+        "AC-009"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "touches": [
+        "src/presentation/components/ColorSwatch.tsx",
+        "src/presentation/components/index.ts",
+        "src/presentation/theme/tokens.ts",
+        "src/presentation/screens/EditorScreen.tsx",
+        "tests/presentation/frame-strip.test.tsx",
+        "design.config.cjs",
+        "design-cases.cjs",
+        "tests/design/design.fixtures.tsx",
+        "docs/design-contract.md"
+      ],
+      "completion_criteria": [
+        "원형 W·B 버튼 컴포넌트(44pt, radio, 선택 테두리)",
+        "와이드 위치 눈금과 한 줄",
+        "기존 ChoiceGroup 배경 제거",
+        "AC-007 화면 테스트를 새 버튼에 맞춤"
+      ],
+      "verification": [
+        "화면 테스트",
+        "pnpm verify"
+      ],
+      "checks": [
+        {
+          "label": "presentation-tests",
+          "command": "pnpm exec jest --ci tests/presentation",
+          "require_output": "Tests:\\s+[1-9]\\d* passed",
+          "timeout": 900
+        },
+        {
+          "label": "verify",
+          "command": "pnpm verify",
+          "require_output": "Tests:\\s+[1-9]\\d* passed, [1-9]\\d* total",
+          "timeout": 1800
+        }
+      ]
+    }
+  ],
+  "blockers": []
+}
