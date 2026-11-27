@@ -7,6 +7,7 @@
 - 패키지 매니저는 pnpm 11 이다. 의존성 링크 방식은 `pnpm-workspace.yaml` 의 `nodeLinker: hoisted` 로 정한다(pnpm 11 은 `.npmrc` 의 `node-linker` 를 읽지 않는다). `@sentry/cli`·`@parcel/watcher` 는 `allowBuilds` 에서 설치 스크립트를 끈다.
 - 계층은 `src/domain` · `src/application` · `src/infrastructure` · `src/presentation` · `src/bootstrap` 이다. 경계 설정은 `architecture.config.cjs`, 디자인 토큰·컴포넌트 규칙은 `docs/design-contract.md` 와 `design.config.cjs` 에 있다.
 - 문서 위치: 처음 PRD 는 `docs/prd/mongrong-v1.md`, 기능별 brief 는 `docs/prd/<기능>.md`, 계획·실행 기록·리뷰는 `docs/plans/<기능>.*`, 시뮬레이터 캡처는 `docs/verify/` 다.
+- 첫 출시는 무료판이다. 숨긴 필름·프레임(`src/domain/edition.ts`의 `FREE_EDITION`)은 유료판에서 공개한다. 내역과 공개 방법은 `docs/editions.md`.
 - `src/infrastructure/geo/atlas-data.ts`·`region-data.ts` 는 `scripts/build-geo-data.mjs`·`build-region-data.mjs` 가 만든 파일이다. 손으로 고치지 않고 스크립트를 고쳐 다시 만든다.
 - Sentry DSN 은 `.env.local`(gitignore)의 `EXPO_PUBLIC_SENTRY_DSN` 에 둔다. 비우면 Sentry 가 꺼진다. 소스맵 업로드 토큰은 `.env.local` 이나 셸 환경 변수에만 둔다.
 - `app.json` 의 권한 문구 같은 네이티브 설정을 바꾸면 `ios/` 를 지우고 `pnpm exec expo prebuild --platform ios` 로 다시 만든 뒤 빌드한다. `expo config` 출력만 보고 반영됐다고 판단하지 않는다.
