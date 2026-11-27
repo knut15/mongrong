@@ -542,15 +542,28 @@ describe('레시피(recipes, recipes-per-film)', () => {
 });
 
 describe('테마 고르기(themes)', () => {
-  test('첫 화면 테마 버튼은 테마 화면을 연다(AC-003)', async () => {
+  test('첫 화면 설정 버튼은 설정 화면을 연다(AC-003, crash-report-toggle AC-006)', async () => {
     const onOpenThemes = jest.fn();
     await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'cancelled' })} onPicked={jest.fn()} onOpenSettings={jest.fn()} onOpenThemes={onOpenThemes} />);
-    await fireEvent.press(screen.getByRole('button', { name: '테마' }));
+    await fireEvent.press(screen.getByRole('button', { name: '설정' }));
+    expect(onOpenThemes).toHaveBeenCalledTimes(1);
+  });
+
+  test('권한 안내의 [설정 열기]와 설정 버튼은 이름이 겹치지 않고 각자 할 일을 한다(crash-report-toggle AC-006)', async () => {
+    const onOpenThemes = jest.fn();
+    const onOpenSettings = jest.fn();
+    await render(<HomeScreen pick={async () => ({ kind: 'cancelled' })} capture={async () => ({ kind: 'denied' })} onPicked={jest.fn()} onOpenSettings={onOpenSettings} onOpenThemes={onOpenThemes} />);
+    await fireEvent.press(screen.getByRole('button', { name: '촬영' }));
+    await fireEvent.press(screen.getByRole('button', { name: '설정' }));
+    expect(onOpenThemes).toHaveBeenCalledTimes(1);
+    expect(onOpenSettings).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: '설정 열기' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
     expect(onOpenThemes).toHaveBeenCalledTimes(1);
   });
 
   test('테마 화면은 6개를 보여 주고 지금 테마가 선택됨(AC-003)', async () => {
-    await render(<ThemeScreen themeId="mongrong" onSelect={jest.fn()} onClose={jest.fn()} />);
+    await render(<ThemeScreen themeId="mongrong" onSelect={jest.fn()} onClose={jest.fn()} reportingEnabled onReportingChange={jest.fn()} />);
     expect(screen.getAllByRole('button', { name: / 테마$/ }).map((b) => b.props.accessibilityLabel)).toEqual(['몽롱 테마', '화이트 블루 테마', '네이비 코랄 테마', '암실 레드 테마', '세이지 그린 테마', '필름 옐로 테마']);
     expect(screen.getByRole('button', { name: '몽롱 테마' })).toBeSelected();
     expect(screen.getByRole('button', { name: '네이비 코랄 테마' })).not.toBeSelected();
@@ -567,15 +580,34 @@ describe('테마 고르기(themes)', () => {
     }
     function ThemeChoiceRoute() {
       const { theme, choose } = useThemeChoice();
-      return <ThemeScreen themeId={theme.id} onSelect={choose} onClose={jest.fn()} />;
+      return <ThemeScreen themeId={theme.id} onSelect={choose} onClose={jest.fn()} reportingEnabled onReportingChange={jest.fn()} />;
     }
     const picked: string[] = [];
     await render(<Harness onPick={(id) => picked.push(id)} />);
     await fireEvent.press(screen.getByRole('button', { name: '네이비 코랄 테마' }));
     expect(picked).toEqual(['navyCoral']);
     expect(screen.getByRole('button', { name: '네이비 코랄 테마' })).toBeSelected();
-    expect(screen.getByRole('heading', { name: '테마' })).toHaveStyle({ color: '#F5F1EB' });
+    expect(screen.getByRole('heading', { name: '설정' })).toHaveStyle({ color: '#F5F1EB' });
     expect(screen.getByText('네이비 코랄')).toHaveStyle({ color: '#FF7A66' });
+  });
+});
+
+describe('오류 보고 스위치(crash-report-toggle)', () => {
+  test('설정 화면은 제목·테마 목록·켜진 오류 보고 스위치를 보여 준다(AC-005)', async () => {
+    await render(<ThemeScreen themeId="mongrong" onSelect={jest.fn()} onClose={jest.fn()} reportingEnabled onReportingChange={jest.fn()} />);
+    expect(screen.getByRole('heading', { name: '설정' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: / 테마$/ })).toHaveLength(6);
+    expect(screen.getByRole('switch', { name: '오류 보고 보내기' })).toBeChecked();
+    expect(screen.getByText('앱 오류 정보를 보내 문제를 고치는 데 써요. 사진과 위치는 보내지 않아요.')).toBeTruthy();
+  });
+
+  test('스위치를 누르면 반대 값을 넘긴다(AC-005)', async () => {
+    const onReportingChange = jest.fn();
+    await render(<ThemeScreen themeId="mongrong" onSelect={jest.fn()} onClose={jest.fn()} reportingEnabled={false} onReportingChange={onReportingChange} />);
+    const toggle = screen.getByRole('switch', { name: '오류 보고 보내기' });
+    expect(toggle).not.toBeChecked();
+    await fireEvent.press(toggle);
+    expect(onReportingChange).toHaveBeenCalledWith(true);
   });
 });
 
