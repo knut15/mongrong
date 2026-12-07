@@ -4,6 +4,10 @@
 
 사진 한 장에 필름 느낌을 입히는 iOS 앱이다. 보관함에서 사진을 고르거나 바로 찍으면, 필름 16가지와 필름마다 3개씩 있는 레시피 중 하나를 골라 강도와 밝기·대비·색온도·그레인 같은 편집 값을 조절하고, 원본과 좌우로 비교한 뒤 보관함에 저장하거나 공유한다. 그레인·빛샘·날짜 각인 효과는 기본으로 꺼져 있고 원할 때 켠다. 화면 색은 테마 6가지 중에서 고른다. 사진은 기기 안에서만 처리하고 어떤 서버에도 올리지 않는다. 처음 요구사항은 [PRD](docs/prd/mongrong-v1.md) 에 있고, 그 뒤 기능마다 짧은 brief 를 [docs/prd/](docs/prd/) 에 더했다.
 
+| 첫 화면 | 필름 | 효과 | 프레임 | 편집 값 | 점 지도 |
+| --- | --- | --- | --- | --- | --- |
+| <img src="docs/screenshots/01-home.jpg" width="140" alt="첫 화면"> | <img src="docs/screenshots/02-film.jpg" width="140" alt="필름 고르기"> | <img src="docs/screenshots/03-effect.jpg" width="140" alt="효과"> | <img src="docs/screenshots/04-frame.jpg" width="140" alt="프레임"> | <img src="docs/screenshots/05-history.jpg" width="140" alt="편집 값"> | <img src="docs/screenshots/06-map.jpg" width="140" alt="점 지도"> |
+
 ## 무엇으로 만들었나
 
 | 역할 | 쓰는 것 |
